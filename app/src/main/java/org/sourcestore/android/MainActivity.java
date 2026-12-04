@@ -18,7 +18,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -38,6 +37,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.room.InvalidationTracker;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
@@ -62,14 +63,22 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public final class MainActivity extends AppCompatActivity {
-    private enum Page { BROWSE, SETTINGS, SOURCES, ABOUT, UPDATES, HISTORY, INSTALLED, SCAN }
-    private static final Map<String, String> CATEGORIES = Map.of(
-            "social", "社交通讯", "shopping", "购物与支付", "video", "视频", "music", "音乐",
-            "travel", "地图与出行", "tools", "浏览器与工具", "news", "新闻与阅读", "system", "系统与智能设备");
+    private enum Page { BROWSE, SETTINGS, SOURCES, ABOUT, UPDATES, HISTORY, INSTALLED, SCAN, DOWNLOADS }
+    private static final int NO_ANIMATION = Integer.MIN_VALUE;
+    private static final Map<String, String> CATEGORIES = Map.ofEntries(
+            Map.entry("social", "社交通讯"), Map.entry("shopping", "购物与支付"),
+            Map.entry("video", "视频"), Map.entry("music", "音乐"),
+            Map.entry("travel", "地图与出行"), Map.entry("tools", "浏览器与工具"),
+            Map.entry("news", "新闻与阅读"), Map.entry("system", "系统与智能设备"),
+            Map.entry("finance", "金融银行"), Map.entry("productivity", "办公效率"),
+            Map.entry("lifestyle", "生活服务"), Map.entry("education", "学习教育"),
+            Map.entry("health", "健康医疗"), Map.entry("photo", "拍摄与设计"),
+            Map.entry("gov", "政务民生"), Map.entry("games", "游戏与社区"));
     private static final List<String> FEATURED = List.of("com.tencent.mm", "tv.danmaku.bili",
             "com.autonavi.minimap", "com.netease.cloudmusic", "cn.wps.moffice_eng");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService operations = Executors.newSingleThreadExecutor();
     StoreRepository store;
     StoreRepository.Snapshot snapshot = new StoreRepository.Snapshot(Map.of(), Map.of(), List.of(), Map.of(), 0, true, List.of());
     private Management management;
@@ -95,28 +104,36 @@ public final class MainActivity extends AppCompatActivity {
     private TextView title;
     private View backButton;
     private View settingsButton;
-    private View brand;
+    private ImageView brand;
     private TextView network;
     private RecyclerView list;
     private View searchBox;
     private Network.Transfer active;
+    private DownloadTasks downloads;
+    private final Runnable downloadListener = this::onDownloadChanged;
+    private View downloadButton;
+    private View downloadStrip;
+    private TextView downloadStatus;
+    private MaterialButton downloadAction;
+    private LinearProgressIndicator downloadProgress;
+    private boolean downloadCollapsed;
     private boolean resumed;
     private List<Row> deviceRows;
     private final OnBackPressedCallback insideStore = new OnBackPressedCallback(false) {
         @Override public void handleOnBackStarted(@NonNull BackEventCompat event) {
             if (!animated()) return;
             if (details.showing()) {
-                details.beginPreview();
+                details.beginPreview(event);
             } else {
                 String destination = !trail.isEmpty() ? scrollKey(trail.get(trail.size() - 1), tab, category)
                         : !category.isEmpty() ? scrollKey(Page.BROWSE, categoryOrigin, "") : scrollKey() + "|search";
-                backPreview.start(destination, event.getSwipeEdge() == BackEventCompat.EDGE_RIGHT);
+                backPreview.start(destination, event);
             }
         }
 
         @Override public void handleOnBackProgressed(@NonNull BackEventCompat event) {
-            if (details.showing()) details.previewProgress(event.getProgress());
-            else backPreview.progress(event.getProgress());
+            if (details.showing()) details.previewProgress(event);
+            else backPreview.progress(event);
         }
 
         @Override public void handleOnBackCancelled() {
@@ -125,21 +142,31 @@ public final class MainActivity extends AppCompatActivity {
         }
 
         @Override public void handleOnBackPressed() {
-            backPreview.clear();
             if (details.showing()) {
+                backPreview.clear();
                 details.dismiss(true);
-            } else if (!trail.isEmpty()) {
-                setPage(trail.remove(trail.size() - 1), -1);
-            } else if (!category.isEmpty()) {
-                rememberScroll();
-                category = "";
-                if (categoryOrigin != tab) selectCategoryTab(categoryOrigin);
-                showPage(-1);
-            } else if (!search.isEmpty()) {
-                input.setText("");
+            } else if (backPreview.isActive()) {
+                backPreview.commit(() -> navigateBack(false));
+            } else {
+                backPreview.clear();
+                navigateBack(true);
             }
         }
     };
+
+    private void navigateBack(boolean animate) {
+        int dir = animate ? -1 : NO_ANIMATION;
+        if (!trail.isEmpty()) {
+            setPage(trail.remove(trail.size() - 1), dir);
+        } else if (!category.isEmpty()) {
+            rememberScroll();
+            category = "";
+            if (categoryOrigin != tab) selectCategoryTab(categoryOrigin);
+            showPage(dir);
+        } else if (!search.isEmpty()) {
+            input.setText("");
+        }
+    }
 
     private final InvalidationTracker.Observer invalidation = new InvalidationTracker.Observer("subscriptions", "probes", "imported") {
         @Override public void onInvalidated(@NonNull java.util.Set<String> tables) { runOnUiThread(MainActivity.this::loadCatalog); }
@@ -163,10 +190,13 @@ public final class MainActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         store = new StoreRepository(this);
+        downloads = ((StoreApplication) getApplication()).downloads();
         management = new Management(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
         View root = findViewById(R.id.root);
+        View browseLayer = findViewById(R.id.browse_layer);
+        View detailLayer = findViewById(R.id.detail_layer);
         var controller = WindowCompat.getInsetsController(getWindow(), root);
         boolean light = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 != Configuration.UI_MODE_NIGHT_YES;
@@ -176,16 +206,20 @@ public final class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            int bottom = Math.max(bars.bottom, ime.bottom);
+            browseLayer.setPadding(bars.left, bars.top, bars.right, bottom);
+            detailLayer.setPadding(bars.left, bars.top, bars.right, bottom);
             return WindowInsetsCompat.CONSUMED;
         });
 
         network = findViewById(R.id.network);
         title = findViewById(R.id.title);
         brand = findViewById(R.id.toolbar_brand);
-        backPreview = new BackPreview(findViewById(R.id.back_preview), findViewById(R.id.browse_layer));
-        details = new DetailMotion(findViewById(R.id.detail_layer), findViewById(R.id.browse_layer), this::animated,
-                () -> {
+        brand.setImageDrawable(IconImages.launcherTile(this));
+        IconImages.applyRoundedShape(brand);
+        backPreview = new BackPreview(findViewById(R.id.back_preview), findViewById(R.id.back_scrim), browseLayer);
+        details = new DetailMotion(findViewById(R.id.detail_layer), findViewById(R.id.detail_scrim), browseLayer,
+                this::animated, () -> {
                     if (!details.showing()) {
                         detailPackage = "";
                         if (renderDeferred) {
@@ -197,6 +231,17 @@ public final class MainActivity extends AppCompatActivity {
                 });
         backButton = findViewById(R.id.toolbar_back);
         settingsButton = findViewById(R.id.toolbar_settings);
+        downloadButton = findViewById(R.id.toolbar_download);
+        downloadStrip = findViewById(R.id.download_strip);
+        downloadStatus = findViewById(R.id.download_strip_status);
+        downloadAction = findViewById(R.id.download_strip_action);
+        downloadProgress = findViewById(R.id.download_strip_progress);
+        downloadButton.setOnClickListener(view -> openDownloads());
+        downloadStatus.setOnClickListener(view -> openDownloads());
+        findViewById(R.id.download_strip_hide).setOnClickListener(view -> {
+            downloadCollapsed = true;
+            renderDownloadStrip();
+        });
         backButton.setOnClickListener(view -> insideStore.handleOnBackPressed());
         settingsButton.setOnClickListener(view -> changePage(Page.SETTINGS));
         getOnBackPressedDispatcher().addCallback(this, insideStore);
@@ -241,7 +286,9 @@ public final class MainActivity extends AppCompatActivity {
             int[] savedTrail = state.getIntArray("trail");
             if (savedTrail != null) for (int saved : savedTrail) trail.add(Page.values()[saved]);
             restoreDetail = state.getString("detail", "");
+            downloadCollapsed = state.getBoolean("downloadCollapsed", false);
         }
+        downloads.observe(downloadListener);
         ContextCompat.registerReceiver(this, installs, new IntentFilter(InstallReceiver.EVENT), ContextCompat.RECEIVER_NOT_EXPORTED);
         io.execute(() -> store.db.getInvalidationTracker().addObserver(invalidation));
         loadCatalog();
@@ -255,6 +302,7 @@ public final class MainActivity extends AppCompatActivity {
         out.putInt("page", page.ordinal());
         out.putIntArray("trail", trail.stream().mapToInt(Page::ordinal).toArray());
         out.putString("detail", detailPackage);
+        out.putBoolean("downloadCollapsed", downloadCollapsed);
         super.onSaveInstanceState(out);
     }
 
@@ -317,10 +365,12 @@ public final class MainActivity extends AppCompatActivity {
 
     @Override protected void onDestroy() {
         if (active != null) active.cancel();
+        downloads.remove(downloadListener);
         io.execute(() -> store.db.getInvalidationTracker().removeObserver(invalidation));
         unregisterReceiver(installs);
         management.close();
         io.shutdown();
+        operations.shutdown();
         super.onDestroy();
     }
 
@@ -360,6 +410,7 @@ public final class MainActivity extends AppCompatActivity {
     void openSources() { changePage(Page.SOURCES); }
     void openAbout() { changePage(Page.ABOUT); }
     void openUpdates() { changePage(Page.UPDATES); }
+    void openDownloads() { changePage(Page.DOWNLOADS); }
     void openHistory() {
         changePage(Page.HISTORY);
         management.loadHistory();
@@ -404,15 +455,25 @@ public final class MainActivity extends AppCompatActivity {
 
     private void animatePage(int direction) {
         list.animate().cancel();
-        list.setAlpha(1);
-        list.setTranslationY(0);
-        list.setTranslationX(0);
-        if (!animated()) return;
-        list.setAlpha(0.65f);
-        if (direction == 0) list.setTranslationY(dp(8));
-        else list.setTranslationX(dp(14) * direction * (list.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1));
-        list.animate().alpha(1).translationY(0).translationX(0).setDuration(210)
-                .setInterpolator(new DecelerateInterpolator()).start();
+        list.setAlpha(1f);
+        list.setScaleX(1f);
+        list.setScaleY(1f);
+        list.setTranslationY(0f);
+        list.setTranslationX(0f);
+        if (direction == NO_ANIMATION || !animated()) return;
+        if (direction == 0) {
+            list.setAlpha(0f);
+            list.setScaleX(0.98f);
+            list.setScaleY(0.98f);
+            list.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220)
+                    .setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+        } else {
+            int rtl = list.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
+            list.setAlpha(0f);
+            list.setTranslationX(dp(direction > 0 ? 28 : 22) * direction * rtl);
+            list.animate().alpha(1f).translationX(0f).setDuration(direction > 0 ? 260 : 240)
+                    .setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+        }
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -424,6 +485,7 @@ public final class MainActivity extends AppCompatActivity {
 
     void render() {
         if (isDestroyed() || list == null) return;
+        renderDownloadStrip();
         if (details.showing()) {
             renderDeferred = true;
             return;
@@ -450,6 +512,7 @@ public final class MainActivity extends AppCompatActivity {
             case HISTORY -> "安装记录";
             case INSTALLED -> "已安装应用";
             case SCAN -> "扫描结果";
+            case DOWNLOADS -> "下载任务";
             case BROWSE -> home ? getString(R.string.app_name)
                     : tab == R.id.nav_manage ? "管理" : category.isEmpty() ? "分类" : categoryName(category);
         });
@@ -464,18 +527,20 @@ public final class MainActivity extends AppCompatActivity {
         } else if (page == Page.HISTORY) {
             management.historyRows(items);
         } else if (page == Page.INSTALLED) {
-            items.add(Row.caption("仅显示 Android 允许查询的应用"));
+            items.add(Row.caption("仅列出系统允许查询的已安装应用"));
             if (deviceRows == null || deviceRows.isEmpty()) {
-                items.add(Row.caption(deviceRows == null ? "正在读取应用列表" : "暂无可显示的应用"));
+                items.add(Row.caption(deviceRows == null ? "正在读取应用列表…" : "暂无可显示的应用"));
             } else items.addAll(deviceRows);
         } else if (page == Page.SCAN) {
             management.scanRows(items);
+        } else if (page == Page.DOWNLOADS) {
+            downloadRows(items);
         } else if (tab == R.id.nav_manage) {
             management.rows(items);
         } else if (!catalogError.isEmpty()) {
-            items.add(Row.hero("目录无法加载", catalogError));
+            items.add(Row.hero("目录加载失败", catalogError));
         } else if (!catalogLoaded) {
-            items.add(Row.hero("正在读取目录", ""));
+            items.add(Row.hero("正在读取目录…", ""));
         } else if (tab == R.id.nav_categories) {
             categoryRows(items);
         } else if (!search.isEmpty()) {
@@ -484,7 +549,7 @@ public final class MainActivity extends AppCompatActivity {
                 if ((app.name() + " " + app.packageName() + " " + app.publisher()).toLowerCase(Locale.ROOT)
                         .contains(search)) items.add(Row.app(app));
             }
-            if (items.size() == 1) items.add(Row.hero("没有匹配的应用", "试试应用名或包名"));
+            if (items.size() == 1) items.add(Row.hero("未找到匹配的应用", "请尝试其他应用名、包名或开发者名称"));
         } else {
             homeRows(items);
         }
@@ -570,12 +635,13 @@ public final class MainActivity extends AppCompatActivity {
     private Row categoryTile(String category) {
         int icon = switch (category) {
             case "social" -> R.drawable.ic_social;
-            case "shopping" -> R.drawable.ic_bag;
-            case "video" -> R.drawable.ic_play;
+            case "shopping", "finance", "lifestyle" -> R.drawable.ic_bag;
+            case "video", "games", "photo" -> R.drawable.ic_play;
             case "music" -> R.drawable.ic_music;
             case "travel" -> R.drawable.ic_map;
-            case "news" -> R.drawable.ic_news;
-            case "system" -> R.drawable.ic_settings;
+            case "news", "education", "gov" -> R.drawable.ic_news;
+            case "system", "productivity" -> R.drawable.ic_settings;
+            case "health" -> R.drawable.ic_check;
             default -> R.drawable.ic_apps;
         };
         return Row.action(categoryName(category), categoryCount(category) + " 款应用", icon, () -> openCategory(category));
@@ -634,15 +700,15 @@ public final class MainActivity extends AppCompatActivity {
         var mode = PrivilegedInstall.mode(store);
         if (mode == PrivilegedInstall.Mode.SHIZUKU && !PrivilegedInstall.shizukuGranted()) {
             new MaterialAlertDialogBuilder(this).setTitle("Shizuku 授权不可用")
-                    .setMessage("请启动 Shizuku 并授予SourceStore权限，或切回系统安装。")
+                    .setMessage("请启动 Shizuku 并授予 SourceStore 权限，或切回系统安装。")
                     .setNegativeButton("关闭", null).setNeutralButton("请求授权", (d, w) -> management.requestShizuku())
                     .setPositiveButton("切回系统安装", (d, w) -> management.choose(PrivilegedInstall.Mode.SYSTEM)).show();
             return false;
         }
         if (mode != PrivilegedInstall.Mode.SYSTEM || getPackageManager().canRequestPackageInstalls()) return true;
         new MaterialAlertDialogBuilder(this).setTitle("需要安装来源授权")
-                .setMessage("在 Android 设置中允许SourceStore安装应用，返回后继续。")
-                .setNegativeButton("取消", null).setPositiveButton("打开设置", (d, w) -> {
+                .setMessage("请在系统设置中允许 SourceStore 安装未知应用，返回后即可继续。")
+                .setNegativeButton("取消", null).setPositiveButton("前往设置", (d, w) -> {
                     if (beforeSettings != null) beforeSettings.run();
                     unknownSources();
                 }).show();
@@ -694,33 +760,41 @@ public final class MainActivity extends AppCompatActivity {
         ((TextView) view.findViewById(R.id.detail_name)).setText(app.name());
         ((TextView) view.findViewById(R.id.detail_publisher)).setText(app.publisher());
         String installed = packageInfo == null
-                ? "未知（未安装或包不可见）" : "已安装";
+                ? "未安装（或系统未暴露包信息）"
+                : "已安装 " + (packageInfo.versionName == null ? "" : packageInfo.versionName);
         var probe = snapshot.probe(app);
         var current = StoreRepository.withVersionFloor(app, probe);
         Instant verified = verification(app);
         String version = current.versionCode() == 0 ? "待验证" : current.versionName() + "（" + current.versionCode() + "）";
         String text = categoryName(app.category()) + "  ·  " + sourceName(app.sourceType())
-                + "\n版本  " + version
+                + "\n目录版本  " + version
                 + "\n最近验证  " + (verified.equals(Instant.EPOCH) ? "暂无" : when(verified.toEpochMilli()))
-                + "\n设备状态  " + installed;
+                + "\n本机状态  " + installed;
         if (probe != null && probe.checkedAt != 0) {
             text += "\n最近检查  " + when(probe.checkedAt);
-            if (!probe.releaseLabel.isEmpty() && app.sourceType().equals("github")) text += "\n发布 tag  " + probe.releaseLabel;
+            if (!probe.releaseLabel.isEmpty() && app.sourceType().equals("github")) text += "\n发布标签  " + probe.releaseLabel;
             if (!probe.error.isEmpty()) text += "\n来源暂不可用，已保留可用版本 · " + probe.error;
         }
-        if (tracked(app)) text += "\n仅跟踪";
+        if (tracked(app)) text += "\n更新策略  仅跟踪版本";
         ((TextView) view.findViewById(R.id.detail_meta)).setText(text);
         TextView evidence = view.findViewById(R.id.detail_evidence_text);
         String evidenceText = "包名  " + app.packageName() + "\n来源地址  " + app.sourceUrl()
                 + "\n图标来源  " + IconImages.attribution(this, app, remoteIcons());
-        if (!app.validUntil().isEmpty()) evidenceText += "\n目录证据有效至  " + when(Instant.parse(app.validUntil()).toEpochMilli());
-        evidenceText += app.trusted() ? "\n渠道证书 SHA-256\n" + String.join("\n", app.certificates()) : "\n缺少渠道证书 SHA-256";
+        if (!app.validUntil().isEmpty()) evidenceText += "\n证据有效至  " + when(Instant.parse(app.validUntil()).toEpochMilli());
+        evidenceText += app.trusted() ? "\n签名证书 SHA-256\n" + String.join("\n", app.certificates()) : "\n尚未配置签名证书 SHA-256";
         evidence.setText(evidenceText);
+        ViewGroup detailContent = view.findViewById(R.id.detail_content);
         MaterialButton toggleEvidence = view.findViewById(R.id.detail_evidence);
         toggleEvidence.setOnClickListener(button -> {
+            if (animated()) {
+                var transition = new AutoTransition();
+                transition.setDuration(200);
+                transition.setInterpolator(Motion.EMPHASIZED_DECELERATE);
+                TransitionManager.beginDelayedTransition(detailContent, transition);
+            }
             boolean expand = evidence.getVisibility() != View.VISIBLE;
             evidence.setVisibility(expand ? View.VISIBLE : View.GONE);
-            toggleEvidence.setText(expand ? "收起来源和签名" : getString(R.string.source_evidence));
+            toggleEvidence.setText(expand ? "收起来源与签名" : getString(R.string.source_evidence));
         });
         MaterialSwitch auto = view.findViewById(R.id.auto_app);
         auto.setVisibility(app.trusted() && !tracked(app) ? View.VISIBLE : View.GONE);
@@ -753,49 +827,111 @@ public final class MainActivity extends AppCompatActivity {
 
     private static String sourceName(String source) {
         return switch (source) {
+            case "tencent" -> "应用宝";
             case "vivo" -> "vivo 应用商店";
             case "vivo-website" -> "vivo 官网";
             case "github" -> "GitHub Releases";
-            default -> "厂商直链";
+            default -> "官方直链";
         };
     }
 
     private void checkSource(Catalog.App app) {
-        if (!requireOnline(() -> checkSource(app))) return;
         if (tracked(app)) {
+            if (!requireOnline(() -> checkSource(app))) return;
             transfer(app.name(), "正在检查来源", token -> Sources.resolve(app, token), resolved -> {
                 String label = resolved.label().isEmpty() ? "链接已解析" : resolved.label();
                 toast("来源可用 · " + label);
             }, null, () -> checkSource(app), true);
         } else {
-            transfer(app.name(), "正在下载并验证当前 APK", token -> Updates.check(store, app, true, false, token),
-                    this::toast, null, () -> checkSource(app), true);
+            enqueueDownload(app, false);
         }
     }
 
     private void startDownload(Catalog.App app) {
-        if (!requireOnline(() -> startDownload(app)) || !authorizeInstall(null)) return;
-        var mode = PrivilegedInstall.mode(store);
-        transfer(app.name(), "正在解析来源", token -> {
-            long time = System.currentTimeMillis();
-            Apks.Prepared staged = null;
-            try {
-                staged = Apks.download(store.context, StoreRepository.withVersionFloor(app, store.probe(app)), token);
-                store.verified(app, staged, time);
-                token.ensureActive();
-                var current = store.snapshot().apps().get(app.packageName());
-                if (current == null || !StoreRepository.key(current).equals(StoreRepository.key(app))) {
-                    throw new java.io.IOException("下载期间目录来源已改变，请从目录重新打开");
-                }
-                token.beginCommit();
-                InstallEngine.submit(store, staged, mode, null);
-                return mode == PrivilegedInstall.Mode.SYSTEM ? "已提交给系统安装器" : "";
-            } catch (Exception error) {
-                if (staged == null && !token.cancelled()) store.checked(app, time, message(error));
-                if (staged != null) Apks.discard(staged.stage());
-                throw error;
+        enqueueDownload(app, true);
+    }
+
+    private void enqueueDownload(Catalog.App app, boolean install) {
+        if (!requireOnline(() -> enqueueDownload(app, install))) return;
+        downloadCollapsed = false;
+        if (!downloads.start(app, install)) {
+            openDownloads();
+            toast("请先处理当前下载任务");
+        }
+    }
+
+    private void onDownloadChanged() {
+        renderDownloadStrip();
+        if (page == Page.DOWNLOADS) render();
+    }
+
+    private void renderDownloadStrip() {
+        var task = downloads.state();
+        boolean show = task != null && !downloadCollapsed && page != Page.DOWNLOADS;
+        boolean wasVisible = downloadStrip.getVisibility() == View.VISIBLE;
+        if (wasVisible != show && animated() && downloadStrip.getParent() instanceof ViewGroup parent) {
+            var transition = new AutoTransition();
+            transition.setDuration(180);
+            transition.setInterpolator(Motion.EMPHASIZED_DECELERATE);
+            TransitionManager.beginDelayedTransition(parent, transition);
+        }
+        downloadButton.setVisibility(task != null && page != Page.DOWNLOADS ? View.VISIBLE : View.GONE);
+        downloadStrip.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) return;
+        downloadStatus.setText(task.app().name() + " · " + task.summary());
+        downloadAction.setVisibility(task.phase() == DownloadTasks.Phase.INSTALLING ? View.GONE : View.VISIBLE);
+        downloadAction.setText(downloadActionName(task));
+        downloadAction.setOnClickListener(view -> performDownloadAction(task));
+        if (!task.running()) {
+            downloadProgress.setVisibility(View.GONE);
+        } else {
+            boolean indeterminate = task.progress() < 0;
+            if (downloadProgress.isIndeterminate() != indeterminate) {
+                downloadProgress.setVisibility(View.GONE);
+                downloadProgress.setIndeterminate(indeterminate);
             }
-        }, result -> { if (!result.isEmpty()) toast(result); }, null, () -> startDownload(app), true);
+            downloadProgress.setVisibility(View.VISIBLE);
+            if (task.progress() >= 0) downloadProgress.setProgressCompat(task.progress(), true);
+        }
+    }
+
+    private void downloadRows(List<Row> items) {
+        var task = downloads.state();
+        if (task == null) {
+            items.add(Row.caption("暂无下载任务"));
+            return;
+        }
+        items.add(Row.hero(task.app().name(), task.summary(), R.drawable.ic_download, null));
+        if (task.phase() == DownloadTasks.Phase.INSTALLING) return;
+        items.add(Row.action(downloadActionName(task), "", R.drawable.ic_download, () -> performDownloadAction(task)));
+        if (task.phase() == DownloadTasks.Phase.READY) {
+            items.add(Row.action("清除暂存包", "", R.drawable.ic_folder, downloads::cancel));
+        } else if (task.phase() == DownloadTasks.Phase.FAILED) {
+            items.add(Row.action("关闭", "", R.drawable.ic_info, downloads::cancel));
+        }
+    }
+
+    private static String downloadActionName(DownloadTasks.State task) {
+        return switch (task.phase()) {
+            case READY -> "安装";
+            case FAILED -> "重试";
+            case CHECKED -> "完成";
+            case INSTALLING -> "安装中";
+            default -> "取消";
+        };
+    }
+
+    private void performDownloadAction(DownloadTasks.State task) {
+        var actual = downloads.state();
+        if (actual == null || actual.app() != task.app() || task.phase() != actual.phase()) return;
+        switch (task.phase()) {
+            case READY -> {
+                if (authorizeInstall(null)) downloads.install(PrivilegedInstall.mode(store));
+            }
+            case FAILED -> enqueueDownload(task.app(), task.install());
+            case INSTALLING -> { }
+            default -> downloads.cancel();
+        }
     }
 
     boolean requireOnline(Runnable retry) {
@@ -819,6 +955,7 @@ public final class MainActivity extends AppCompatActivity {
         status.setText(initial);
         bar.setIndeterminate(true);
         var token = new Network.Transfer((done, total) -> runOnUiThread(() -> {
+            if (!view.isShown()) return;
             bar.setIndeterminate(total <= 0);
             if (total > 0) bar.setProgressCompat((int) (100 * done / total), true);
             status.setText(total > 0 && done == total ? "正在验证安装包"
@@ -830,14 +967,14 @@ public final class MainActivity extends AppCompatActivity {
         var shown = dialog.show();
         if (cancellable) shown.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener(button -> {
             if (token.cancel()) {
-                button.setEnabled(false);
-                status.setText("正在取消");
+                if (active == token) active = null;
+                shown.dismiss();
             } else {
                 button.setEnabled(false);
                 status.setText("正在提交系统安装服务，可在系统确认界面取消");
             }
         });
-        io.execute(() -> {
+        operations.execute(() -> {
             T value = null;
             Exception failure = null;
             try {
@@ -848,10 +985,10 @@ public final class MainActivity extends AppCompatActivity {
             T result = value;
             Exception error = failure;
             runOnUiThread(() -> {
-                active = null;
+                if (active == token) active = null;
                 shown.dismiss();
                 if (isDestroyed() || token.cancelled()) {
-                    if (result != null && discard != null) discard.accept(result);
+                    if (result != null && discard != null) InstallEngine.CALLBACKS.execute(() -> discard.accept(result));
                 } else if (error == null) {
                     complete.accept(result);
                 } else {
@@ -941,8 +1078,10 @@ public final class MainActivity extends AppCompatActivity {
                     }
                     int inset = appBrand ? 0 : dp(8);
                     icon.setPadding(inset, inset, inset, inset);
-                    icon.setBackgroundResource(appBrand ? 0 : R.drawable.bg_app_icon);
-                    icon.setImageResource(appBrand ? R.mipmap.ic_launcher : row.icon());
+                    icon.setBackgroundResource(R.drawable.bg_app_icon);
+                    IconImages.applyRoundedShape(icon);
+                    if (appBrand) icon.setImageDrawable(IconImages.launcherTile(MainActivity.this));
+                    else icon.setImageResource(row.icon());
                     icon.setImageTintList(appBrand ? null
                             : android.content.res.ColorStateList.valueOf(MaterialColors.getColor(icon,
                                     com.google.android.material.R.attr.colorPrimary)));
@@ -1044,9 +1183,19 @@ public final class MainActivity extends AppCompatActivity {
             ((TextView) item.findViewById(R.id.name)).setText(row.title());
             var app = row.app();
             var packageInfo = Apks.installed(MainActivity.this, app.packageName(), 0);
+            var effective = StoreRepository.withVersionFloor(app, snapshot.probe(app));
             String summary = row.text();
-            if (!featured) summary += packageInfo == null
-                    ? " · 安装状态未知" : " · " + StoreRepository.withVersionFloor(app, snapshot.probe(app)).versionName();
+            if (!featured) {
+                if (packageInfo != null && Apks.code(packageInfo) < effective.versionCode() && effective.trusted() && !tracked(app)) {
+                    summary += " · 可更新至 " + effective.versionName();
+                } else if (packageInfo != null) {
+                    summary += " · 已安装";
+                } else if (!effective.versionName().isEmpty()) {
+                    summary += " · " + effective.versionName();
+                } else {
+                    summary += " · " + sourceName(app.sourceType());
+                }
+            }
             setSummary(item.findViewById(R.id.summary), summary);
             MaterialButton button = item.findViewById(R.id.action);
             String action = state(app, packageInfo);
@@ -1065,7 +1214,7 @@ public final class MainActivity extends AppCompatActivity {
             ImageView image = item.findViewById(R.id.icon);
             com.bumptech.glide.Glide.with(image).clear(image);
             image.setTag(R.id.artwork_binding, null);
-            image.setClipToOutline(true);
+            IconImages.applyRoundedShape(image);
             try {
                 image.setImageDrawable(IconImages.installedIcon(MainActivity.this, device.info()));
             } catch (RuntimeException error) {
@@ -1088,7 +1237,9 @@ public final class MainActivity extends AppCompatActivity {
         private void bindAction(Row row, View item) {
             ((TextView) item.findViewById(R.id.name)).setText(row.title());
             setSummary(item.findViewById(R.id.summary), row.text());
-            ((ImageView) item.findViewById(R.id.row_icon)).setImageResource(row.icon());
+            ImageView rowIcon = item.findViewById(R.id.row_icon);
+            rowIcon.setImageResource(row.icon());
+            IconImages.applyRoundedShape(rowIcon);
             MaterialSwitch toggle = item.findViewById(R.id.row_switch);
             toggle.setOnCheckedChangeListener(null);
             boolean hasToggle = row.toggle() != null;

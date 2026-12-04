@@ -5,11 +5,14 @@ import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
+import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
@@ -40,12 +43,21 @@ import java.util.List;
 import java.util.Map;
 
 final class IconImages {
+    static final float CORNER_FRACTION = 0.25f;
     private static final int LIMIT = 1_000_000;
     private static final int DISPLAY_SIZE = 192;
+    private static final ViewOutlineProvider ROUNDED_ICON = new ViewOutlineProvider() {
+        @Override public void getOutline(View view, Outline outline) {
+            int width = view.getWidth(), height = view.getHeight();
+            if (width <= 0 || height <= 0) return;
+            outline.setRoundRect(0, 0, width, height, Math.min(width, height) * CORNER_FRACTION);
+        }
+    };
     private static final android.util.LruCache<String, Bitmap> installedIcons = new android.util.LruCache<>(64);
+    private static Bitmap launcher;
     private static volatile Map<String, IndexEntry> index;
-    private record Artwork(String address, String packageName) {
-        boolean vivo() { return !packageName.isEmpty(); }
+    private record Artwork(String sourceType, String address, String packageName) {
+        boolean storeBacked() { return "tencent".equals(sourceType) || "vivo".equals(sourceType); }
     }
     private record IndexEntry(String sourceUrl, String url) {}
     private record Binding(String packageName, String name, Artwork artwork, long installedAt,
@@ -55,9 +67,14 @@ final class IconImages {
         Glide.get(context).getRegistry().prepend(Artwork.class, InputStream.class, new Factory(context));
     }
 
+    static void applyRoundedShape(View view) {
+        if (view.getOutlineProvider() != ROUNDED_ICON) view.setOutlineProvider(ROUNDED_ICON);
+        if (!view.getClipToOutline()) view.setClipToOutline(true);
+    }
+
     static void show(ImageView view, Catalog.App app, PackageInfo installed, boolean remote, ImageView origin) {
         var context = view.getContext();
-        view.setClipToOutline(true);
+        applyRoundedShape(view);
         var glide = Glide.with(view);
         boolean useInstalled = installed != null && installed.applicationInfo != null && installed.applicationInfo.icon != 0;
         File archive = useInstalled ? null : archiveIcon(context, app);
@@ -93,12 +110,16 @@ final class IconImages {
     }
 
     private static Artwork artwork(Catalog.App app) {
-        if (app.icon() != null) return new Artwork(app.icon().url(), "");
-        return app.sourceType().equals("vivo") ? new Artwork(app.sourceUrl(), app.packageName()) : null;
+        if (app.icon() != null) return new Artwork("", app.icon().url(), "");
+        if ("tencent".equals(app.sourceType()) || "vivo".equals(app.sourceType())) {
+            return new Artwork(app.sourceType(), app.sourceUrl(), app.packageName());
+        }
+        return null;
     }
 
     private static RequestBuilder<Bitmap> iconRequest(RequestManager glide) {
-        return glide.asBitmap().override(DISPLAY_SIZE, DISPLAY_SIZE).transform(IconFill.INSTANCE).dontAnimate()
+        return glide.asBitmap().override(DISPLAY_SIZE, DISPLAY_SIZE).transform(IconFill.INSTANCE)
+                .disallowHardwareConfig().dontAnimate()
                 .diskCacheStrategy(DiskCacheStrategy.ALL);
     }
 
@@ -116,23 +137,31 @@ final class IconImages {
         return new BitmapDrawable(context.getResources(), image);
     }
 
-    private static Bitmap renderedIcon(Drawable drawable) {
+    static Drawable launcherTile(Context context) {
+        if (launcher == null) launcher = renderedIcon(context.getDrawable(R.mipmap.ic_launcher), true);
+        return new BitmapDrawable(context.getResources(), launcher);
+    }
+
+    private static Bitmap renderedIcon(Drawable drawable) { return renderedIcon(drawable, false); }
+
+    private static Bitmap renderedIcon(Drawable drawable, boolean launcherInset) {
         var bitmap = Bitmap.createBitmap(DISPLAY_SIZE, DISPLAY_SIZE, Bitmap.Config.ARGB_8888);
         var canvas = new Canvas(bitmap);
         if (drawable instanceof AdaptiveIconDrawable layered) {
-            drawLayer(canvas, layered.getBackground());
-            drawLayer(canvas, layered.getForeground());
+            int inset = launcherInset ? Math.round(DISPLAY_SIZE * AdaptiveIconDrawable.getExtraInsetFraction()) : 0;
+            drawLayer(canvas, layered.getBackground(), inset);
+            drawLayer(canvas, layered.getForeground(), inset);
         } else {
-            drawLayer(canvas, drawable);
+            drawLayer(canvas, drawable, 0);
         }
         return bitmap;
     }
 
-    private static void drawLayer(Canvas canvas, Drawable drawable) {
+    private static void drawLayer(Canvas canvas, Drawable drawable, int inset) {
         if (drawable == null) return;
         var old = new android.graphics.Rect(drawable.getBounds());
         try {
-            drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+            drawable.setBounds(-inset, -inset, canvas.getWidth() + inset, canvas.getHeight() + inset);
             drawable.draw(canvas);
         } finally {
             drawable.setBounds(old);
@@ -149,12 +178,13 @@ final class IconImages {
     static String attribution(Context context, Catalog.App app, boolean remote) {
         var installed = Apks.installed(context, app.packageName(), 0);
         if (installed != null && installed.applicationInfo != null && installed.applicationInfo.icon != 0) {
-            return "设备上已安装的应用";
+            return "本机已安装应用";
         }
-        if (archiveIcon(context, app).isFile()) return "本设备验证过的发布包";
+        if (archiveIcon(context, app).isFile()) return "本机已验证安装包";
         if (remote && app.icon() != null) return app.icon().attribution() + " · " + app.icon().license();
-        if (remote && app.sourceType().equals("vivo")) return "vivo 应用商店公开详情";
-        return "SourceStore生成的应用名称图标";
+        if (remote && "tencent".equals(app.sourceType())) return "应用宝公开详情";
+        if (remote && "vivo".equals(app.sourceType())) return "vivo 应用商店公开详情";
+        return "默认名称图标";
     }
 
     // Save identification artwork only after the source APK passes all checks.
@@ -233,7 +263,7 @@ final class IconImages {
             float size = Math.min(box.width(), box.height());
             paint.setColor(fill);
             paint.setAlpha(alpha);
-            canvas.drawRoundRect(box.left, box.top, box.right, box.bottom, size * 0.25f, size * 0.25f, paint);
+            canvas.drawRoundRect(box.left, box.top, box.right, box.bottom, size * CORNER_FRACTION, size * CORNER_FRACTION, paint);
             paint.setColor(ink);
             paint.setAlpha(alpha);
             paint.setTextSize(size * (mark.length() > 1 ? 0.32f : 0.43f));
@@ -250,7 +280,7 @@ final class IconImages {
             return new ModelLoader<>() {
                 @Override public LoadData<InputStream> buildLoadData(@NonNull Artwork art, int width, int height,
                                                                      @NonNull Options options) {
-                    String key = art.vivo() ? art.address() + "|" + art.packageName() : art.address();
+                    String key = art.storeBacked() ? art.sourceType() + "|" + art.address() + "|" + art.packageName() : art.address();
                     return new LoadData<>(new ObjectKey("store-artwork|" + key), new Fetcher(context, art));
                 }
 
@@ -280,21 +310,27 @@ final class IconImages {
         }
 
         private byte[] readArtwork() throws IOException {
-            if (!artwork.vivo()) return readImage(artwork.address());
+            if (!artwork.storeBacked()) return readImage(artwork.address());
             var indexed = index(context).get(artwork.packageName());
             if (indexed != null && artwork.address().equals(indexed.sourceUrl())) {
                 try {
-                    return readImage(Sources.checkVivoIcon(indexed.url()));
+                    String checked = "tencent".equals(artwork.sourceType())
+                            ? Sources.checkTencentIcon(indexed.url())
+                            : Sources.checkVivoIcon(indexed.url());
+                    return readImage(checked);
                 } catch (IOException | IllegalArgumentException ignored) {
                     transfer.ensureActive();
                 }
             }
-            return readImage(Sources.vivoIcon(artwork.address(), artwork.packageName(), transfer));
+            String resolved = "tencent".equals(artwork.sourceType())
+                    ? Sources.tencentIcon(artwork.address(), artwork.packageName(), transfer)
+                    : Sources.vivoIcon(artwork.address(), artwork.packageName(), transfer);
+            return readImage(resolved);
         }
 
         private byte[] readImage(String url) throws IOException {
             String host = Network.https(url).host();
-            byte[] image = Network.bytes(url, host::equals, transfer, "SourceStore/0.2.1", LIMIT);
+            byte[] image = Network.bytes(url, host::equals, transfer, "SourceStore/0.4.0", LIMIT);
             var bounds = new android.graphics.BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             android.graphics.BitmapFactory.decodeByteArray(image, 0, image.length, bounds);

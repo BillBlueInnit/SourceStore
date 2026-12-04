@@ -67,65 +67,66 @@ final class Management {
         importPicker = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(),
                 uri -> { if (uri != null) imported(uri); });
         notificationPermission = activity.registerForActivityResult(new ActivityResultContracts.RequestPermission(),
-                granted -> activity.toast(granted ? "系统安装确认通知已开启" : "在SourceStore前台继续系统安装确认"));
+                granted -> activity.toast(granted ? "已开启系统安装确认通知" : "返回 SourceStore 前台可继续系统安装确认"));
         Shizuku.addRequestPermissionResultListener(shizukuPermission);
     }
 
     void rows(List<MainActivity.Row> rows) {
         int updates = activity.availableUpdates().size();
-        rows.add(MainActivity.Row.hero("应用更新", updates == 0 ? "检查已安装应用和订阅" : updates + " 款应用可更新",
+        rows.add(MainActivity.Row.hero("应用更新", updates == 0 ? "检查订阅目录与已安装应用的最新版本" : updates + " 款应用有可用更新",
                 R.drawable.ic_refresh, activity::openUpdates));
         rows.add(MainActivity.Row.heading("应用"));
-        rows.add(MainActivity.Row.action("已安装应用", "查看系统可查询的应用", R.drawable.ic_apps, activity::openInstalled));
-        rows.add(MainActivity.Row.action("安装记录", "", R.drawable.ic_history, activity::openHistory));
-        rows.add(MainActivity.Row.heading("本地文件"));
-        if (localPending != null) rows.add(MainActivity.Row.action("继续本地安装", "", R.drawable.ic_play, this::preview));
-        rows.add(MainActivity.Row.action("选择安装包", "APK、APKS、XAPK、APKM", R.drawable.ic_download, this::chooseFile));
-        rows.add(MainActivity.Row.action("扫描目录", "", R.drawable.ic_folder, this::chooseFolder));
+        rows.add(MainActivity.Row.action("下载任务", "查看当前下载、验签与待安装任务", R.drawable.ic_download, activity::openDownloads));
+        rows.add(MainActivity.Row.action("已安装应用", "查看系统允许查询的已安装应用", R.drawable.ic_apps, activity::openInstalled));
+        rows.add(MainActivity.Row.action("安装记录", "查看历史安装结果与状态", R.drawable.ic_history, activity::openHistory));
+        rows.add(MainActivity.Row.heading("本地安装包"));
+        if (localPending != null) rows.add(MainActivity.Row.action("继续本地安装", "继续安装上次已验签的安装包", R.drawable.ic_play, this::preview));
+        rows.add(MainActivity.Row.action("选择安装包", "支持 APK、APKS、XAPK、APKM", R.drawable.ic_download, this::chooseFile));
+        rows.add(MainActivity.Row.action("扫描目录", "批量扫描文件夹中的本地安装包", R.drawable.ic_folder, this::chooseFolder));
     }
 
     void updateRows(List<MainActivity.Row> rows) {
-        rows.add(MainActivity.Row.hero("检查更新", "检查订阅和设备上已安装的应用",
+        rows.add(MainActivity.Row.hero("检查更新", "核对订阅来源与本机已安装应用版本",
                 R.drawable.ic_refresh, this::requestUpdate));
         var apps = activity.availableUpdates();
         rows.add(MainActivity.Row.heading("可更新应用"));
-        if (apps.isEmpty()) rows.add(MainActivity.Row.caption("暂无已知更新"));
+        if (apps.isEmpty()) rows.add(MainActivity.Row.caption("当前暂无可用更新"));
         for (var app : apps) rows.add(MainActivity.Row.app(app));
     }
 
     void settingsRows(List<MainActivity.Row> rows) {
         var mode = PrivilegedInstall.mode(store);
         rows.add(MainActivity.Row.heading("外观"));
-        rows.add(MainActivity.Row.action("主题", appearanceLabel(), R.drawable.ic_theme, this::chooseAppearance));
-        rows.add(preference("界面动效", "页面切换和详情过渡", R.drawable.ic_play, MOTION, true));
-        rows.add(preference("联网加载应用图标", "从目录标注的渠道加载并缓存图标", R.drawable.ic_apps, REMOTE_ICONS, true));
+        rows.add(MainActivity.Row.action("主题外观", appearanceLabel(), R.drawable.ic_theme, this::chooseAppearance));
+        rows.add(preference("界面动效", "启用页面切换、详情过渡与预测性返回动画", R.drawable.ic_play, MOTION, true));
+        rows.add(preference("联网加载图标", "从目录来源获取并本地缓存应用图标", R.drawable.ic_apps, REMOTE_ICONS, true));
         rows.add(MainActivity.Row.heading("安装与更新"));
         rows.add(MainActivity.Row.action("安装模式", mode.label, R.drawable.ic_download, this::modes));
-        rows.add(preference("安装成功后删除暂存包", "保留通过文件选择器导入的原文件",
+        rows.add(preference("安装成功后清理暂存包", "仅清理应用内暂存，保留原文件",
                 R.drawable.ic_folder, StoreRepository.DELETE_FILES, false));
-        rows.add(MainActivity.Row.toggle("后台自动更新", "仅对应用详情中已勾选的应用生效",
+        rows.add(MainActivity.Row.toggle("后台自动更新", "仅对详情页中已单独开启的应用生效",
                 R.drawable.ic_refresh, store.preferences.getBoolean(StoreRepository.AUTO_ENABLED, false), enabled -> {
                     if (enabled && PrivilegedInstall.mode(store) == PrivilegedInstall.Mode.SYSTEM) {
-                        activity.toast("选择支持后台安装的安装模式后可启用");
+                        activity.toast("需切换为 Shizuku 或 Root 安装模式后方可启用");
                         activity.render();
                         return;
                     }
                     store.preferences.edit().putBoolean(StoreRepository.AUTO_ENABLED, enabled).apply();
                 }));
-        rows.add(preference("后台安装仅限 Wi-Fi", "", R.drawable.ic_source, StoreRepository.WIFI_ONLY, true));
-        rows.add(MainActivity.Row.action("系统安装授权", "", R.drawable.ic_check, activity::unknownSources));
+        rows.add(preference("后台安装仅限 Wi-Fi", "避免在移动网络下自动下载大体积安装包", R.drawable.ic_source, StoreRepository.WIFI_ONLY, true));
+        rows.add(MainActivity.Row.action("安装未知应用权限", "在系统设置中管理安装来源授权", R.drawable.ic_check, activity::unknownSources));
         if (Build.VERSION.SDK_INT >= 33) {
             boolean granted = ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
                     == PackageManager.PERMISSION_GRANTED;
-            rows.add(MainActivity.Row.action("系统安装确认通知", granted ? "已允许" : "未允许",
+            rows.add(MainActivity.Row.action("安装确认通知", granted ? "已允许" : "未允许",
                     R.drawable.ic_notification, () -> {
                         if (granted) openNotificationSettings();
                         else notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
                     }));
         }
-        rows.add(MainActivity.Row.heading("目录与应用信息"));
-        rows.add(MainActivity.Row.action("订阅与导入", "内置订阅和自定义来源", R.drawable.ic_source, activity::openSources));
-        rows.add(MainActivity.Row.action("关于", version(), R.drawable.ic_info, activity::openAbout));
+        rows.add(MainActivity.Row.heading("目录与关于"));
+        rows.add(MainActivity.Row.action("订阅与导入", "管理内置目录、HTTPS 订阅与 Obtainium 导入", R.drawable.ic_source, activity::openSources));
+        rows.add(MainActivity.Row.action("关于 SourceStore", "版本 " + version(), R.drawable.ic_info, activity::openAbout));
     }
 
     private MainActivity.Row preference(String title, String summary, int icon, String key, boolean fallback) {
@@ -210,12 +211,12 @@ final class Management {
 
     private void showLicenses() {
         new MaterialAlertDialogBuilder(activity).setTitle("来源与许可")
-                .setMessage("内置订阅基于 China-Obtainium-Apps（MIT）。SourceStore运行时可从发布渠道读取标注的应用图标。"
-                        + "\n\nMaterial Components、AndroidX、Glide 和 OkHttp 使用各自的开源许可。")
-                .setNegativeButton("关闭", null).setPositiveButton("查看目录项目", (d, w) -> {
+                .setMessage("内置目录候选清单基于 China-Obtainium-Apps（MIT），优先使用应用宝分发渠道，并辅以 vivo 应用商店与官方直链。SourceStore 在设备端完整核对 APK 包名、版本与签名证书。"
+                        + "\n\n第三方组件（Material Components、AndroidX、Glide、OkHttp、AOSP apksig、Shizuku）遵循各自的开源许可协议。")
+                .setNegativeButton("关闭", null).setPositiveButton("查看目录仓库", (d, w) -> {
                     var intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/BillBlueInnit/China-Obtainium-Apps"));
                     try { activity.startActivity(intent); } catch (android.content.ActivityNotFoundException error) {
-                        activity.toast("设备未提供网页浏览器");
+                        activity.toast("设备未安装网页浏览器");
                     }
                 }).show();
     }

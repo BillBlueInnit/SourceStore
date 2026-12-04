@@ -25,6 +25,31 @@
           ],
           "name": "WPS Office",
           "publisher": "珠海金山办公软件有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/cn.wps.moffice_eng"
+        },
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48360",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7"
+              ],
+              "date": "2026-12-04",
+              "publisher": "珠海金山办公软件有限公司",
+              "version": "26.11.2",
+              "version_code": "2012"
+            }
+          },
+          "expectedCertificates": [
+            "643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7"
+          ],
+          "name": "WPS Office",
+          "publisher": "珠海金山办公软件有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48360"
         }
@@ -33,6 +58,31 @@
     {
       "packageName": "com.MobileTicket",
       "sources": [
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=49322",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "53a2508d2efcef95deadf8ff74ef41eadcd1e96fbcc49b53d741787806c01904"
+              ],
+              "date": "2026-12-04",
+              "publisher": "中国铁道科学研究院集团有限公司",
+              "version": "5.9.6.8",
+              "version_code": "280"
+            }
+          },
+          "expectedCertificates": [
+            "53a2508d2efcef95deadf8ff74ef41eadcd1e96fbcc49b53d741787806c01904"
+          ],
+          "name": "铁路12306",
+          "publisher": "中国铁道科学研究院集团有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.MobileTicket"
+        },
         {
           "category": "travel",
           "evidence": {
@@ -85,6 +135,31 @@
           ],
           "name": "UC浏览器",
           "publisher": "广州市动景计算机科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.UCMobile"
+        },
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47915",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "bbe2ff269828a0d922498ee87f65afe769c27d62f489d5c19b9cc6c444c80811"
+              ],
+              "date": "2026-12-04",
+              "publisher": "广州市动景计算机科技有限公司",
+              "version": "19.3.2.1568",
+              "version_code": "11568"
+            }
+          },
+          "expectedCertificates": [
+            "bbe2ff269828a0d922498ee87f65afe769c27d62f489d5c19b9cc6c444c80811"
+          ],
+          "name": "UC浏览器",
+          "publisher": "广州市动景计算机科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47915"
         }
@@ -93,6 +168,31 @@
     {
       "packageName": "com.alibaba.android.rimet",
       "sources": [
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=88069",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "a680d36e6014d4d7b5ec64dc79b576ebe96a48c6dca9121355c946c900e926f2"
+              ],
+              "date": "2026-12-04",
+              "publisher": "钉钉科技有限公司",
+              "version": "9.0.10",
+              "version_code": "1282"
+            }
+          },
+          "expectedCertificates": [
+            "a680d36e6014d4d7b5ec64dc79b576ebe96a48c6dca9121355c946c900e926f2"
+          ],
+          "name": "钉钉",
+          "publisher": "钉钉科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.alibaba.android.rimet"
+        },
         {
           "category": "social",
           "evidence": {
@@ -145,6 +245,31 @@
           ],
           "name": "阿里云盘",
           "publisher": "杭州短趣网络传媒技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.alicloud.databox"
+        },
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=3052448",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "9829ab3ff912e3cc33d519da65af54f0c5ae8dc0b5fe6b77ce87700019288884"
+              ],
+              "date": "2026-12-04",
+              "publisher": "杭州短趣网络传媒技术有限公司",
+              "version": "6.21.1",
+              "version_code": "282"
+            }
+          },
+          "expectedCertificates": [
+            "9829ab3ff912e3cc33d519da65af54f0c5ae8dc0b5fe6b77ce87700019288884"
+          ],
+          "name": "阿里云盘",
+          "publisher": "杭州短趣网络传媒技术有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=3052448"
         }
@@ -153,6 +278,31 @@
     {
       "packageName": "com.autonavi.minimap",
       "sources": [
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=46525",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "b36c0b80cb2417e7fe4c3df01a2d163a7d8443604dd276a2bc1ab0d325102e3e"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京高德图强科技有限公司",
+              "version": "17.05.0.2005",
+              "version_code": "170500"
+            }
+          },
+          "expectedCertificates": [
+            "b36c0b80cb2417e7fe4c3df01a2d163a7d8443604dd276a2bc1ab0d325102e3e"
+          ],
+          "name": "高德地图",
+          "publisher": "北京高德图强科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.autonavi.minimap"
+        },
         {
           "category": "travel",
           "evidence": {
@@ -205,6 +355,31 @@
           ],
           "name": "百度地图",
           "publisher": "北京百度网讯科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.BaiduMap"
+        },
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47944",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "a6ef817bfd6c083442a149856e51036f6912c2db6b6009db8127cdd641e295a9"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京百度网讯科技有限公司",
+              "version": "22.3.0",
+              "version_code": "1680"
+            }
+          },
+          "expectedCertificates": [
+            "a6ef817bfd6c083442a149856e51036f6912c2db6b6009db8127cdd641e295a9"
+          ],
+          "name": "百度地图",
+          "publisher": "北京百度网讯科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47944"
         }
@@ -235,6 +410,31 @@
           ],
           "name": "百度网盘",
           "publisher": "北京度友科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.netdisk"
+        },
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48647",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "a2849692699d788121c196ec0b2c93861baf62c7a4d930d01390f8a24e0cc06c"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京度友科技有限公司",
+              "version": "13.38.5",
+              "version_code": "4290"
+            }
+          },
+          "expectedCertificates": [
+            "a2849692699d788121c196ec0b2c93861baf62c7a4d930d01390f8a24e0cc06c"
+          ],
+          "name": "百度网盘",
+          "publisher": "北京度友科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48647"
         }
@@ -243,6 +443,31 @@
     {
       "packageName": "com.baidu.searchbox",
       "sources": [
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47972",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "a6ef817bfd6c083442a149856e51036f6912c2db6b6009db8127cdd641e295a9"
+              ],
+              "date": "2026-12-04",
+              "publisher": "百度在线网络技术（北京）有限公司",
+              "version": "15.86.0.10",
+              "version_code": "514589952"
+            }
+          },
+          "expectedCertificates": [
+            "a6ef817bfd6c083442a149856e51036f6912c2db6b6009db8127cdd641e295a9"
+          ],
+          "name": "百度",
+          "publisher": "百度在线网络技术（北京）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.searchbox"
+        },
         {
           "category": "tools",
           "evidence": {
@@ -297,6 +522,33 @@
           ],
           "name": "番茄小说",
           "publisher": "北京臻鼎科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.dragon.read"
+        },
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2801778",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "1a5a89132e82ed5b9b2aa05cbf138b6a00096326cf90a1c17480aa0af1f0a163",
+                "c6bbd352ee9ccfbdec729ba9260d5fd8a48ca163379ff2c0d741dd2ec2bfd0d9"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京臻鼎科技有限公司",
+              "version": "7.4.7.32",
+              "version_code": "74732"
+            }
+          },
+          "expectedCertificates": [
+            "1a5a89132e82ed5b9b2aa05cbf138b6a00096326cf90a1c17480aa0af1f0a163",
+            "c6bbd352ee9ccfbdec729ba9260d5fd8a48ca163379ff2c0d741dd2ec2bfd0d9"
+          ],
+          "name": "番茄小说",
+          "publisher": "北京臻鼎科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2801778"
         }
@@ -305,6 +557,31 @@
     {
       "packageName": "com.eg.android.AlipayGphone",
       "sources": [
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=44428",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "389b49f7832f53e9017923220aa85e14dfaa4886ecd7428818bf339543cf498a"
+              ],
+              "date": "2026-12-04",
+              "publisher": "支付宝（杭州）数字服务技术有限公司",
+              "version": "12.12.60.8100",
+              "version_code": "212511"
+            }
+          },
+          "expectedCertificates": [
+            "389b49f7832f53e9017923220aa85e14dfaa4886ecd7428818bf339543cf498a"
+          ],
+          "name": "支付宝",
+          "publisher": "支付宝（杭州）数字服务技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.eg.android.AlipayGphone"
+        },
         {
           "category": "shopping",
           "evidence": {
@@ -357,6 +634,31 @@
           ],
           "name": "华为运动健康",
           "publisher": "华为软件技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.huawei.health"
+        },
+        {
+          "category": "system",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/system.json",
+            "officialUrl": "https://consumer.huawei.com/cn/support/content/zh-cn15981770/",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "b92825c2bd5d6d6d1e7f39eecd17843b7d9016f611136b75441bc6f4d3f00f05"
+              ],
+              "date": "2026-12-04",
+              "publisher": "华为软件技术有限公司",
+              "version": "17.0.10.330",
+              "version_code": "1700010330"
+            }
+          },
+          "expectedCertificates": [
+            "b92825c2bd5d6d6d1e7f39eecd17843b7d9016f611136b75441bc6f4d3f00f05"
+          ],
+          "name": "华为运动健康",
+          "publisher": "华为软件技术有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=771135"
         }
@@ -365,6 +667,31 @@
     {
       "packageName": "com.huawei.smarthome",
       "sources": [
+        {
+          "category": "system",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/system.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2093351",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "e55977ea94eff538744f93301a1f8b5015c8c575fe36b76b9cb4902791adcca4"
+              ],
+              "date": "2026-12-04",
+              "publisher": "华为软件技术有限公司",
+              "version": "17.0.5.313",
+              "version_code": "2021705313"
+            }
+          },
+          "expectedCertificates": [
+            "e55977ea94eff538744f93301a1f8b5015c8c575fe36b76b9cb4902791adcca4"
+          ],
+          "name": "华为智慧生活",
+          "publisher": "华为软件技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.huawei.smarthome"
+        },
         {
           "category": "system",
           "evidence": {
@@ -417,6 +744,31 @@
           ],
           "name": "芒果TV",
           "publisher": "湖南快乐阳光互动娱乐传媒有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.hunantv.imgo.activity"
+        },
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48349",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "f830abf0a4d41ba94b1e3a6ef35cef4331b714d2aa734dceeee43c63514809bf"
+              ],
+              "date": "2026-12-04",
+              "publisher": "湖南快乐阳光互动娱乐传媒有限公司",
+              "version": "9.4.9",
+              "version_code": "9409100"
+            }
+          },
+          "expectedCertificates": [
+            "f830abf0a4d41ba94b1e3a6ef35cef4331b714d2aa734dceeee43c63514809bf"
+          ],
+          "name": "芒果TV",
+          "publisher": "湖南快乐阳光互动娱乐传媒有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48349"
         }
@@ -425,6 +777,31 @@
     {
       "packageName": "com.iflytek.inputmethod",
       "sources": [
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=42218",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "8e28b81d19efb0065cf017a31f1e86af48c652e4b88cc51e27f592fd3b2c4fc3"
+              ],
+              "date": "2026-12-04",
+              "publisher": "合肥科讯创想软件开发有限公司",
+              "version": "16.0.5",
+              "version_code": "16032"
+            }
+          },
+          "expectedCertificates": [
+            "8e28b81d19efb0065cf017a31f1e86af48c652e4b88cc51e27f592fd3b2c4fc3"
+          ],
+          "name": "讯飞输入法",
+          "publisher": "合肥科讯创想软件开发有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.iflytek.inputmethod"
+        },
         {
           "category": "tools",
           "evidence": {
@@ -477,6 +854,31 @@
           ],
           "name": "陌陌",
           "publisher": "北京陌陌科技集团有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.immomo.momo"
+        },
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47077",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "df487d839fee8a72b88199ca70c6c8360d3bee8e7c365a3e71dcc836bc66548f"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京陌陌科技集团有限公司",
+              "version": "9.23.6",
+              "version_code": "15324"
+            }
+          },
+          "expectedCertificates": [
+            "df487d839fee8a72b88199ca70c6c8360d3bee8e7c365a3e71dcc836bc66548f"
+          ],
+          "name": "陌陌",
+          "publisher": "北京陌陌科技集团有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47077"
         }
@@ -485,6 +887,31 @@
     {
       "packageName": "com.jingdong.app.mall",
       "sources": [
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=46455",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "a5fdbfa8a769a9f2041c7f6706a52b8d981c0f12a6f10e989a9f583a43ed217d"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京京东世纪贸易有限公司",
+              "version": "16.2.0",
+              "version_code": "103046"
+            }
+          },
+          "expectedCertificates": [
+            "a5fdbfa8a769a9f2041c7f6706a52b8d981c0f12a6f10e989a9f583a43ed217d"
+          ],
+          "name": "京东",
+          "publisher": "北京京东世纪贸易有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.jingdong.app.mall"
+        },
         {
           "category": "shopping",
           "evidence": {
@@ -537,6 +964,31 @@
           ],
           "name": "哈啰",
           "publisher": "上海哈啰普惠科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.jingyao.easybike"
+        },
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1615972",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "ce4ac58680e920f9642a589ffae4cdb4bd4461cb53487afbbc9fc613ae35804e"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海哈啰普惠科技有限公司",
+              "version": "7.0.91",
+              "version_code": "1070091"
+            }
+          },
+          "expectedCertificates": [
+            "ce4ac58680e920f9642a589ffae4cdb4bd4461cb53487afbbc9fc613ae35804e"
+          ],
+          "name": "哈啰",
+          "publisher": "上海哈啰普惠科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1615972"
         }
@@ -545,6 +997,31 @@
     {
       "packageName": "com.kmxs.reader",
       "sources": [
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2243323",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "36b8b3b7b606b98e71676c25dd96104698028ea28ca340e10eee44045f66be04"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海七猫文化传媒有限公司",
+              "version": "8.12",
+              "version_code": "81200"
+            }
+          },
+          "expectedCertificates": [
+            "36b8b3b7b606b98e71676c25dd96104698028ea28ca340e10eee44045f66be04"
+          ],
+          "name": "七猫小说",
+          "publisher": "上海七猫文化传媒有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.kmxs.reader"
+        },
         {
           "category": "news",
           "evidence": {
@@ -597,6 +1074,31 @@
           ],
           "name": "酷狗音乐",
           "publisher": "广州酷狗计算机科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.kugou.android"
+        },
+        {
+          "category": "music",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/music.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47698",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "f82fcbad134685bfd459f937066995043cd11fc0f96588e24ba3d04a7563bcf1"
+              ],
+              "date": "2026-12-04",
+              "publisher": "广州酷狗计算机科技有限公司",
+              "version": "20.9.2",
+              "version_code": "20929"
+            }
+          },
+          "expectedCertificates": [
+            "f82fcbad134685bfd459f937066995043cd11fc0f96588e24ba3d04a7563bcf1"
+          ],
+          "name": "酷狗音乐",
+          "publisher": "广州酷狗计算机科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47698"
         }
@@ -605,6 +1107,31 @@
     {
       "packageName": "com.mi.health",
       "sources": [
+        {
+          "category": "system",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/system.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2762061",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "c9009d01ebf9f5d0302bc71b2fe9aa9a47a432bba17308a3111b75d7b2149025"
+              ],
+              "date": "2026-12-04",
+              "publisher": "小米科技有限责任公司",
+              "version": "3.59.2",
+              "version_code": "359002"
+            }
+          },
+          "expectedCertificates": [
+            "c9009d01ebf9f5d0302bc71b2fe9aa9a47a432bba17308a3111b75d7b2149025"
+          ],
+          "name": "小米运动健康",
+          "publisher": "小米科技有限责任公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.mi.health"
+        },
         {
           "category": "system",
           "evidence": {
@@ -657,6 +1184,31 @@
           ],
           "name": "网易云音乐",
           "publisher": "杭州乐读科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.netease.cloudmusic"
+        },
+        {
+          "category": "music",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/music.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48237",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "54254d2be09daef48dedc2b4a4f497d153e14ed9d70814fc9c360ee9240827f7"
+              ],
+              "date": "2026-12-04",
+              "publisher": "杭州乐读科技有限公司",
+              "version": "9.6.40",
+              "version_code": "9006040"
+            }
+          },
+          "expectedCertificates": [
+            "54254d2be09daef48dedc2b4a4f497d153e14ed9d70814fc9c360ee9240827f7"
+          ],
+          "name": "网易云音乐",
+          "publisher": "杭州乐读科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48237"
         }
@@ -665,6 +1217,31 @@
     {
       "packageName": "com.netease.newsreader.activity",
       "sources": [
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=40423",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "dfc445fe6bfd9644ec67d440822206d3e9735a30d50a5335e084f2117e5c9352"
+              ],
+              "date": "2026-12-04",
+              "publisher": "网易传媒科技（北京）有限公司",
+              "version": "118.1",
+              "version_code": "2037"
+            }
+          },
+          "expectedCertificates": [
+            "dfc445fe6bfd9644ec67d440822206d3e9735a30d50a5335e084f2117e5c9352"
+          ],
+          "name": "网易新闻",
+          "publisher": "网易传媒科技（北京）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.netease.newsreader.activity"
+        },
         {
           "category": "news",
           "evidence": {
@@ -717,6 +1294,31 @@
           ],
           "name": "OPPO社区",
           "publisher": "OPPO",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.oppo.community"
+        },
+        {
+          "category": "system",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/system.json",
+            "officialUrl": "https://www.oppo.cn/",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "84d27678adf5babdc2a65d89dd2a77f08abe16a0b76183324ccaa9b3d648465a"
+              ],
+              "date": "2026-12-04",
+              "publisher": "OPPO",
+              "version": "4.49.1",
+              "version_code": "404901"
+            }
+          },
+          "expectedCertificates": [
+            "84d27678adf5babdc2a65d89dd2a77f08abe16a0b76183324ccaa9b3d648465a"
+          ],
+          "name": "OPPO社区",
+          "publisher": "OPPO",
           "sourceType": "direct",
           "sourceUrl": "https://imgfs.oppo.cn/uploads/common/OPPOCommunity.apk?v=2022-11-04"
         }
@@ -725,6 +1327,31 @@
     {
       "packageName": "com.qidian.QDReader",
       "sources": [
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47471",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "675e09c940ea63c6fde1552eb8c868743335df7fa60f1ef864ebc13612cc957e"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海玄霆娱乐信息科技有限公司",
+              "version": "7.9.486",
+              "version_code": "2026"
+            }
+          },
+          "expectedCertificates": [
+            "675e09c940ea63c6fde1552eb8c868743335df7fa60f1ef864ebc13612cc957e"
+          ],
+          "name": "起点读书",
+          "publisher": "上海玄霆娱乐信息科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.qidian.QDReader"
+        },
         {
           "category": "news",
           "evidence": {
@@ -777,6 +1404,31 @@
           ],
           "name": "爱奇艺",
           "publisher": "北京爱奇艺科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.qiyi.video"
+        },
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48012",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "bf46eae985c1ab0d636833670c3686bc443e49f37d75dec5909adcb587a80ab4"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京爱奇艺科技有限公司",
+              "version": "17.11.7",
+              "version_code": "800171157"
+            }
+          },
+          "expectedCertificates": [
+            "bf46eae985c1ab0d636833670c3686bc443e49f37d75dec5909adcb587a80ab4"
+          ],
+          "name": "爱奇艺",
+          "publisher": "北京爱奇艺科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48012"
         }
@@ -785,6 +1437,31 @@
     {
       "packageName": "com.quark.browser",
       "sources": [
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1632237",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "bbe2ff269828a0d922498ee87f65afe769c27d62f489d5c19b9cc6c444c80811"
+              ],
+              "date": "2026-12-04",
+              "publisher": "广州市动悦信息技术有限公司",
+              "version": "10.22.5.1200",
+              "version_code": "1200"
+            }
+          },
+          "expectedCertificates": [
+            "bbe2ff269828a0d922498ee87f65afe769c27d62f489d5c19b9cc6c444c80811"
+          ],
+          "name": "夸克",
+          "publisher": "广州市动悦信息技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.quark.browser"
+        },
         {
           "category": "tools",
           "evidence": {
@@ -837,6 +1514,31 @@
           ],
           "name": "美团",
           "publisher": "厦门三快在线科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.sankuai.meituan"
+        },
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47892",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "73a611c3a01dc6e11388873daeee1e556ad9e5768e5c222055f508a24c3a8215"
+              ],
+              "date": "2026-12-04",
+              "publisher": "厦门三快在线科技有限公司",
+              "version": "12.70.402",
+              "version_code": "1200700402"
+            }
+          },
+          "expectedCertificates": [
+            "73a611c3a01dc6e11388873daeee1e556ad9e5768e5c222055f508a24c3a8215"
+          ],
+          "name": "美团",
+          "publisher": "厦门三快在线科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=47892"
         }
@@ -845,6 +1547,31 @@
     {
       "packageName": "com.sdu.didi.psnger",
       "sources": [
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48234",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "613cc829902938fe4074bbc839f1fcdd332640df9217b95c602bd590e82a7551"
+              ],
+              "date": "2026-12-04",
+              "publisher": "滴滴出行（北京）网络平台技术有限公司",
+              "version": "8.1.0",
+              "version_code": "1208010004"
+            }
+          },
+          "expectedCertificates": [
+            "613cc829902938fe4074bbc839f1fcdd332640df9217b95c602bd590e82a7551"
+          ],
+          "name": "滴滴出行",
+          "publisher": "滴滴出行（北京）网络平台技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.sdu.didi.psnger"
+        },
         {
           "category": "travel",
           "evidence": {
@@ -897,6 +1624,31 @@
           ],
           "name": "得物",
           "publisher": "上海得物信息集团有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.shizhuang.duapp"
+        },
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=553351",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "ebb492d45cd4c9722430f9f2fd0b5286974731c95072a680c174b50cf4f5e1ed"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海得物信息集团有限公司",
+              "version": "6.5.5",
+              "version_code": "1177"
+            }
+          },
+          "expectedCertificates": [
+            "ebb492d45cd4c9722430f9f2fd0b5286974731c95072a680c174b50cf4f5e1ed"
+          ],
+          "name": "得物",
+          "publisher": "上海得物信息集团有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=553351"
         }
@@ -905,6 +1657,31 @@
     {
       "packageName": "com.sina.weibo",
       "sources": [
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=3170",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "a078c30f0a58e63d06ca5fc7c42195f6a4940215d4bcd23d940b7ea03e86379d"
+              ],
+              "date": "2026-12-04",
+              "publisher": "微梦创科网络科技（中国）有限公司",
+              "version": "16.12.0",
+              "version_code": "8299"
+            }
+          },
+          "expectedCertificates": [
+            "a078c30f0a58e63d06ca5fc7c42195f6a4940215d4bcd23d940b7ea03e86379d"
+          ],
+          "name": "微博",
+          "publisher": "微梦创科网络科技（中国）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.sina.weibo"
+        },
         {
           "category": "social",
           "evidence": {
@@ -959,6 +1736,33 @@
           ],
           "name": "快手",
           "publisher": "北京快手科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.smile.gifmaker"
+        },
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=50615",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "0a350c6fbf39a939b34d4a4f470a93d961d554890ba8c37ff8ccceba0a3b1d7d",
+                "aedeeb75bf14f0827adb8cb415c1d16ad1be8f03e4e4d1087ab06e46e8032ff4"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京快手科技有限公司",
+              "version": "14.10.40.51486",
+              "version_code": "51486"
+            }
+          },
+          "expectedCertificates": [
+            "0a350c6fbf39a939b34d4a4f470a93d961d554890ba8c37ff8ccceba0a3b1d7d",
+            "aedeeb75bf14f0827adb8cb415c1d16ad1be8f03e4e4d1087ab06e46e8032ff4"
+          ],
+          "name": "快手",
+          "publisher": "北京快手科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=50615"
         }
@@ -989,6 +1793,31 @@
           ],
           "name": "搜狗输入法",
           "publisher": "北京搜狗科技发展有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.sohu.inputmethod.sogou"
+        },
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=3176",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "01cb5a64feb3f6169e9dbe9c4304b1a7fab12c92af6814dd5f9892aabc01f0f3"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京搜狗科技发展有限公司",
+              "version": "20.21.1",
+              "version_code": "2661"
+            }
+          },
+          "expectedCertificates": [
+            "01cb5a64feb3f6169e9dbe9c4304b1a7fab12c92af6814dd5f9892aabc01f0f3"
+          ],
+          "name": "搜狗输入法",
+          "publisher": "北京搜狗科技发展有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=3176"
         }
@@ -997,6 +1826,33 @@
     {
       "packageName": "com.ss.android.article.news",
       "sources": [
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48065",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "5182ae3b1b85337bb182cf24882449f84447ded18e296a747a9f6a0a2622512e",
+                "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京抖音信息服务有限公司",
+              "version": "19.4.0",
+              "version_code": "19400"
+            }
+          },
+          "expectedCertificates": [
+            "5182ae3b1b85337bb182cf24882449f84447ded18e296a747a9f6a0a2622512e",
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "name": "今日头条",
+          "publisher": "北京抖音信息服务有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.article.news"
+        },
         {
           "category": "news",
           "evidence": {
@@ -1053,6 +1909,33 @@
           ],
           "name": "飞书",
           "publisher": "北京飞书科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.lark"
+        },
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2369030",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "c80ad6826d563bc397cbc5a3babf317c0fdc8da9efbeb501a7ca39426d021944",
+                "d3f0e06b185518663e2afea2fcd528f5b0b8ca6c3b47e57b22893715043572ec"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京飞书科技有限公司",
+              "version": "8.9.5",
+              "version_code": "8090550"
+            }
+          },
+          "expectedCertificates": [
+            "c80ad6826d563bc397cbc5a3babf317c0fdc8da9efbeb501a7ca39426d021944",
+            "d3f0e06b185518663e2afea2fcd528f5b0b8ca6c3b47e57b22893715043572ec"
+          ],
+          "name": "飞书",
+          "publisher": "北京飞书科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2369030"
         }
@@ -1061,6 +1944,33 @@
     {
       "packageName": "com.ss.android.ugc.aweme",
       "sources": [
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1576137",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "5182ae3b1b85337bb182cf24882449f84447ded18e296a747a9f6a0a2622512e",
+                "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+              ],
+              "date": "2026-12-04",
+              "publisher": "北京抖音科技有限公司",
+              "version": "41.4.0",
+              "version_code": "410401"
+            }
+          },
+          "expectedCertificates": [
+            "5182ae3b1b85337bb182cf24882449f84447ded18e296a747a9f6a0a2622512e",
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "name": "抖音",
+          "publisher": "北京抖音科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.ugc.aweme"
+        },
         {
           "category": "video",
           "evidence": {
@@ -1115,6 +2025,31 @@
           ],
           "name": "闲鱼",
           "publisher": "浙江阿里巴巴闲鱼网络科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.idlefish"
+        },
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1555053",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "e4c15e30502f8da0e878e0fe73877403b8d99f8f761809507a6512ecfed84909"
+              ],
+              "date": "2026-12-04",
+              "publisher": "浙江阿里巴巴闲鱼网络科技有限公司",
+              "version": "7.29.40",
+              "version_code": "534"
+            }
+          },
+          "expectedCertificates": [
+            "e4c15e30502f8da0e878e0fe73877403b8d99f8f761809507a6512ecfed84909"
+          ],
+          "name": "闲鱼",
+          "publisher": "浙江阿里巴巴闲鱼网络科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1555053"
         }
@@ -1123,6 +2058,31 @@
     {
       "packageName": "com.taobao.taobao",
       "sources": [
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48002",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "c5e9bc4c5cc7a34482c627cb9a76b88e30b509d0da3ba54a66274200e19c2743"
+              ],
+              "date": "2026-12-04",
+              "publisher": "浙江淘宝网络有限公司",
+              "version": "10.69.20",
+              "version_code": "868"
+            }
+          },
+          "expectedCertificates": [
+            "c5e9bc4c5cc7a34482c627cb9a76b88e30b509d0da3ba54a66274200e19c2743"
+          ],
+          "name": "淘宝",
+          "publisher": "浙江淘宝网络有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.taobao"
+        },
         {
           "category": "shopping",
           "evidence": {
@@ -1175,6 +2135,31 @@
           ],
           "name": "腾讯地图",
           "publisher": "深圳市腾讯计算机系统有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.map"
+        },
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=46704",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "852c4f6d5996886b93de51a8da8978774845ad08b1121ca2f161b8d8c2cf25e5"
+              ],
+              "date": "2026-12-04",
+              "publisher": "深圳市腾讯计算机系统有限公司",
+              "version": "11.8.1",
+              "version_code": "6031"
+            }
+          },
+          "expectedCertificates": [
+            "852c4f6d5996886b93de51a8da8978774845ad08b1121ca2f161b8d8c2cf25e5"
+          ],
+          "name": "腾讯地图",
+          "publisher": "深圳市腾讯计算机系统有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=46704"
         }
@@ -1183,6 +2168,31 @@
     {
       "packageName": "com.tencent.mm",
       "sources": [
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=40413",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "0fe4ff85c215918396dadc7cd8ce6963339af33d37751a56e54c7206b63a3c7c"
+              ],
+              "date": "2026-12-04",
+              "publisher": "腾讯科技（北京）有限公司",
+              "version": "8.0.80",
+              "version_code": "3220"
+            }
+          },
+          "expectedCertificates": [
+            "0fe4ff85c215918396dadc7cd8ce6963339af33d37751a56e54c7206b63a3c7c"
+          ],
+          "name": "微信",
+          "publisher": "腾讯科技（北京）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.mm"
+        },
         {
           "category": "social",
           "evidence": {
@@ -1235,6 +2245,31 @@
           ],
           "name": "QQ",
           "publisher": "深圳市腾讯计算机系统有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.mobileqq"
+        },
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=40439",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "ea6e97ad6c34f7039a9c6daba732c97d0e098e83ede2b4d52c76eb0184ac7a38"
+              ],
+              "date": "2026-12-04",
+              "publisher": "深圳市腾讯计算机系统有限公司",
+              "version": "9.3.90",
+              "version_code": "17090"
+            }
+          },
+          "expectedCertificates": [
+            "ea6e97ad6c34f7039a9c6daba732c97d0e098e83ede2b4d52c76eb0184ac7a38"
+          ],
+          "name": "QQ",
+          "publisher": "深圳市腾讯计算机系统有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=40439"
         }
@@ -1243,6 +2278,31 @@
     {
       "packageName": "com.tencent.qqlive",
       "sources": [
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=43854",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "d0cc12cd7c250ff62b6c21580be8be276760ca09c7507dc791c56a3fb9b887de"
+              ],
+              "date": "2026-12-04",
+              "publisher": "腾讯科技（北京）有限公司",
+              "version": "9.04.96.32587",
+              "version_code": "32587"
+            }
+          },
+          "expectedCertificates": [
+            "d0cc12cd7c250ff62b6c21580be8be276760ca09c7507dc791c56a3fb9b887de"
+          ],
+          "name": "腾讯视频",
+          "publisher": "腾讯科技（北京）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqlive"
+        },
         {
           "category": "video",
           "evidence": {
@@ -1295,6 +2355,31 @@
           ],
           "name": "QQ音乐",
           "publisher": "腾讯音乐娱乐（深圳）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqmusic"
+        },
+        {
+          "category": "music",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/music.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2513",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "bf3db8c6cbbf11104eb62fc20e9dfb27b37445d84bdb529241ed498b0044fa1e"
+              ],
+              "date": "2026-12-04",
+              "publisher": "腾讯音乐娱乐（深圳）有限公司",
+              "version": "21.0.5.8",
+              "version_code": "7758"
+            }
+          },
+          "expectedCertificates": [
+            "bf3db8c6cbbf11104eb62fc20e9dfb27b37445d84bdb529241ed498b0044fa1e"
+          ],
+          "name": "QQ音乐",
+          "publisher": "腾讯音乐娱乐（深圳）有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2513"
         }
@@ -1303,6 +2388,31 @@
     {
       "packageName": "com.tencent.tim",
       "sources": [
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1652498",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "aa06629a932c0554aac4eb180cbc1c6c68dfa33cf8475936cf3a2beab11a5f36"
+              ],
+              "date": "2026-12-04",
+              "publisher": "腾讯科技（深圳）有限公司",
+              "version": "4.1.0",
+              "version_code": "4050"
+            }
+          },
+          "expectedCertificates": [
+            "aa06629a932c0554aac4eb180cbc1c6c68dfa33cf8475936cf3a2beab11a5f36"
+          ],
+          "name": "TIM",
+          "publisher": "腾讯科技（深圳）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tim"
+        },
         {
           "category": "social",
           "evidence": {
@@ -1355,6 +2465,31 @@
           ],
           "name": "微信读书",
           "publisher": "广州腾讯科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.weread"
+        },
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=392326",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "e4dd2f049941989ffafa45aef52eda9701372c27bc1708e89c217935140bfa1c"
+              ],
+              "date": "2026-12-04",
+              "publisher": "广州腾讯科技有限公司",
+              "version": "10.2.2",
+              "version_code": "10167650"
+            }
+          },
+          "expectedCertificates": [
+            "e4dd2f049941989ffafa45aef52eda9701372c27bc1708e89c217935140bfa1c"
+          ],
+          "name": "微信读书",
+          "publisher": "广州腾讯科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=392326"
         }
@@ -1363,6 +2498,31 @@
     {
       "packageName": "com.tencent.wework",
       "sources": [
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1136333",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "66896ae0aae48b9e963a3e034fa2ca813ca2f661f53619a92263a8a5c2e3f388"
+              ],
+              "date": "2026-12-04",
+              "publisher": "广州腾讯科技有限公司",
+              "version": "5.0.16",
+              "version_code": "87399"
+            }
+          },
+          "expectedCertificates": [
+            "66896ae0aae48b9e963a3e034fa2ca813ca2f661f53619a92263a8a5c2e3f388"
+          ],
+          "name": "企业微信",
+          "publisher": "广州腾讯科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.wework"
+        },
         {
           "category": "social",
           "evidence": {
@@ -1417,6 +2577,33 @@
           ],
           "name": "航旅纵横",
           "publisher": "中航信移动科技股份有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.umetrip.android.msky.app"
+        },
+        {
+          "category": "travel",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/travel.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=63855",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "35c615b1d76e5909de3a650e276ad3978144dfdeaef54478f7a3124208a3cf38",
+                "a9aeb6f674870d164b77eec54e8641de27ecdc038fef540351654fa5aa88bdba"
+              ],
+              "date": "2026-12-04",
+              "publisher": "中航信移动科技股份有限公司",
+              "version": "8.6.9",
+              "version_code": "702"
+            }
+          },
+          "expectedCertificates": [
+            "35c615b1d76e5909de3a650e276ad3978144dfdeaef54478f7a3124208a3cf38",
+            "a9aeb6f674870d164b77eec54e8641de27ecdc038fef540351654fa5aa88bdba"
+          ],
+          "name": "航旅纵横",
+          "publisher": "中航信移动科技股份有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=63855"
         }
@@ -1447,6 +2634,31 @@
           ],
           "name": "vivo官网",
           "publisher": "广东天宸网络科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.vivo.space"
+        },
+        {
+          "category": "system",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/system.json",
+            "officialUrl": "https://www.vivo.com.cn/vivo/download.html",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "6d45828f9e051c1437a60e9804ec2eb40a590928bb6850234226349afb3d40c7"
+              ],
+              "date": "2026-12-04",
+              "publisher": "广东天宸网络科技有限公司",
+              "version": "13.6.2.0",
+              "version_code": "13620"
+            }
+          },
+          "expectedCertificates": [
+            "6d45828f9e051c1437a60e9804ec2eb40a590928bb6850234226349afb3d40c7"
+          ],
+          "name": "vivo官网",
+          "publisher": "广东天宸网络科技有限公司",
           "sourceType": "vivo-website",
           "sourceUrl": "https://www.vivo.com.cn/floating/downLoad"
         }
@@ -1455,6 +2667,31 @@
     {
       "packageName": "com.wondertek.paper",
       "sources": [
+        {
+          "category": "news",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/news.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=52937",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "7049b623b8fa2094a424eab4d1f8b46b6e1144e7990b6595472c33517d6f7f7e"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海东方报业有限公司",
+              "version": "12.1.1",
+              "version_code": "12110"
+            }
+          },
+          "expectedCertificates": [
+            "7049b623b8fa2094a424eab4d1f8b46b6e1144e7990b6595472c33517d6f7f7e"
+          ],
+          "name": "澎湃新闻",
+          "publisher": "上海东方报业有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.wondertek.paper"
+        },
         {
           "category": "news",
           "evidence": {
@@ -1527,6 +2764,31 @@
           ],
           "name": "小红书",
           "publisher": "行吟信息科技（上海）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.xingin.xhs"
+        },
+        {
+          "category": "social",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/social.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=61278",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "f375f0f6af7c94c364b35cd6f6a66d64aefae66e32f935b48773c0faad04c121"
+              ],
+              "date": "2026-12-04",
+              "publisher": "行吟信息科技（上海）有限公司",
+              "version": "9.57.0",
+              "version_code": "9570805"
+            }
+          },
+          "expectedCertificates": [
+            "f375f0f6af7c94c364b35cd6f6a66d64aefae66e32f935b48773c0faad04c121"
+          ],
+          "name": "小红书",
+          "publisher": "行吟信息科技（上海）有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=61278"
         }
@@ -1535,6 +2797,31 @@
     {
       "packageName": "com.xunlei.downloadprovider",
       "sources": [
+        {
+          "category": "tools",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/tools.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48141",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "72655c783dcc0cb041a258eb155edeb2fb221b1df2e62b384056af0c7cbdbfb5"
+              ],
+              "date": "2026-12-04",
+              "publisher": "深圳市迅雷网络技术有限公司",
+              "version": "25.3.40.329",
+              "version_code": "18329"
+            }
+          },
+          "expectedCertificates": [
+            "72655c783dcc0cb041a258eb155edeb2fb221b1df2e62b384056af0c7cbdbfb5"
+          ],
+          "name": "迅雷",
+          "publisher": "深圳市迅雷网络技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.xunlei.downloadprovider"
+        },
         {
           "category": "tools",
           "evidence": {
@@ -1587,6 +2874,31 @@
           ],
           "name": "拼多多",
           "publisher": "上海寻梦信息技术有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.xunmeng.pinduoduo"
+        },
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=472456",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "dd3923e78df33f08b0fb4a533ab1e860425ca7f6777fbe14f85a6cf5687143d6"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海寻梦信息技术有限公司",
+              "version": "8.34.0",
+              "version_code": "83400"
+            }
+          },
+          "expectedCertificates": [
+            "dd3923e78df33f08b0fb4a533ab1e860425ca7f6777fbe14f85a6cf5687143d6"
+          ],
+          "name": "拼多多",
+          "publisher": "上海寻梦信息技术有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=472456"
         }
@@ -1595,6 +2907,31 @@
     {
       "packageName": "com.youku.phone",
       "sources": [
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=40425",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "c7dfd19f8199b80615ea6e70ab46f85d87f36af26501f4e02d5c2cba85e802fb"
+              ],
+              "date": "2026-12-04",
+              "publisher": "优酷信息技术（北京）有限公司",
+              "version": "11.2.25",
+              "version_code": "932"
+            }
+          },
+          "expectedCertificates": [
+            "c7dfd19f8199b80615ea6e70ab46f85d87f36af26501f4e02d5c2cba85e802fb"
+          ],
+          "name": "优酷",
+          "publisher": "优酷信息技术（北京）有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/com.youku.phone"
+        },
         {
           "category": "video",
           "evidence": {
@@ -1647,6 +2984,31 @@
           ],
           "name": "淘宝闪购（原饿了么）",
           "publisher": "上海拉扎斯信息科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/me.ele"
+        },
+        {
+          "category": "shopping",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/shopping.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=53989",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "3542d5a0ae703e13044b8007675c4fc72c146cc908bef109be966d30b87fcae8"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海拉扎斯信息科技有限公司",
+              "version": "12.11.68",
+              "version_code": "1626"
+            }
+          },
+          "expectedCertificates": [
+            "3542d5a0ae703e13044b8007675c4fc72c146cc908bef109be966d30b87fcae8"
+          ],
+          "name": "淘宝闪购（原饿了么）",
+          "publisher": "上海拉扎斯信息科技有限公司",
           "sourceType": "vivo",
           "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=53989"
         }
@@ -1655,6 +3017,31 @@
     {
       "packageName": "tv.danmaku.bili",
       "sources": [
+        {
+          "category": "video",
+          "evidence": {
+            "checkedOn": "2026-12-04",
+            "file": "apps/video.json",
+            "officialUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=48666",
+            "status": "verified",
+            "verification": {
+              "certificates": [
+                "93ba270f5521139ecafe4bb638ac5b1198bc548f62d9fd8f8580a079faf5910e"
+              ],
+              "date": "2026-12-04",
+              "publisher": "上海宽娱数码科技有限公司",
+              "version": "9.22.0",
+              "version_code": "9220300"
+            }
+          },
+          "expectedCertificates": [
+            "93ba270f5521139ecafe4bb638ac5b1198bc548f62d9fd8f8580a079faf5910e"
+          ],
+          "name": "哔哩哔哩",
+          "publisher": "上海宽娱数码科技有限公司",
+          "sourceType": "tencent",
+          "sourceUrl": "https://sj.qq.com/appdetail/tv.danmaku.bili"
+        },
         {
           "category": "video",
           "evidence": {

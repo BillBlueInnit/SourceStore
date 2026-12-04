@@ -52,4 +52,13 @@ public class ObtainiumTest {
         assertTrue(preview.entries().isEmpty());
         assertTrue(preview.warnings().get(0).contains("证书冲突"));
     }
+
+    @Test public void infersTencentAppStoreSource() {
+        String entry = """
+                [{"id":"com.tencent.mm","name":"微信","author":"腾讯","url":"https://sj.qq.com/appdetail/com.tencent.mm"}]
+                """;
+        var preview = Obtainium.parse(entry, Map.of());
+        assertEquals(1, preview.entries().size());
+        assertEquals("tencent", preview.entries().get(0).app().sourceType());
+    }
 }

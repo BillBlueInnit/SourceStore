@@ -25,4 +25,12 @@ public class SignaturesTest {
         assertFalse(Signatures.matches(List.of(FIRST), List.of(SECOND)));
         assertFalse(Signatures.matches(List.of(FIRST), List.of(FIRST, SECOND)));
     }
+
+    @Test public void acceptsVerifiedV3LineageForChannelMatching() {
+        var rotated = new Apks.Part(null, "test.rotated", 1, "1.0", List.of(FIRST), List.of(SECOND), null);
+        assertTrue(Apks.matchesChannel(List.of(FIRST, SECOND), rotated));
+        assertFalse(Apks.matchesChannel(List.of(FIRST, "34".repeat(32)), rotated));
+        var nonRotated = new Apks.Part(null, "test.plain", 1, "1.0", List.of(FIRST), List.of(), null);
+        assertFalse(Apks.matchesChannel(List.of(FIRST, SECOND), nonRotated));
+    }
 }

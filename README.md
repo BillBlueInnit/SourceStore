@@ -1,78 +1,106 @@
 # SourceStore
 
-SourceStore 是一个面向中文 Android 用户的应用目录和安装器。首次启动即显示内置订阅，浏览和搜索离线可用。下载时会重新解析发布渠道，并核对完整 APK、包名、版本和渠道签名。浏览、搜索和下载入口均无需账号。
+SourceStore 是一款面向中文 Android 用户的直连来源应用目录与本地安装器。无需账号登录，首次启动即可离线浏览内置目录；在线下载时重新解析官方或商店分发渠道，并在安装前于设备端完整校验 APK 的包名、版本号、文件完整性与签名证书 SHA-256。
 
-## 打开和构建
+## 核心特性
 
-在 Android Studio 打开本目录，Gradle JDK 选择 **JDK 17**。SDK 需要 Android Platform 35，AGP 8.7.3 默认使用 Build Tools 34.0.0。目录验证命令默认使用 Build Tools 35.0.0。请使用 Android Studio 的 SDK 路径或设置环境变量 **ANDROID_HOME**。如果同时设置了 **ANDROID_SDK_ROOT**，两个变量应指向同一路径。
+- **开箱即用的内置目录**：优先采用 **应用宝** 分发渠道，对应用宝未收录条目自动回退至 **vivo 应用商店** 或 **官方直链**，支持随时停用或重新开启内置订阅。
+- **设备端完整验签**：使用 AOSP `apksig` 在本地完整校验 APK 签名，核对包名、长整型 `versionCode`、签名证书 SHA-256 与制品摘要，拒绝降级覆盖与签名变更。
+- **非阻塞下载体验**：支持在底部可折叠下载栏查看实时进度，下载期间可自由浏览其他页面；点击取消后立即关闭进度条并在后台清理暂存文件。
+- **Material Design 3 原生交互**：支持动态取色、浅色 / 深色 / 跟随系统主题、统一比例圆角图标、Emphasized 动效与 Android 14+ 原生风格预测性返回预览。
+- **多来源与兼容导入**：支持自定义 HTTPS 目录订阅（Catalog v1）以及 Obtainium v2 / 旧版导出配置导入，自动识别 `sj.qq.com`（应用宝）、`github.com`（GitHub Releases）、`vivo` 及 HTTPS APK 直链。
+- **多种安装模式与本地包支持**：默认使用系统 `PackageInstaller`，可选 Shizuku（Shell / Root）或设备 Root（`su`）；支持本地 APK、APKS（Bundletool `toc.pb`）、XAPK（含 OBB 提示与 Android 10 目录写入）与未加密 APKM，支持单文件选择、系统分享接收及授权目录 / Root 目录扫描。
+- **客户端自更新检查**：在「设置 → 关于 → 检查更新」中免登录查询 [GitHub Releases](https://github.com/BillBlueInnit/SourceStore/releases) 正式版本标签。
 
-Windows PowerShell
+## 目录与来源策略
 
-~~~powershell
-$env:JAVA_HOME = '你的 JDK 17 路径'
+内置目录支持以下五类来源（见 [catalog.schema.json](catalog/catalog.schema.json)）：
+
+| 来源类型 | 说明 | 优先级 |
+| --- | --- | --- |
+| `tencent` | 应用宝（`https://sj.qq.com/appdetail/<packageName>`） | 优先 |
+| `direct` | 开发者或厂商官方 HTTPS APK 直链 | 次优先 |
+| `github` | GitHub Releases 官方 API 与受控资产域名 | 次优先 |
+| `vivo` | vivo 应用商店公开详情与受控 CDN | 回退 |
+| `vivo-website` | vivo 官网通用分发接口 | 回退 |
+
+安全与验证约束：
+
+- 所有元数据、图标与安装包传输均强制使用公开 HTTPS 域名并检查公网 DNS 解析结果，重定向严格限制在对应来源允许的主机范围内。
+- 客户端不缓存临时下载直链，每次下载或检查更新均重新解析来源并比对已固定证书指纹。
+- 图标优先读取本机已安装应用或已验证安装包的本地资源；未安装时按包名匹配应用宝 / vivo 公开详情中的图标地址，统一裁除多余透明边并以 25% 比例圆角呈现，离线或源站不可用时显示默认名称图标。
+
+## 打开与构建
+
+### 环境要求
+
+- **JDK**：JDK 17 或 JDK 21（Gradle 编译目标为 Java 17）
+- **Android SDK**：Android Platform 35，Build Tools 34.0.0（AGP 8.7.3 构建）与 35.0.0（目录验证脚本）
+- 在 Android Studio 中直接打开本仓库根目录即可导入；命令行构建请确保 `JAVA_HOME` 与 `ANDROID_HOME` 已指向对应路径（如同时设置了 `ANDROID_SDK_ROOT`，需与 `ANDROID_HOME` 一致）。
+
+### Windows PowerShell
+
+```powershell
+$env:JAVA_HOME = '你的 JDK 路径'
 $env:ANDROID_HOME = '你的 Android SDK 路径'
 .\gradlew.bat --version
-.\gradlew.bat testDebugUnitTest assembleDebug
-~~~
+.\gradlew.bat testDebugUnitTest assembleDebug lintDebug
+```
 
-Linux 或 macOS
+### Linux / macOS
 
-~~~bash
-export JAVA_HOME=/path/to/jdk-17
+```bash
+export JAVA_HOME=/path/to/jdk
 export ANDROID_HOME=/path/to/android-sdk
-bash ./gradlew testDebugUnitTest assembleDebug
-~~~
+bash ./gradlew testDebugUnitTest assembleDebug lintDebug
+```
 
-首次构建可以联网获取 Gradle 和 Maven 依赖。缓存就绪后可以在命令末尾加 **--offline**。构建和 JUnit 直接读取项目内的资源。调试 APK 生成在 **app/build/outputs/apk/debug/app-debug.apk**，当前本地交付副本在 **dist/SourceStore-0.3.0-debug.apk**。
+首次构建需联网下载 Gradle 与 Maven 依赖，依赖缓存就绪后可追加 `--offline` 离线构建。调试包输出路径为 `app/build/outputs/apk/debug/app-debug.apk`。
 
-## 使用 SourceStore
+## 使用说明
 
-- **首页与分类** 支持应用名、包名和发布者搜索。编辑精选使用横向卡片，分类推荐按目录内应用数排列，最近更新按 APK 验证时间排列。应用图标随卡片进入详情，返回时回到原位置。Android 14 及以上在手势导航时可预览返回目标。
-- **管理 → 应用更新** 检查订阅和设备上可查询的已安装应用，并列出已发现的更新。「已安装应用」「安装记录」和「扫描结果」使用独立页面。
-- **设置** 通过右上角齿轮进入，可选择主题、关闭界面动效、调整联网图标和安装选项。
-- **设置 → 订阅与导入 → 内置订阅** 默认开启，可以随时停用或恢复。停用后继续显示已启用的自定义订阅和已导入的应用。
-- **设置 → 关于 → 检查更新** 无需登录，通过 GitHub 的公开 Releases API 比较正式版本标签。检查结果提供发布页入口。 [SourceStore Releases](https://github.com/BillBlueInnit/SourceStore/releases)
-- **设置 → 订阅与导入 → 添加 HTTPS 订阅** 接受目录 v1 JSON。首次同步后可停用、重新启用、刷新或删除。解析失败、版本回退和同一订阅的签名变化会保留上次成功缓存。跨来源同包名优先使用内置目录，其次按订阅地址顺序处理。来源页显示冲突。
-- **设置 → 订阅与导入 → 导入 Obtainium 配置** 支持 v2、旧版 apps 包装和数组。预览会指出不支持的来源、设置和签名冲突。兼容项可导入。缺少渠道指纹的条目需要用户从发布者处核对后填写，导入数据里的本地版本和临时 APK URL 不参与安装判断。
-- **管理 → 本地文件** 可以选择文件、接收分享或扫描目录。目录扫描支持 Android 文件选择器授权，以及设备已有 Root 时经用户授权读取指定的共享存储目录。扫描结果只列出安装包，点选后读取到私有暂存并按同一流程验证签名。无法查询到的包显示安装状态未知。
-- **安装模式** 默认使用系统 PackageInstaller。Shizuku 需要已启动的 v13 服务和用户授权。独立 Root 模式使用设备现有的 su 授权。后台自动更新默认关闭，需要用户选择安装模式、启用全局设置，再在应用详情为该渠道单独勾选。后台只尝试更新已经安装且可查询的应用。
-- **安装成功后删除暂存包** 默认关闭。系统安装以最终成功状态清理 Android 私有暂存。特权模式使用 Android 包管理服务的成功结果。文件选择器、分享和扫描得到的原文件均保留。
-- **APKS** 支持 Bundletool 的 toc.pb 及 ABI、SDK、密度和语言匹配。资产包、条件模块或设备定向结构无法可靠匹配时会给出原因。无 TOC 的 XAPK 和普通 ZIP APKM 以 APK 的签名清单识别组合。加密 APKM、未知 split 类型和不匹配的组合会拒绝安装。
-- **XAPK 与 OBB** 在 Android 10 及更早版本可通过文件选择器授权对应目录，安装成功后尝试写入并报告结果。Android 11 及以上会单独显示所需目录与缺失资源，可用发布者安装器或应用内下载补齐。
+- **首页与分类**：支持按应用名称、包名或开发者搜索；首页提供编辑精选横向卡片、分类快捷入口与按验证时间排序的最近更新列表。
+- **管理 → 应用更新**：检查自定义订阅及本机可查询的已安装应用更新；「下载任务」「已安装应用」「安装记录」「扫描结果」均使用独立页面展示。
+- **设置**：通过顶部右上角设置按钮进入，可切换主题外观、开关界面动效与联网加载图标、配置安装模式、清理暂存包、开启仅 Wi-Fi 后台自动更新以及管理订阅与导入。
+- **订阅与导入**：
+  - **内置订阅**默认开启，可随时停用或恢复；停用后仍保留自定义 HTTPS 订阅与已导入条目。
+  - **添加 HTTPS 订阅**支持 Catalog v1 JSON；同步失败、版本号回退或同订阅签名变更时自动保留上次成功缓存，冲突项可在来源页查看。
+  - **导入 Obtainium 配置**支持 v2、旧版 `apps` 包装与裸数组格式；缺少签名证书指纹的条目需手动核对并填写后方可下载安装。
+- **本地安装包与安装模式**：
+  - 后台自动更新默认关闭，需先切换为 Shizuku 或 Root 模式、打开全局开关，并在目标应用详情页单独开启。
+  - 开启「安装成功后清理暂存包」仅删除应用私有暂存目录中的副本，不会删除你通过文件选择器或分享提供的原文件。
 
 ## 维护内置目录
 
-命令使用 Python 3.10+ 标准库、Git、JDK 17 和 Android SDK Build Tools。默认生成 **catalog/candidates.json**、**catalog/verification.json**、**catalog/status.json** 和 **app/src/main/assets/catalog.json**。先进入 SourceStore 项目目录。
+目录维护脚本 `scripts/catalog.py` 仅依赖 Python 3.10+ 标准库、Git、JDK 与 Android SDK Build Tools，默认读写 `catalog/candidates.json`、`catalog/verification.json`、`catalog/status.json`、`app/src/main/assets/catalog.json` 与 `app/src/main/assets/builtin-icons.json`。
 
-~~~powershell
+```powershell
+# 1. 准备上游候选清单（China-Obtainium-Apps）并导入候选（自动为有证书证据的条目补充应用宝来源）
 git clone https://github.com/BillBlueInnit/China-Obtainium-Apps.git .local/upstream
 python scripts/catalog.py import --checkout .local/upstream
-python scripts/catalog.py verify --sdk "$env:ANDROID_HOME" --build-tools 35.0.0 --jobs 5 --timeout 35
+
+# 2. 独立下载完整 APK 并使用 Android SDK apksigner / aapt2 验签（可按来源或包名过滤）
+python scripts/catalog.py verify --sdk "$env:ANDROID_HOME" --build-tools 35.0.0 --source-type tencent --skip-verified --jobs 6 --timeout 40
+
+# 3. 离线生成内置 catalog.json 与状态报告（优先采用已验证的应用宝来源）
 python scripts/catalog.py build --offline
-~~~
 
-**import** 接受已有的本地 checkout，读取 **apps/** 下的分类清单，按包名归并所有来源，并记录上游提交。为了能追溯候选证据，先提交 checkout 的 **apps/** 变更再导入。多个来源不会互相覆盖。
+# 4. 刷新内置图标地址索引（仅记录与包名匹配的公开 HTTPS 缩略图地址，不内置第三方图片）
+python scripts/catalog.py icons
+```
 
-**verify** 为每个候选重新解析 HTTPS APK，整包下载到临时文件，执行 SDK 的 **apksigner verify --print-certs** 和 **aapt2 dump badging**。成功条目记录制品大小、APK SHA-256、完整签名者集合、实际版本和 UTC 验证时间。默认有效期 14 天，可用 **--ttl-days** 修改。可多次传入 **--package** 来重试指定包名。短期失败保留上一次成功证据，签名等完整性失败会移出当前种子。校验结束删除临时下载。
+常用调试命令：
 
-**build --offline** 不发网络请求。按候选和本地记录生成目录与状态报告，默认最多发布 50 个包。可选 **--max-apps** 调整上限。过期项、本轮失败和缓存沿用分别计数。保持输入及 **--as-of** 一致可以逐字节重建。保留本次交付的验证记录时，重建的时间基准为 **2026-12-04T07:56:09Z**。
+```powershell
+# 仅探测指定包名的来源解析与 APK ZIP 头，不修改验证记录
+python scripts/catalog.py probe --package com.tencent.mm --package com.oppo.community
 
-~~~powershell
+# 仅重试指定包名的完整验签
 python scripts/catalog.py verify --sdk "$env:ANDROID_HOME" --package com.baidu.searchbox
-python scripts/catalog.py probe --package com.oppo.community --package com.xunmeng.pinduoduo
-python scripts/catalog.py build --offline --as-of 2026-12-04T07:56:09Z
-~~~
+```
 
-**probe** 只测试解析和 HTTPS 数据开头的 ZIP 标记。可通过 **--candidates** 传入单独的候选 JSON。探测既不下载完整包也不更新验证记录，种子以 **verify** 的结果为准。发布目录只需要静态 HTTPS 服务提供生成的 JSON。
+## 相关文档
 
-更新内置订阅后，可以独立运行 `python scripts/catalog.py icons` 刷新公开图标地址索引。索引只记录与包名和来源匹配的缩略图地址，构建直接使用项目内的索引。若直连地址失效，客户端会重新查询当前来源地址。
-
-## 目录 v1
-
-[JSON Schema](catalog/catalog.schema.json) 定义字段、类型和上限。客户端还检查同目录包名唯一、来源地址策略、签名格式、先后时间和摘要版本绑定。版本比较使用 APK 的长整型 **versionCode**。GitHub tag 和 vivo 元数据只用于展示和减少重复检查。客户端会重新验证没有精确摘要的新版本的渠道证书。若同一 **versionCode** 有多份不同制品，目录只授权附带摘要的那份。
-
-来源类型包括 **direct**、**github**、**vivo** 和 **vivo-website**。厂商直链与订阅允许 HTTPS 同主机跳转。GitHub 使用官方 Releases API 和限定的制品主机。vivo 运行时查询已知的公开详情和下载服务，放行受控的 vivo 制品域名，实际传输使用 HTTPS。缓存不保存临时下载 URL。
-
-目录自带图标时须声明 **url**、**license** 和 **attribution**。内置 vivo 应用在核对商店条目 ID 与 Android 包名后，使用公开详情中的图标地址。首页、分类和详情通过 Glide 共享内存与磁盘缓存。设备上已安装的应用或此前完成验签的 APK 可以使用本地图标。统一剔除图标透明外边，保留图案并填满圆角图块。图标尚未缓存或源站不可用时会立即显示按应用名称生成的图标。
-
-[查看交付与验收报告](docs/DELIVERY.zh-CN.md)
+- [目录格式 Schema（Catalog v1）](catalog/catalog.schema.json)
+- [交付与验收报告](docs/DELIVERY.zh-CN.md)
+- [来源与开源许可说明](docs/NOTICES.zh-CN.md)

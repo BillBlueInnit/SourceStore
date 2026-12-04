@@ -18,7 +18,7 @@
           "name": { "$ref": "#/$defs/text" },
           "category": { "$ref": "#/$defs/text" },
           "publisher": { "$ref": "#/$defs/text" },
-          "sourceType": { "enum": ["direct", "github", "vivo", "vivo-website"] },
+          "sourceType": { "enum": ["direct", "github", "tencent", "vivo", "vivo-website"] },
           "sourceUrl": { "$ref": "#/$defs/https" },
           "versionName": { "$ref": "#/$defs/text" },
           "versionCode": { "$ref": "#/$defs/version" },

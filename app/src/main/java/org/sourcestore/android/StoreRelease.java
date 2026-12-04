@@ -14,7 +14,7 @@ final class StoreRelease {
     record Release(String version, String page, boolean newer) {}
 
     static Release check(String installed, Network.Transfer transfer) throws IOException {
-        byte[] body = Network.bytes(ENDPOINT, "api.github.com"::equals, transfer, "SourceStore/0.3.0", Catalog.LIMIT);
+        byte[] body = Network.bytes(ENDPOINT, "api.github.com"::equals, transfer, "SourceStore/0.4.0", Catalog.LIMIT);
         try {
             var data = Catalog.JSON.fromJson(new String(body, StandardCharsets.UTF_8), com.google.gson.JsonObject.class);
             boolean stable = data != null && data.has("draft") && !data.get("draft").getAsBoolean()

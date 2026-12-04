@@ -1,6 +1,6 @@
 """Import China Apps candidates, independently verify full APKs, or build offline."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 import hashlib
 from http.client import IncompleteRead, RemoteDisconnected
@@ -20,6 +20,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "catalog"
 UPSTREAM = "https://github.com/BillBlueInnit/China-Obtainium-Apps"
+USER_AGENT = "SourceStore/0.4.0"
+TENCENT_API = "https://upage.html5.qq.com/wechat-apkinfo"
+TENCENT_DETAIL = re.compile(r"https://sj\.qq\.com/appdetail/([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)/?")
+TENCENT_ENTRY = re.compile(r"[a-z0-9-]+\.dd\.qq\.com")
+TENCENT_CDN_SUFFIXES = (".dd.qq.com", ".tcdnos.com", ".tfogc.com", ".myapp.com", ".myqcloud.com", ".qcloudcdn.com", ".qq.com")
+SOURCE_PRIORITY = {"tencent": 3, "direct": 2, "github": 2, "vivo": 1, "vivo-website": 1}
 VIVO_SITE = "https://www.vivo.com.cn/floating/downLoad"
 VIVO_DETAIL = re.compile(r"https://detail-browser\.vivo\.com\.cn/v115/index\.html\?appId=([1-9][0-9]*)")
 VIVO_CDN = re.compile(r"apkwificdn[0-9]+(?:-v6dl)?\.vivo\.com\.cn")
@@ -78,24 +84,28 @@ def fingerprints(values):
     return sorted({value.replace(":", "") for value in cleaned})
 
 
-def public_https(url, allowed):
+def public_https(url, allowed, allow_edge_port=False):
     parts = urlsplit(url)
     host = parts.hostname
+    port_ok = parts.port in (None, 443) or (
+        allow_edge_port and host and host.lower().endswith(".rdt.tfogc.com")
+        and parts.port is not None and 1024 <= parts.port <= 65535
+    )
     if (parts.scheme != "https" or not host or parts.username is not None or parts.password is not None
-            or parts.port not in (None, 443) or parts.fragment or "\\" in url or any(ord(c) < 33 for c in url)):
+            or not port_ok or parts.fragment or "\\" in url or any(ord(c) < 33 for c in url)):
         raise ValueError("Expected a public HTTPS URL without credentials")
     if not allowed(host):
         raise ValueError(f"Redirect host outside source policy: {host}")
-    addresses = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    addresses = socket.getaddrinfo(host, parts.port or 443, type=socket.SOCK_STREAM)
     if not addresses or any(not ipaddress.ip_address(address[4][0]).is_global for address in addresses):
         raise ValueError("Source resolved to a non-public address")
     return parts
 
 
-def open_response(url, timeout, allowed, user_agent="SourceStore/0.1", location_only=False):
+def open_response(url, timeout, allowed, user_agent=USER_AGENT, location_only=False):
     opener = build_opener(NoRedirect())
-    for _ in range(7):
-        public_https(url, allowed)
+    for step in range(7):
+        public_https(url, allowed, allow_edge_port=step > 0)
         request = Request(url, headers={"User-Agent": user_agent, "Accept-Encoding": "identity"})
         try:
             response = opener.open(request, timeout=timeout)
@@ -117,7 +127,7 @@ def open_response(url, timeout, allowed, user_agent="SourceStore/0.1", location_
     raise ValueError("Too many redirects")
 
 
-def metadata(url, timeout, host, user_agent="SourceStore/0.1"):
+def metadata(url, timeout, host, user_agent=USER_AGENT):
     with open_response(url, timeout, lambda value: value == host, user_agent) as response:
         raw = response.read(MAX_META + 1)
     if len(raw) > MAX_META:
@@ -126,6 +136,58 @@ def metadata(url, timeout, host, user_agent="SourceStore/0.1"):
     if not isinstance(value, dict):
         raise ValueError("Metadata is not a JSON object")
     return value
+
+
+def post_json(url, payload, timeout, host, user_agent=USER_AGENT):
+    public_https(url, lambda value: value == host)
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    request = Request(url, data=body, headers={
+        "User-Agent": user_agent, "Content-Type": "application/json", "Accept-Encoding": "identity"
+    })
+    opener = build_opener(NoRedirect())
+    with opener.open(request, timeout=timeout) as response:
+        if response.status != 200:
+            raise ValueError(f"Metadata endpoint returned HTTP {response.status}")
+        raw = response.read(MAX_META + 1)
+    if len(raw) > MAX_META:
+        raise ValueError("Metadata exceeds size limit")
+    value = json.loads(raw)
+    if not isinstance(value, dict):
+        raise ValueError("Metadata is not a JSON object")
+    return value
+
+
+def tencent_cdn(host):
+    lower = host.lower()
+    return any(lower.endswith(suffix) for suffix in TENCENT_CDN_SUFFIXES)
+
+
+def tencent_detail(package, source_url, timeout):
+    match = TENCENT_DETAIL.fullmatch(source_url)
+    if not match or match[1] != package:
+        raise ValueError("Invalid Tencent App Store detail URL")
+    data = post_json(TENCENT_API, {"packagename": package}, timeout, "upage.html5.qq.com")
+    if data.get("ret") != 0:
+        raise ValueError("Tencent App Store API returned an error")
+    records = data.get("app_detail_records") or {}
+    record = records.get(package)
+    if not isinstance(record, dict) or not isinstance(record.get("apk_all_data"), dict):
+        raise ValueError("Package not found on Tencent App Store")
+    apk = record["apk_all_data"]
+    app_info = record.get("app_info") if isinstance(record.get("app_info"), dict) else {}
+    if apk.get("package_name") != package:
+        raise ValueError("Tencent App Store metadata identifies a different application")
+    developer = (app_info.get("author") or app_info.get("developer") or "").strip()
+    return dict(apk, developer=developer)
+
+
+def upgrade_https(url):
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None or parts.password is not None:
+        raise ValueError("Invalid download or icon URL")
+    if parts.port not in (None, 80, 443) or parts.fragment:
+        raise ValueError("Unexpected port or fragment in URL")
+    return parts._replace(scheme="https", netloc=parts.hostname).geturl()
 
 
 def resolve(app, timeout):
@@ -150,6 +212,14 @@ def resolve(app, timeout):
         if urlsplit(url).hostname != "github.com" or not urlsplit(url).path.lower().startswith(expected):
             raise ValueError("GitHub asset is outside the configured repository")
         return url, lambda host: host in {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}, {}
+    if kind == "tencent":
+        detail = tencent_detail(app["packageName"], source, timeout)
+        raw_url = detail.get("url") or ""
+        https_url = upgrade_https(raw_url)
+        parts = urlsplit(https_url)
+        if not TENCENT_ENTRY.fullmatch(parts.hostname.lower()) or not parts.path.lower().endswith(".apk"):
+            raise ValueError("Unexpected Tencent App Store download location")
+        return https_url, tencent_cdn, detail
     if kind == "vivo":
         match = VIVO_DETAIL.fullmatch(source)
         if not match:
@@ -211,7 +281,13 @@ def inspect(apk, tools):
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     if signed.returncode:
         raise ValueError("Android SDK apksigner rejected the complete APK")
-    certificates = fingerprints(SIGNER.findall(signed.stdout))
+    certs = set(SIGNER.findall(signed.stdout))
+    # Also read v2 legacy signer on APKs using Android v3 key rotation so lineage certificates match upstream evidence.
+    legacy = subprocess.run([str(tools[0]), "verify", "--print-certs", "--max-sdk-version", "27", str(apk)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    if legacy.returncode == 0:
+        certs.update(SIGNER.findall(legacy.stdout))
+    certificates = fingerprints(sorted(certs))
     badging = subprocess.run([str(tools[1]), "dump", "badging", str(apk)],
                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     match = AAPT.search(badging.stdout)
@@ -233,7 +309,7 @@ def import_candidates(checkout, destination):
     if dirty:
         raise ValueError("Commit changes under apps/ before importing so the evidence is reproducible")
     entries, rejected = {}, []
-    kinds = {"direct_apk": "direct", "github": "github", "vivo": "vivo"}
+    kinds = {"direct_apk": "direct", "github": "github", "tencent": "tencent", "vivo": "vivo"}
     for file in sorted((checkout / "apps").glob("*.json")):
         for upstream in read(file):
             package = upstream["package"]
@@ -247,13 +323,24 @@ def import_candidates(checkout, destination):
             if kind == "html" and url == VIVO_SITE:
                 kind = "vivo-website"
             entry = entries.setdefault(package, {"packageName": package, "sources": []})
-            entry["sources"].append({
-                "name": upstream["name"], "category": upstream["category"],
-                "publisher": evidence.get("publisher") or upstream.get("publisher") or "",
-                "sourceType": kind, "sourceUrl": url, "expectedCertificates": evidence.get("certificates", []),
-                "evidence": {"file": "apps/" + file.name, "checkedOn": upstream.get("checked_on"),
+            certs = evidence.get("certificates", [])
+            pub = evidence.get("publisher") or upstream.get("publisher") or ""
+            base_evidence = {"file": "apps/" + file.name, "checkedOn": upstream.get("checked_on"),
                              "status": upstream.get("status"), "officialUrl": upstream.get("official_url"),
                              "verification": evidence}
+            if certs and kind != "tencent":
+                tencent_url = f"https://sj.qq.com/appdetail/{package}"
+                if not any(s["sourceType"] == "tencent" and s["sourceUrl"] == tencent_url for s in entry["sources"]):
+                    entry["sources"].append({
+                        "name": upstream["name"], "category": upstream["category"],
+                        "publisher": pub, "sourceType": "tencent", "sourceUrl": tencent_url,
+                        "expectedCertificates": certs, "evidence": base_evidence
+                    })
+            entry["sources"].append({
+                "name": upstream["name"], "category": upstream["category"],
+                "publisher": pub,
+                "sourceType": kind, "sourceUrl": url, "expectedCertificates": certs,
+                "evidence": base_evidence
             })
     if not entries:
         raise ValueError("No candidates in upstream checkout apps/")
@@ -274,7 +361,7 @@ def check(package, app, tools, timeout, ttl):
     if signed != expected:
         raise ValueError(f"APK signing certificates differ: {', '.join(signed)}")
     if details and (str(code) != str(details["version_code"]) or name != details["version_name"]):
-        raise ValueError("vivo manifest version differs from store metadata")
+        raise ValueError(f"{app['sourceType']} manifest version differs from store metadata")
     now = datetime.now(timezone.utc)
     publisher = details.get("developer") or app["publisher"]
     if not publisher:
@@ -297,7 +384,7 @@ def verify(args):
         key = package + "|" + source["sourceType"] + "|" + source["sourceUrl"]
         older = records.get(key, {}).get("lastSuccess")
         try:
-            if source["sourceType"] not in {"direct", "github", "vivo", "vivo-website"}:
+            if source["sourceType"] not in {"direct", "github", "tencent", "vivo", "vivo-website"}:
                 raise Unsupported("No supported distribution channel in upstream evidence")
             success = check(package, source, tools, args.timeout, args.ttl_days)
             status, reason = "verified", ""
@@ -316,12 +403,29 @@ def verify(args):
                      "latestCheck": {"status": status, "reason": reason, "checkedAt": stamp(),
                                      "sdkBuildTools": args.build_tools}}
 
-    tasks = [(entry["packageName"], source) for entry in data["candidates"]
-             if not args.package or entry["packageName"] in args.package for source in entry["sources"]]
+    now = datetime.now(timezone.utc)
+    tasks = []
+    for entry in data["candidates"]:
+        if args.package and entry["packageName"] not in args.package:
+            continue
+        for source in entry["sources"]:
+            if args.source_type and source["sourceType"] not in args.source_type:
+                continue
+            key = entry["packageName"] + "|" + source["sourceType"] + "|" + source["sourceUrl"]
+            if args.skip_verified:
+                rec = records.get(key) or {}
+                last = rec.get("lastSuccess")
+                latest = rec.get("latestCheck") or {}
+                if last and latest.get("status") == "verified" and now < moment(last["validUntil"]):
+                    continue
+            tasks.append((entry["packageName"], source))
     if not tasks:
-        raise ValueError("No matching candidates")
+        print("No matching unverified candidates", flush=True)
+        return
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for key, result in pool.map(run, tasks):
+        futures = [pool.submit(run, task) for task in tasks]
+        for future in as_completed(futures):
+            key, result = future.result()
             records[key] = result
             write(args.records, {"records": records, "lastRunAt": result["latestCheck"]["checkedAt"]})
             print(f'{result["packageName"]}: {result["latestCheck"]["status"]} {result["latestCheck"]["reason"]}', flush=True)
@@ -352,11 +456,19 @@ def probe(args):
 
 def index_icons(args):
     """Record verified matches to public thumbnails without downloading image files."""
-    apps = [app for app in read(args.catalog)["apps"] if app["sourceType"] == "vivo"]
+    apps = [app for app in read(args.catalog)["apps"] if app["sourceType"] in {"tencent", "vivo"}]
 
     def lookup(app):
         package = app["packageName"]
         try:
+            if app["sourceType"] == "tencent":
+                detail = tencent_detail(package, app["sourceUrl"], args.timeout)
+                raw = next((detail.get(key) for key in ("logo256", "logo_big", "logo128", "logo_mid") if detail.get(key)), "")
+                url = upgrade_https(raw)
+                address = public_https(url, lambda host: host == "pp.myapp.com" or host.endswith(".myapp.com"))
+                if not address.path.startswith("/ma_icon/") or address.query:
+                    raise ValueError("Tencent icon does not use a supported stable URL")
+                return package, {"sourceUrl": app["sourceUrl"], "url": url}
             app_id = VIVO_DETAIL.fullmatch(app["sourceUrl"])[1]
             detail = metadata("https://h5-api.appstore.vivo.com.cn/detailInfo?appId=" + app_id,
                               args.timeout, "h5-api.appstore.vivo.com.cn")
@@ -375,7 +487,7 @@ def index_icons(args):
     if apps and not icons:
         raise ValueError("No icon addresses matched. Keep the current index.")
     write(args.output, icons)
-    print(f"Indexed {len(icons)} of {len(apps)} vivo thumbnail addresses")
+    print(f"Indexed {len(icons)} of {len(apps)} store thumbnail addresses")
 
 
 def build(args):
@@ -405,7 +517,15 @@ def build(args):
                             "sourceUrl": source["sourceUrl"], "upstreamEvidence": source["evidence"],
                             "latestCheck": latest, "lastSuccess": last, "evidenceValidity": validity})
         if eligible:
-            _, selected, selected_record = max(eligible, key=lambda item: (item[0], item[1]["verifiedAt"], item[1]["sourceUrl"]))
+            _, selected, selected_record = max(
+                eligible,
+                key=lambda item: (
+                    item[0],
+                    SOURCE_PRIORITY.get(item[1]["sourceType"], 0),
+                    item[1]["verifiedAt"],
+                    item[1]["sourceUrl"],
+                ),
+            )
             output.append((selected, selected_record["status"]))
     generated = stamp(now if args.as_of else max(
         (moment(r["latestCheck"]["checkedAt"]) for r in records.values()),
@@ -421,7 +541,7 @@ def build(args):
                         "generatedAt": generated, "candidatePackages": len(candidates["candidates"]),
                         "appCount": len(output), "verifiedCount": fresh, "cachedCount": len(output) - fresh,
                         "eligibleCount": available, "eligibleVerifiedCount": verified_available,
-                        "seedTargetMet": 30 <= fresh <= 50, "checks": results, "rejectedCandidates": candidates["rejected"]})
+                        "seedTargetMet": fresh >= 30, "checks": results, "rejectedCandidates": candidates["rejected"]})
     print(f"{len(output)} published; {fresh} current successful checks; {len(output) - fresh} retained prior evidence")
 
 
@@ -448,9 +568,11 @@ def main():
     online.add_argument("--ttl-days", type=int, default=14)
     online.add_argument("--jobs", type=int, default=4)
     online.add_argument("--package", action="append", default=[])
+    online.add_argument("--source-type", action="append", default=[])
+    online.add_argument("--skip-verified", action="store_true")
     offline.add_argument("--offline", action="store_true", required=True)
     offline.add_argument("--as-of", help="Fixed UTC ISO timestamp for bit-for-bit historical rebuilds")
-    offline.add_argument("--max-apps", type=int, default=50)
+    offline.add_argument("--max-apps", type=int, default=1000)
     offline.add_argument("--output", type=Path, default=ROOT / "app/src/main/assets/catalog.json")
     offline.add_argument("--report", type=Path, default=DATA / "status.json")
     args = parser.parse_args()

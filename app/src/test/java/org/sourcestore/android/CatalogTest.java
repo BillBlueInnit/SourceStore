@@ -31,4 +31,17 @@ public class CatalogTest {
         assertThrows(IllegalArgumentException.class,
                 () -> Catalog.parse(EMPTY.replace("[]", "[" + entry.formatted(digest, 2, digest) + "]")));
     }
+
+    @Test public void acceptsTencentSourceMatchingPackageName() {
+        String digest = "cd".repeat(32);
+        String valid = """
+                {"packageName":"com.tencent.mm","name":"微信","category":"social","publisher":"腾讯",
+                "sourceType":"tencent","sourceUrl":"https://sj.qq.com/appdetail/com.tencent.mm","versionName":"8.0.80",
+                "versionCode":3220,"certificates":["%s"],"verifiedAt":"2026-01-01T00:00:00Z"}
+                """.formatted(digest);
+        var feed = Catalog.parse(EMPTY.replace("[]", "[" + valid + "]"));
+        assertEquals("tencent", feed.apps().get(0).sourceType());
+        String mismatched = valid.replace("appdetail/com.tencent.mm", "appdetail/com.other.app");
+        assertThrows(IllegalArgumentException.class, () -> Catalog.parse(EMPTY.replace("[]", "[" + mismatched + "]")));
+    }
 }

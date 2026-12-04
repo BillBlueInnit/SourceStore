@@ -19,13 +19,16 @@ import java.util.function.Predicate;
 import okhttp3.Call;
 import okhttp3.Dns;
 import okhttp3.HttpUrl;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
 
 final class Network {
     static final long MAX_APK = 1024L * 1024 * 1024;
     static final Set<Integer> REDIRECT = Set.of(301, 302, 303, 307, 308);
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private static final OkHttpClient HTTP = new OkHttpClient.Builder()
             .followRedirects(false).followSslRedirects(false).dns(Network::publicDns)
             .connectTimeout(Duration.ofSeconds(15)).readTimeout(Duration.ofSeconds(25))
@@ -71,8 +74,15 @@ final class Network {
     }
 
     static HttpUrl https(String value) {
+        return https(value, false);
+    }
+
+    private static HttpUrl https(String value, boolean allowEdgePort) {
         HttpUrl parsed = HttpUrl.parse(value);
-        if (parsed == null || !parsed.isHttps() || parsed.port() != 443 || parsed.host().indexOf('.') < 0
+        boolean portAllowed = parsed != null && (parsed.port() == 443
+                || allowEdgePort && parsed.host().toLowerCase(java.util.Locale.ROOT).endsWith(".rdt.tfogc.com")
+                && parsed.port() >= 1024 && parsed.port() <= 65535);
+        if (parsed == null || !parsed.isHttps() || !portAllowed || parsed.host().indexOf('.') < 0
                 || !parsed.username().isEmpty() || !parsed.password().isEmpty() || parsed.fragment() != null
                 || value.indexOf('\\') >= 0 || value.chars().anyMatch(c -> c <= 32 || c == 127)
                 || value.indexOf('@', "https://".length()) >= 0 && value.substring("https://".length()).split("/", 2)[0].contains("@")
@@ -137,7 +147,7 @@ final class Network {
                 }
                 var next = url.resolve(location);
                 if (next == null) throw new IOException("来源跳转地址无效");
-                url = https(next.toString());
+                url = https(next.toString(), true);
             }
         }
         throw new IOException("来源跳转次数过多");
@@ -149,12 +159,38 @@ final class Network {
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             var body = response.body();
             if (body == null || body.contentLength() > limit) throw new IOException("响应过大或为空");
-            copy(body.byteStream(), output, limit, transfer, -1);
+            copy(body.byteStream(), output, limit, transfer, -1, false);
+            return output.toByteArray();
+        }
+    }
+
+    static byte[] postJson(String value, String payload, Predicate<String> allowed, Transfer transfer, String agent,
+                           int limit) throws IOException {
+        HttpUrl url = https(value);
+        if (!allowed.test(url.host())) throw new IOException("请求超出来源允许范围");
+        if (url.host().matches("[0-9.]+") || url.host().contains(":")) {
+            throw new IOException("来源需使用公开域名");
+        }
+        var request = new Request.Builder().url(url)
+                .header("User-Agent", agent).header("Accept-Encoding", "identity")
+                .post(RequestBody.create(payload, JSON)).build();
+        var call = HTTP.newCall(request);
+        transfer.start(call);
+        try (Response response = call.execute(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            if (response.code() != 200) throw new IOException("来源返回 HTTP " + response.code());
+            var body = response.body();
+            if (body == null || body.contentLength() > limit) throw new IOException("响应过大或为空");
+            copy(body.byteStream(), output, limit, transfer, -1, false);
             return output.toByteArray();
         }
     }
 
     static long copy(InputStream in, OutputStream out, long limit, Transfer transfer, long length) throws IOException {
+        return copy(in, out, limit, transfer, length, true);
+    }
+
+    private static long copy(InputStream in, OutputStream out, long limit, Transfer transfer, long length,
+                             boolean reportProgress) throws IOException {
         long total = 0;
         byte[] buffer = new byte[64 * 1024];
         long reported = 0;
@@ -164,7 +200,7 @@ final class Network {
             if (total > limit) throw new IOException("文件超过大小限制");
             out.write(buffer, 0, read);
             long now = android.os.SystemClock.elapsedRealtime();
-            if (transfer.progress != null && (now - reported >= 180 || total == length)) {
+            if (reportProgress && transfer.progress != null && (now - reported >= 180 || total == length)) {
                 transfer.progress.onBytes(total, length);
                 reported = now;
             }

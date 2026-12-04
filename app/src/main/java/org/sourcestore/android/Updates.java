@@ -101,16 +101,18 @@ public final class Updates {
             var old = store.probe(app);
             long known = Math.max(old.versionCode, app.versionCode());
             if (!app.trusted()) throw new IOException("缺少渠道指纹，无法验证 APK 版本");
-            if (!force && app.sourceType().equals("vivo")) {
-                var metadata = Sources.vivoMetadata(app, transfer);
-                if (metadata.versionCode() < known) throw new IOException("来源元数据返回了低于已验证版本的代码");
+            if (!force && (app.sourceType().equals("tencent") || app.sourceType().equals("vivo"))) {
+                var metadata = app.sourceType().equals("tencent")
+                        ? Sources.tencentMetadata(app, transfer)
+                        : Sources.vivoMetadata(app, transfer);
+                if (metadata.versionCode() < known) throw new IOException("来源元数据返回了低于已验证版本的版本号");
                 var installed = Apks.installed(store.context, app.packageName(), 0);
                 boolean pendingAuto = installed != null && known > Apks.code(installed) && background
                         && store.preferences.getBoolean(StoreRepository.AUTO_ENABLED, false)
                         && store.selected(app) && store.wifiAllowed();
                 if (metadata.versionCode() == known && !pendingAuto) {
                     store.checked(app, started, "");
-                    return "来源仍显示已验证版本 " + known;
+                    return "当前已是已验证版本 " + known;
                 }
             }
             prepared = Apks.download(store.context, StoreRepository.withVersionFloor(app, old), transfer);

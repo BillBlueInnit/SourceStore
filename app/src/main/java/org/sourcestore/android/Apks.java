@@ -79,6 +79,16 @@ final class Apks {
         }
     }
 
+    static boolean matchesChannel(List<String> expected, Part part) {
+        if (Signatures.matches(expected, part.certificates())) return true;
+        if (part.certificates().size() == 1 && !part.previousSigners().isEmpty()) {
+            var lineage = new ArrayList<>(part.certificates());
+            lineage.addAll(part.previousSigners());
+            return Signatures.matches(expected, lineage);
+        }
+        return false;
+    }
+
     static List<String> installedSigners(PackageInfo installed) {
         Signature[] signatures = Build.VERSION.SDK_INT >= 28
                 ? installed.signingInfo == null ? null : installed.signingInfo.getApkContentsSigners()
@@ -93,9 +103,14 @@ final class Apks {
     }
 
     static Prepared download(Context context, Catalog.App app, Network.Transfer transfer) throws Exception {
+        return download(context, app, transfer, new File(context.getFilesDir(), "staging"), null);
+    }
+
+    static Prepared download(Context context, Catalog.App app, Network.Transfer transfer, File directory,
+                              Runnable onVerify) throws Exception {
         if (!app.trusted()) throw new IOException("缺少渠道证书指纹，请先核对发布者的签名");
         var resolved = Sources.resolve(app, transfer);
-        File stage = newStage(context);
+        File stage = newStage(directory);
         try {
             File file = new File(stage, "base.apk");
             var digest = Signatures.sha256();
@@ -106,6 +121,7 @@ final class Apks {
                 Network.copy(body.byteStream(), output, Network.MAX_APK, transfer, body.contentLength());
             }
             transfer.ensureActive();
+            if (onVerify != null) onVerify.run();
             Part part = inspect(context, file);
             SplitSelector.select(Map.of(part, part.manifest()), LocalFiles.device(context), true);
             if (!part.packageName().equals(app.packageName())) throw new IOException("下载 APK 的包名与目录不符");
@@ -114,7 +130,7 @@ final class Apks {
                     || !part.versionName().equals(resolved.label()))) {
                 throw new IOException("APK 版本与来源元数据不符");
             }
-            if (!Signatures.matches(app.certificates(), part.certificates())) {
+            if (!matchesChannel(app.certificates(), part)) {
                 throw new IOException("签名变更或未知签名，已拒绝目录安装");
             }
             var artifact = app.artifact();
@@ -133,10 +149,26 @@ final class Apks {
     }
 
     static File newStage(Context context) throws IOException {
-        var parent = new File(context.getFilesDir(), "staging");
+        return newStage(new File(context.getFilesDir(), "staging"));
+    }
+
+    private static File newStage(File parent) throws IOException {
         var child = new File(parent, UUID.randomUUID().toString());
         Files.createDirectories(child.toPath());
         return child;
+    }
+
+    static Prepared moveToInstallStage(Context context, Prepared prepared) throws IOException {
+        var parent = new File(context.getFilesDir(), "staging");
+        Files.createDirectories(parent.toPath());
+        var stage = new File(parent, prepared.stage().getName());
+        var parts = new ArrayList<Part>();
+        for (Part entry : prepared.parts()) {
+            parts.add(new Part(new File(stage, entry.file().getName()), entry.packageName(), entry.versionCode(),
+                    entry.versionName(), entry.certificates(), entry.previousSigners(), entry.manifest()));
+        }
+        Files.move(prepared.stage().toPath(), stage.toPath());
+        return new Prepared(stage, List.copyOf(parts), prepared.note(), prepared.releaseLabel());
     }
 
     static void discard(File file) {

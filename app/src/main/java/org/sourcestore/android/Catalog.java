@@ -15,7 +15,7 @@ import java.util.Set;
 
 final class Catalog {
     static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).disableHtmlEscaping().create();
-    static final Set<String> TYPES = Set.of("direct", "github", "vivo", "vivo-website");
+    static final Set<String> TYPES = Set.of("direct", "github", "tencent", "vivo", "vivo-website");
     static final int LIMIT = 2_000_000;
 
     record Artifact(long versionCode, String sha256, long sizeBytes) {}

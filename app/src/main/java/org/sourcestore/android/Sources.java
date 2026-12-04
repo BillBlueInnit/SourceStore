@@ -12,7 +12,11 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 final class Sources {
+    private static final String USER_AGENT = "SourceStore/0.4.0";
     private static final Pattern GITHUB = Pattern.compile("https://github\\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/?");
+    private static final Pattern TENCENT = Pattern.compile("https://sj\\.qq\\.com/appdetail/([A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+)/?");
+    private static final String TENCENT_API = "https://upage.html5.qq.com/wechat-apkinfo";
+    private static final Pattern TENCENT_ENTRY = Pattern.compile("[a-z0-9-]+\\.dd\\.qq\\.com");
     private static final Pattern VIVO = Pattern.compile("https://detail-browser\\.vivo\\.com\\.cn/v115/index\\.html\\?appId=([1-9][0-9]*)");
     private static final Pattern VIVO_CDN = Pattern.compile("apkwificdn[0-9]+(?:-v6dl)?\\.vivo\\.com\\.cn");
     private static final String VIVO_WEBSITE = "https://www.vivo.com.cn/floating/downLoad";
@@ -20,7 +24,7 @@ final class Sources {
     private static final Set<String> GITHUB_ASSETS = Set.of("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com");
 
     record Resolved(String url, Predicate<String> allowed, String label, long declaredVersion) {}
-    record VivoMetadata(String versionName, long versionCode) {}
+    record StoreMetadata(String versionName, long versionCode) {}
 
     static void validate(String type, String url, String id) {
         Network.https(url);
@@ -31,6 +35,10 @@ final class Sources {
                 yield repo.matches() && !Set.of(".", "..").contains(repo.group(1))
                         && !Set.of(".", "..").contains(repo.group(2));
             }
+            case "tencent" -> {
+                var detail = TENCENT.matcher(url);
+                yield detail.matches() && detail.group(1).equals(id);
+            }
             case "vivo" -> VIVO.matcher(url).matches();
             case "vivo-website" -> url.equals(VIVO_WEBSITE) && id.equals("com.vivo.space");
             default -> false;
@@ -40,10 +48,11 @@ final class Sources {
 
     static String infer(String url) {
         if (GITHUB.matcher(url).matches()) return "github";
+        if (TENCENT.matcher(url).matches()) return "tencent";
         if (VIVO.matcher(url).matches()) return "vivo";
         if (VIVO_WEBSITE.equals(url)) return "vivo-website";
         if (Network.https(url).encodedPath().toLowerCase(Locale.ROOT).endsWith(".apk")) return "direct";
-        throw new IllegalArgumentException("仅支持 HTTPS APK、GitHub Releases 与已知 vivo 地址");
+        throw new IllegalArgumentException("仅支持 HTTPS APK、GitHub Releases、应用宝与已知 vivo 地址");
     }
 
     static Resolved resolve(Catalog.App app, Network.Transfer transfer) throws IOException {
@@ -54,6 +63,7 @@ final class Sources {
                 yield new Resolved(app.sourceUrl(), host::equals, "", 0);
             }
             case "github" -> github(app.sourceUrl(), transfer);
+            case "tencent" -> tencent(app, transfer);
             case "vivo" -> vivo(app, transfer);
             case "vivo-website" -> vivoWebsite(transfer);
             default -> throw new IOException("来源暂不可用");
@@ -71,7 +81,7 @@ final class Sources {
         if (!repo.matches()) throw new IOException("GitHub 仓库无效");
         String path = repo.group(1) + "/" + repo.group(2);
         JsonObject release = json("https://api.github.com/repos/" + path + "/releases/latest",
-                transfer, "SourceStore/0.1");
+                transfer, USER_AGENT);
         var all = new ArrayList<JsonObject>();
         var universal = new ArrayList<JsonObject>();
         for (JsonElement asset : Catalog.array(release, "assets")) {
@@ -93,11 +103,106 @@ final class Sources {
         return new Resolved(download, GITHUB_ASSETS::contains, Catalog.string(release, "tag_name"), 0);
     }
 
-    static VivoMetadata vivoMetadata(Catalog.App app, Network.Transfer transfer) throws IOException {
+    static StoreMetadata tencentMetadata(Catalog.App app, Network.Transfer transfer) throws IOException {
+        var data = tencentDetail(app.sourceUrl(), app.packageName(), transfer);
+        long code = parseVersionCode(data, "version_code", "应用宝版本号无效");
+        return new StoreMetadata(Catalog.string(data, "version_name"), code);
+    }
+
+    static String tencentIcon(String sourceUrl, String packageName, Network.Transfer transfer) throws IOException {
+        var data = tencentDetail(sourceUrl, packageName, transfer);
+        for (String key : new String[]{"logo256", "logo_big", "logo128", "logo_mid"}) {
+            var item = data.get(key);
+            if (item != null && item.isJsonPrimitive() && item.getAsJsonPrimitive().isString()) {
+                String value = item.getAsString().trim();
+                if (!value.isEmpty()) return checkTencentIcon(upgradeHttps(value));
+            }
+        }
+        throw new IOException("应用宝未返回可用图标地址");
+    }
+
+    static String checkTencentIcon(String url) throws IOException {
+        var icon = Network.https(url);
+        String host = icon.host().toLowerCase(Locale.ROOT);
+        if ((!host.equals("pp.myapp.com") && !host.endsWith(".myapp.com"))
+                || !icon.encodedPath().startsWith("/ma_icon/")) {
+            throw new IOException("应用宝图标来源不受支持");
+        }
+        return url;
+    }
+
+    static boolean tencentCdn(String host) {
+        String lower = host.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".dd.qq.com") || lower.endsWith(".tcdnos.com") || lower.endsWith(".tfogc.com")
+                || lower.endsWith(".myapp.com") || lower.endsWith(".myqcloud.com")
+                || lower.endsWith(".qcloudcdn.com") || lower.endsWith(".qq.com");
+    }
+
+    private static String upgradeHttps(String value) throws IOException {
+        var parsed = okhttp3.HttpUrl.parse(value);
+        if (parsed == null || !parsed.username().isEmpty() || !parsed.password().isEmpty()
+                || parsed.fragment() != null || parsed.port() != (parsed.isHttps() ? 443 : 80)) {
+            throw new IOException("来源地址格式无效");
+        }
+        return parsed.newBuilder().scheme("https").port(443).build().toString();
+    }
+
+    private static JsonObject tencentDetail(String sourceUrl, String packageName, Network.Transfer transfer) throws IOException {
+        var detail = TENCENT.matcher(sourceUrl);
+        if (!detail.matches() || !detail.group(1).equals(packageName)) throw new IOException("应用宝应用地址无效");
+        var payload = new JsonObject();
+        payload.addProperty("packagename", packageName);
+        byte[] raw = Network.postJson(TENCENT_API, Catalog.JSON.toJson(payload),
+                "upage.html5.qq.com"::equals, transfer, USER_AGENT, Catalog.LIMIT);
+        var root = Catalog.JSON.fromJson(new String(raw, StandardCharsets.UTF_8), JsonObject.class);
+        if (root == null || !root.has("ret") || root.get("ret").getAsInt() != 0
+                || !root.has("app_detail_records") || !root.get("app_detail_records").isJsonObject()) {
+            throw new IOException("应用宝未返回有效应用信息");
+        }
+        var records = root.getAsJsonObject("app_detail_records");
+        if (!records.has(packageName) || !records.get(packageName).isJsonObject()) {
+            throw new IOException("应用宝未收录该应用");
+        }
+        var record = records.getAsJsonObject(packageName);
+        if (!record.has("apk_all_data") || !record.get("apk_all_data").isJsonObject()) {
+            throw new IOException("应用宝未提供该应用的安装包元数据");
+        }
+        var apk = record.getAsJsonObject("apk_all_data");
+        if (!packageName.equals(Catalog.string(apk, "package_name"))) {
+            throw new IOException("应用宝元数据返回了其他应用");
+        }
+        return apk;
+    }
+
+    private static Resolved tencent(Catalog.App app, Network.Transfer transfer) throws IOException {
+        var data = tencentDetail(app.sourceUrl(), app.packageName(), transfer);
+        long code = parseVersionCode(data, "version_code", "应用宝版本号无效");
+        String versionName = Catalog.string(data, "version_name");
+        String rawUrl = Catalog.string(data, "url");
+        String httpsUrl = upgradeHttps(rawUrl);
+        var uri = Network.https(httpsUrl);
+        if (!TENCENT_ENTRY.matcher(uri.host().toLowerCase(Locale.ROOT)).matches()
+                || !uri.encodedPath().toLowerCase(Locale.ROOT).endsWith(".apk")) {
+            throw new IOException("应用宝返回了无法识别的 APK 下载位置");
+        }
+        return new Resolved(httpsUrl, Sources::tencentCdn, versionName, code);
+    }
+
+    static StoreMetadata vivoMetadata(Catalog.App app, Network.Transfer transfer) throws IOException {
         var data = vivoDetail(app.sourceUrl(), app.packageName(), transfer);
-        long code = Long.parseLong(data.get("version_code").getAsString());
-        if (code <= 0) throw new IOException("vivo 版本号无效");
-        return new VivoMetadata(Catalog.string(data, "version_name"), code);
+        long code = parseVersionCode(data, "version_code", "vivo 版本号无效");
+        return new StoreMetadata(Catalog.string(data, "version_name"), code);
+    }
+
+    private static long parseVersionCode(JsonObject data, String key, String error) throws IOException {
+        if (data == null || !data.has(key) || !data.get(key).isJsonPrimitive()) throw new IOException(error);
+        try {
+            long code = Long.parseLong(data.get(key).getAsString().trim());
+            if (code <= 0) throw new IOException(error);
+            return code;
+        } catch (NumberFormatException ignored) {
+            throw new IOException(error);
+        }
     }
 
     static String vivoIcon(String sourceUrl, String packageName, Network.Transfer transfer) throws IOException {
@@ -116,7 +221,7 @@ final class Sources {
         var detail = VIVO.matcher(sourceUrl);
         if (!detail.matches()) throw new IOException("vivo 应用地址无效");
         String id = detail.group(1);
-        var data = json("https://h5-api.appstore.vivo.com.cn/detailInfo?appId=" + id, transfer, "SourceStore/0.1");
+        var data = json("https://h5-api.appstore.vivo.com.cn/detailInfo?appId=" + id, transfer, USER_AGENT);
         if (data == null || !data.has("id") || !data.get("id").isJsonPrimitive()
                 || !id.equals(data.get("id").getAsString()) || !packageName.equals(Catalog.string(data, "package_name"))) {
             throw new IOException("vivo 元数据返回了其他应用");
@@ -125,7 +230,7 @@ final class Sources {
     }
 
     private static Resolved vivo(Catalog.App app, Network.Transfer transfer) throws IOException {
-        VivoMetadata data = vivoMetadata(app, transfer);
+        StoreMetadata data = vivoMetadata(app, transfer);
         var detail = VIVO.matcher(app.sourceUrl());
         if (!detail.matches()) throw new IOException("vivo 应用地址无效");
         String id = detail.group(1);
