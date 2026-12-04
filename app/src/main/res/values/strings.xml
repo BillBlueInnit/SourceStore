@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">SourceStore</string>
+    <string name="settings" translatable="false">设置</string>
+    <string name="back" translatable="false">返回</string>
+    <string name="search_apps" translatable="false">搜索应用或包名</string>
+    <string name="source_evidence" translatable="false">来源和签名</string>
+    <string name="auto_app" translatable="false">允许后台自动更新此应用</string>
+    <string name="nav_home" translatable="false">首页</string>
+    <string name="nav_categories" translatable="false">分类</string>
+    <string name="nav_management" translatable="false">管理</string>
+</resources>

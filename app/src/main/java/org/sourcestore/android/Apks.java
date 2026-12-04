@@ -1,0 +1,147 @@
+package org.sourcestore.android;
+
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
+
+import com.android.apksig.ApkVerifier;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+final class Apks {
+    record Part(File file, String packageName, long versionCode, String versionName, List<String> certificates,
+                List<String> previousSigners, SplitSelector.Manifest manifest) {}
+    record Prepared(File stage, List<Part> parts, String note, String releaseLabel) {
+        Part base() { return parts.get(0); }
+    }
+
+    static long code(PackageInfo info) {
+        return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : Integer.toUnsignedLong(info.versionCode);
+    }
+
+    static PackageInfo installed(Context context, String name, int flags) {
+        try {
+            return context.getPackageManager().getPackageInfo(name, flags);
+        } catch (PackageManager.NameNotFoundException | SecurityException ignored) {
+            return null;
+        }
+    }
+
+    static Part inspect(Context context, File file) throws Exception {
+        var identity = ApkManifest.read(file);
+        if (identity.split().minSdk() > Build.VERSION.SDK_INT) {
+            throw new IOException("APK 要求 Android API " + identity.split().minSdk());
+        }
+        var result = new ApkVerifier.Builder(file).setMinCheckedPlatformVersion(Build.VERSION.SDK_INT)
+                .setMaxCheckedPlatformVersion(Build.VERSION.SDK_INT).build().verify();
+        if (!result.isVerified()) throw new IOException("APK 完整性或签名验证失败");
+        var pins = new ArrayList<String>();
+        for (var certificate : result.getSignerCertificates()) {
+            pins.add(Signatures.hex(Signatures.sha256().digest(certificate.getEncoded())));
+        }
+        var previous = new ArrayList<String>();
+        var lineage = result.getSigningCertificateLineage();
+        if (lineage != null && pins.size() == 1) {
+            for (var cert : lineage.getCertificatesInLineage()) {
+                if (lineage.getSignerCapabilities(cert).hasInstalledData()) {
+                    previous.add(Signatures.hex(Signatures.sha256().digest(cert.getEncoded())));
+                }
+            }
+        }
+        String versionName = identity.versionName();
+        if (versionName.isEmpty() && identity.split().split().isEmpty()) {
+            var info = context.getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
+            if (info != null && info.versionName != null) versionName = info.versionName;
+        }
+        if (versionName.isEmpty()) versionName = Long.toString(identity.versionCode());
+        return new Part(file, identity.packageName(), identity.versionCode(), versionName, Signatures.normalize(pins),
+                List.copyOf(previous), identity.split());
+    }
+
+    static void checkInstalled(Context context, Part candidate) throws IOException {
+        int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        PackageInfo installed = installed(context, candidate.packageName(), flags);
+        if (installed == null) return; // PackageInstaller still enforces update identity if Android hides the package.
+        if (candidate.versionCode() < code(installed)) throw new IOException("已拒绝降级安装");
+        List<String> pins = installedSigners(installed);
+        if (!Signatures.matches(pins, candidate.certificates())
+                && !(Build.VERSION.SDK_INT >= 28 && pins.size() == 1 && candidate.certificates().size() == 1
+                && candidate.previousSigners().contains(pins.get(0)))) {
+            throw new IOException("下载签名与已安装应用不同，已停止覆盖");
+        }
+    }
+
+    static List<String> installedSigners(PackageInfo installed) {
+        Signature[] signatures = Build.VERSION.SDK_INT >= 28
+                ? installed.signingInfo == null ? null : installed.signingInfo.getApkContentsSigners()
+                : installed.signatures;
+        List<String> pins = new ArrayList<>();
+        if (signatures != null) {
+            for (Signature signature : signatures) {
+                pins.add(Signatures.hex(Signatures.sha256().digest(signature.toByteArray())));
+            }
+        }
+        return pins;
+    }
+
+    static Prepared download(Context context, Catalog.App app, Network.Transfer transfer) throws Exception {
+        if (!app.trusted()) throw new IOException("缺少渠道证书指纹，请先核对发布者的签名");
+        var resolved = Sources.resolve(app, transfer);
+        File stage = newStage(context);
+        try {
+            File file = new File(stage, "base.apk");
+            var digest = Signatures.sha256();
+            try (var response = Network.open(resolved.url(), resolved.allowed(), transfer, "SourceStore/0.1");
+                 var output = new java.security.DigestOutputStream(Files.newOutputStream(file.toPath()), digest)) {
+                var body = response.body();
+                if (body == null || body.contentLength() > Network.MAX_APK) throw new IOException("APK 大小不受支持");
+                Network.copy(body.byteStream(), output, Network.MAX_APK, transfer, body.contentLength());
+            }
+            transfer.ensureActive();
+            Part part = inspect(context, file);
+            SplitSelector.select(Map.of(part, part.manifest()), LocalFiles.device(context), true);
+            if (!part.packageName().equals(app.packageName())) throw new IOException("下载 APK 的包名与目录不符");
+            if (part.versionCode() < app.versionCode()) throw new IOException("来源返回低于已验证版本的 APK");
+            if (resolved.declaredVersion() > 0 && (part.versionCode() != resolved.declaredVersion()
+                    || !part.versionName().equals(resolved.label()))) {
+                throw new IOException("APK 版本与来源元数据不符");
+            }
+            if (!Signatures.matches(app.certificates(), part.certificates())) {
+                throw new IOException("签名变更或未知签名，已拒绝目录安装");
+            }
+            var artifact = app.artifact();
+            if (artifact != null && artifact.versionCode() == part.versionCode()
+                    && (artifact.sizeBytes() != file.length() || !artifact.sha256().equals(Signatures.hex(digest.digest())))) {
+                throw new IOException("该版本 APK 与已验证制品摘要不符");
+            }
+            checkInstalled(context, part);
+            transfer.ensureActive();
+            IconImages.rememberArchive(context, app, file);
+            return new Prepared(stage, List.of(part), "", resolved.label());
+        } catch (Exception error) {
+            discard(stage);
+            throw error;
+        }
+    }
+
+    static File newStage(Context context) throws IOException {
+        var parent = new File(context.getFilesDir(), "staging");
+        var child = new File(parent, UUID.randomUUID().toString());
+        Files.createDirectories(child.toPath());
+        return child;
+    }
+
+    static void discard(File file) {
+        var children = file.listFiles();
+        if (children != null) for (File child : children) discard(child);
+        file.delete();
+    }
+}

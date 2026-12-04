@@ -1,0 +1,96 @@
+# SourceStore 交付与验收报告
+
+交付日期为 **2026-12-04**。项目位于工作区的 **SourceStore/**，可以作为独立项目在 Android Studio 打开。
+
+## 0.2.1 图标与内置订阅
+
+[当前调试 APK](../dist/SourceStore-0.2.1-debug.apk) 为 **0.2.1（3）**。执行 `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --offline` 成功。18 项 JUnit 测试通过，Lint 0 错误、24 警告。SDK APK 验签通过。APK SHA-256 为 `63f1c0eb661ec30111a499f3795cb073553c86999f3c96e2f7463831b05b9a04`。
+
+- 重绘启动图标、设置齿轮、主题和关于图标。启动图标包含单色适配层。
+- 图标列表和详情共用 Glide 缓存，优先使用内置索引中的 46 个已匹配缩略图地址。取消了图标加载完成后的淡入，详情优先复用点击时已显示的图标。首次加载未缓存的远程图标取决于网络。
+- 模拟器实测内置订阅首次启动开启。关闭后冷启动仍为关闭，重新开启恢复 48 款应用。断网冷启动后可打开首页与详情。
+
+## 0.2.0 界面改版
+
+[该版本调试 APK](../dist/SourceStore-0.2.0-debug.apk) 为 **0.2.0（2）**。执行 `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --offline` 成功。18 项 JUnit 测试通过，Lint 0 错误、24 警告。交付 APK 已通过 SDK 验签，在 API 36 模拟器安装并冷启动成功。内嵌目录仍为原先通过验证的 48 款应用，与源码中的目录逐字节一致。
+
+APK SHA-256 为 `0d7b55d348e2bb4adc413275c6704258ef65d0891f314f0539e0d32192f4dfa2`。SDK 读取到自适应图标的前景、背景和单色层。
+
+| 验收项 | 实际结果 |
+|---|---|
+| 首页与图标 | 46 个 vivo 条目均返回包名和商店 ID 匹配的 HTTPS 图标地址。模拟器首页显示微信、哔哩哔哩、高德地图等实际图标。断网冷启动后已缓存图标仍可显示 |
+| 导航与布局 | 模拟器通过首页卡片进入详情并返回首页。在关于页进入订阅后返回，回到关于页。管理页保留更新、应用和本地文件入口 |
+| 设置 | 模拟器从右上角进入设置，选择深色后仍停留在设置页。设置提供主题、动效、图标、安装及后台更新开关 |
+| 更新 | 模拟器触发管理页应用检查。关于页通过临时 HTTPS 测试目录报告更高的测试版本 **0.2.1-test（3）**。正式源集发布目录尚未配置 |
+
+桌面图标验证以 APK 的自适应资源为准。不同真机启动器的外形、系统着色与转场表现仍待验证。
+
+## 0.1.0 基线构建与交付物
+
+| 阶段 | 实际命令 | 结果 |
+|---|---|---|
+| 工具链核对 | `.\gradlew.bat --version` 和 `.\gradlew.bat :app:dependencies --configuration debugRuntimeClasspath` | Gradle 8.9、Temurin JDK 17.0.21。指定 Maven 依赖成功解析 |
+| 一 · 核心闭环 | `.\gradlew.bat assembleDebug` | 成功。API 36 模拟器冷启动显示 33 款当时已验证的种子 |
+| 二 · 多源与安装 | `.\gradlew.bat assembleDebug` | 修正 Shizuku 回调初始化编译错误后成功。模拟器首页显示最终的 48 款种子 |
+| 三 · 测试与构建 | `.\gradlew.bat testDebugUnitTest assembleDebug` | 成功，5 个测试类共 18 项全部通过 |
+| 最终离线复核 | `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --offline` | 成功，18 项通过，Lint 0 错误、24 警告 |
+
+使用已有的 **D:\workspace\language-files\android-sdk**。按需安装了 Platform 35 及 Build Tools 35.0.0。AGP 自动安装并使用 34.0.0 执行 Android 构建。原始项目基线没有升级。新增固定依赖 **apksig 8.7.3** 用于客户端完整 APK 验签，**desugar_jdk_libs 2.1.4** 用于在 API 26 上运行受支持的 Java API。Lint 警告包括固定版本的更新提示和界面文本检查。
+
+[调试 APK](../dist/SourceStore-0.1.0-debug.apk) 的大小为 **8,404,342 字节**，与构建输出逐字节一致。SDK **apksigner** 验签成功。**aapt2** 读出包名 **org.sourcestore.android**、版本 **0.1.0（1）**、**minSdk 26**、**targetSdk 35**、**compileSdk 35**，以及英语 **SourceStore** 和简体中文 **源集** 的应用标签。
+
+- APK SHA-256 为 `dddd09615882aff435a549d2a8f824d2aca55ddb00720c3e2d7287d8b4cfb2ca`。
+- APK 内嵌目录和源码中的目录完全一致，SHA-256 为 `ca0cc45f173ee2f404bf2129ba62bf7621fb670ad4bb380bb695c85ce9ecf774`。 [内置目录](../app/src/main/assets/catalog.json)
+- Wrapper 的 JAR 对照官方 8.9 Wrapper SHA-256 一致。发行 ZIP 启动时由 Wrapper 核对固定 SHA-256。 [Wrapper 配置](../gradle/wrapper/gradle-wrapper.properties)
+
+## 种子验证
+
+上游提交 **bb3cffbf2080f2c01938018c23c398e2d7ec3c0e** 提供 **56** 个候选包。两轮完整下载及验签后发布 **48** 款，达到 30–50 款的目标。包含 **46** 个 vivo 商店来源、**1** 个 OPPO 厂商 HTTPS 直链和 **1** 个 vivo 官网分发来源。沿用缓存证据的条目为 **0**。首轮使用 SDK Build Tools 36.0.0，剩余候选及暂时失败重试使用 35.0.0。两轮均用 SDK 验证完整 APK。
+
+证据时间基准为 **2026-12-04 15:56:09（新加坡）**。用同一批记录离线重建，目录与状态报告均逐字节一致。把时间基准推至 **2027-01-01** 后，全部 48 条过期证据均被排除。 [候选证据](../catalog/candidates.json) · [完整 APK 验证记录](../catalog/verification.json) · [状态报告](../catalog/status.json)
+
+| 未进入种子的包名 | 实际结果 |
+|---|---|
+| `com.baidu.searchbox` | vivo 下载超时，重试后仍未通过 |
+| `com.dragon.read`、`com.smile.gifmaker`、`com.ss.android.article.news`、`com.ss.android.lark`、`com.ss.android.ugc.aweme`、`com.umetrip.android.msky.app` | 实测 APK 签名集合与当前候选证据不符。实际指纹保存在状态报告 |
+| `com.xiaomi.vipaccount` | 上游未提供客户端可用的分发来源 |
+
+独立 **probe** 成功读取了 OPPO、vivo 商店及 vivo 官网样本的 HTTPS APK 头。宿主的 GitHub 域名被解析到 **198.18.0.0/15**，Python 的公网地址检查拒绝该路由。另以 HTTPS 下载公开 Droid-ify Releases APK，SDK 全包验签通过。该样本仅供客户端对照测试，未进入生产目录。
+
+扩充命令如下。在项目根目录设置 **ANDROID_HOME**，并准备好上游本地 checkout。
+
+~~~powershell
+python scripts/catalog.py import --checkout .local/upstream
+python scripts/catalog.py verify --sdk "$env:ANDROID_HOME" --build-tools 35.0.0 --jobs 5 --timeout 35
+python scripts/catalog.py build --offline
+~~~
+
+Obtainium 兼容逻辑为独立 Java 实现，移植源码文件清单为空。内置图标选用原创通用占位资源。 [来源与许可](NOTICES.zh-CN.md)
+
+## 实际测试层级
+
+| 范围 | 测试与结果 |
+|---|---|
+| 签名、目录与导入 | 本地 JUnit 通过。覆盖指纹规范化、非法及不同签名、目录日期和制品版本绑定，以及 Obtainium v2、旧包装、数组、字符串设置、畸形 JSON 和冲突 |
+| 归档防护与选择 | 本地 JUnit 通过。覆盖相对路径逃逸、绝对路径、重复路径、条目数量、不同 ABI、缺 base、无匹配变体和必需 split |
+| 首页、搜索与详情 | API 36 x86_64 模拟器已执行。冷启动展示实际 48 款目录，通过包名找到应用并打开详情。系统切至深色并断网后冷启动，内置和已同步的目录仍在 |
+| 订阅与导入 | 模拟器已执行。合成 HTTPS 订阅同步后有 Room 成功记录，离线冷启动后仍可搜索，尝试下载时明确提示需要联网。HTTP 400 测试来源单独显示失败。Obtainium v2 预览列出不支持项并成功保存 2 个兼容项 |
+| 在线来源客户端 | 模拟器实时解析、完整下载和验签了 vivo 拼多多 **8.34.0（83400）**、OPPO 厂商直链 **4.49.1（404901）**、GitHub Releases Droid-ify **0.7.8（780）**。三个结果均写入 Room。GitHub tag **v0.7.8** 单独记录 |
+| 系统安装与清理 | 模拟器已执行。通过 SAF 选中样本，授予系统安装来源权限，完成系统确认，安装记录显示成功。清理专用暂存，原 APK 仍在共享目录 |
+| APKS | 模拟器已执行。已签名的 base 和 config.en 通过同一系统安装会话提交，系统登记两个路径 |
+| XAPK 与 OBB | 模拟器已执行。系统更新成功后另行显示 **OBB 未就绪**，列出实际包名目录和具体缺失的文件 |
+| 其他系统集成 | 构建与 Lint 已执行。周期 WorkManager 实际调度、通知确认、目录授权扫描及 APKM 需要补充设备用例 |
+
+## 真机验收清单
+
+ADB 只发现 API 36 模拟器。下列用例全部保留为待验证。
+
+| 真机用例 | 状态 |
+|---|---|
+| Android 8 / 10 的浅深色回退与系统安装，Android 12+ 动态取色，Android 15 三键导航及手势 Insets | 待验证 |
+| 系统安装确认、拒绝与失败回调，授权撤销后的再次安装 | 待验证 |
+| Shizuku Shell 和 Shizuku Root 分别安装普通 APK 与拆分包，服务停止后提示切回系统 | 待验证 |
+| 独立 Root 模式的许可、拒绝、撤销和跨用户行为 | 待验证 |
+| 用户选定应用的后台升级，蜂窝网络切换时的仅 Wi-Fi 限制与安装记录 | 待验证 |
+| vivo、OPPO、HyperOS 等特定 ROM 的文件选择、签名更新与安装器限制 | 待验证 |
+| 带 OBB 的真实 XAPK。Android 10 授权目录的实际写入，Android 11+ 的受限提示和厂商安装方式 | 待验证 |

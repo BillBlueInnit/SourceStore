@@ -1,0 +1,223 @@
+package org.sourcestore.android;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+final class StoreRepository {
+    static final String DELETE_FILES = "delete-files";
+    static final String WIFI_ONLY = "wifi-only";
+    static final String AUTO_ENABLED = "auto-enabled";
+    static final String INSTALL_MODE = "install-mode";
+    static final String BUILT_IN_ENABLED = "built-in-enabled";
+    private static final String AUTO = "auto-channel:";
+    final Context context;
+    final StoreDb db;
+    final StoreDb.StoreDao dao;
+    final SharedPreferences preferences;
+
+    record Snapshot(Map<String, Catalog.App> apps, Map<String, StoreDb.Probe> probes,
+                    List<StoreDb.Subscription> feeds, Map<String, StoreDb.Imported> imported,
+                    int builtInCount, boolean builtInEnabled, List<String> conflicts) {
+        StoreDb.Probe probe(Catalog.App app) { return probes.get(key(app)); }
+    }
+
+    StoreRepository(Context context) {
+        this.context = context.getApplicationContext();
+        db = StoreDb.get(context);
+        dao = db.data();
+        preferences = preferences(this.context);
+    }
+
+    static SharedPreferences preferences(Context context) {
+        return context.getSharedPreferences("store-settings", Context.MODE_PRIVATE);
+    }
+
+    Snapshot snapshot() throws IOException {
+        Catalog.Feed local;
+        try (var file = context.getAssets().open("catalog.json"); var output = new ByteArrayOutputStream()) {
+            Network.copy(file, output, Catalog.LIMIT, new Network.Transfer(null), -1);
+            local = Catalog.parse(new String(output.toByteArray(), StandardCharsets.UTF_8));
+        }
+        var apps = new LinkedHashMap<String, Catalog.App>();
+        var conflicts = new ArrayList<String>();
+        boolean enabled = preferences.getBoolean(BUILT_IN_ENABLED, true);
+        if (enabled) for (var app : local.apps()) apps.put(app.packageName(), app);
+        var sourceIds = new HashSet<String>();
+        sourceIds.add(local.sourceId());
+        var feeds = dao.feeds();
+        for (var feed : feeds) {
+            if (!feed.enabled || feed.json.isEmpty()) continue;
+            try {
+                var parsed = Catalog.parse(feed.json);
+                if (!sourceIds.add(parsed.sourceId())) {
+                    conflicts.add(feed.url + " · 来源 ID 重复 " + parsed.sourceId());
+                    continue;
+                }
+                for (var app : parsed.apps()) {
+                    var occupied = apps.putIfAbsent(app.packageName(), app);
+                    if (occupied != null && !key(occupied).equals(key(app))) conflicts.add(app.name()
+                            + (Signatures.matches(occupied.certificates(), app.certificates())
+                            ? " · 同包名，保留优先来源" : " · 同包名签名冲突，保留优先来源"));
+                }
+            } catch (RuntimeException error) {
+                conflicts.add(feed.url + " · 缓存格式无效");
+            }
+        }
+        var imported = new HashMap<String, StoreDb.Imported>();
+        for (var row : dao.imports()) {
+            var item = Catalog.JSON.fromJson(row.json, Catalog.App.class);
+            if (apps.putIfAbsent(item.packageName(), item) == null) imported.put(row.packageName, row);
+            else conflicts.add(item.name() + " · 已有目录来源，Obtainium 记录暂未采用");
+        }
+        var probes = new HashMap<String, StoreDb.Probe>();
+        for (var probe : dao.probes()) probes.put(probe.channel, probe);
+        return new Snapshot(java.util.Collections.unmodifiableMap(apps), probes, feeds, imported, local.apps().size(),
+                enabled, conflicts);
+    }
+
+    String addFeed(String value) {
+        var url = Network.https(value);
+        var row = new StoreDb.Subscription();
+        row.url = url.toString();
+        dao.addFeed(row);
+        return row.url;
+    }
+
+    void refresh(String url, Network.Transfer transfer) throws IOException {
+        var row = dao.feed(url);
+        if (row == null || !row.enabled) return;
+        long now = System.currentTimeMillis();
+        try {
+            var origin = Network.https(url);
+            String json = new String(Network.bytes(url, origin.host()::equals, transfer, "SourceStore/0.1",
+                    Catalog.LIMIT), StandardCharsets.UTF_8);
+            var next = Catalog.parse(json);
+            if (next.sourceId().equals("china-apps")) throw new IOException("该来源 ID 已由内置目录使用");
+            if (next.generatedAt().isAfter(Instant.now().plusSeconds(300))) throw new IOException("订阅生成时间无效");
+            db.runInTransaction(() -> {
+                var current = dao.feed(url);
+                if (current == null || !current.enabled || current.checkedAt > now) return;
+                if (!current.json.isEmpty()) {
+                    var old = Catalog.parse(current.json);
+                    if (!old.sourceId().equals(next.sourceId()) || old.generatedAt().isAfter(next.generatedAt())) {
+                        throw new IllegalArgumentException("订阅身份变化或返回了较旧目录");
+                    }
+                    var byPackage = new HashMap<String, Catalog.App>();
+                    for (var app : old.apps()) byPackage.put(app.packageName(), app);
+                    for (var newApp : next.apps()) {
+                        var original = byPackage.get(newApp.packageName());
+                        if (original != null && (!Signatures.matches(original.certificates(), newApp.certificates())
+                                || newApp.versionCode() < original.versionCode())) {
+                            throw new IllegalArgumentException("订阅签名变化或版本回退 " + newApp.packageName());
+                        }
+                    }
+                }
+                dao.feedSuccess(url, next.sourceId(), json, now);
+            });
+        } catch (Exception error) {
+            if (!transfer.cancelled()) dao.feedFailure(url, now, MainActivity.message(error));
+            throw new IOException("订阅刷新失败，保留可用缓存 · " + MainActivity.message(error), error);
+        }
+    }
+
+    void addImports(List<Obtainium.Entry> entries) {
+        db.runInTransaction(() -> {
+            for (var entry : entries) {
+                var row = new StoreDb.Imported();
+                row.packageName = entry.app().packageName();
+                row.trackOnly = entry.trackOnly();
+                row.json = Catalog.JSON.toJson(entry.app());
+                dao.insertImport(row);
+            }
+        });
+    }
+
+    void pinImport(String id, String text) {
+        var pins = Signatures.normalize(List.of(text.trim().split("[\\s,，;；]+")));
+        var row = dao.imported(id);
+        if (row == null) return;
+        var app = Catalog.JSON.fromJson(row.json, Catalog.App.class);
+        if (app.trusted()) throw new IllegalArgumentException("如需更换渠道指纹，请删除该导入项并重新添加");
+        var updated = new Catalog.App(app.packageName(), app.name(), app.category(), app.publisher(), app.sourceType(),
+                app.sourceUrl(), "", 0, pins, "", "", null, app.icon());
+        dao.editImport(id, Catalog.JSON.toJson(updated));
+    }
+
+    static String key(Catalog.App app) {
+        return app.packageName() + "|" + app.sourceType() + "|" + app.sourceUrl() + "|" + String.join(",", app.certificates());
+    }
+
+    void verified(Catalog.App app, Apks.Prepared prepared, long checkedAt) {
+        db.runInTransaction(() -> {
+            var row = probe(app);
+            if (row.versionCode <= prepared.base().versionCode()) {
+                row.verifiedAt = System.currentTimeMillis();
+                row.versionCode = prepared.base().versionCode();
+                row.versionName = prepared.base().versionName();
+                row.releaseLabel = prepared.releaseLabel();
+            }
+            if (row.checkedAt <= checkedAt) {
+                row.checkedAt = checkedAt;
+                row.error = "";
+            }
+            dao.probe(row);
+        });
+    }
+
+    void checked(Catalog.App app, long checkedAt, String error) {
+        db.runInTransaction(() -> {
+            var row = probe(app);
+            if (row.checkedAt > checkedAt) return;
+            row.checkedAt = checkedAt;
+            row.error = error;
+            dao.probe(row);
+        });
+    }
+
+    StoreDb.Probe probe(Catalog.App app) {
+        String key = key(app);
+        var row = dao.probe(key);
+        if (row == null) {
+            row = new StoreDb.Probe();
+            row.channel = key;
+        }
+        return row;
+    }
+
+    static Catalog.App withVersionFloor(Catalog.App app, StoreDb.Probe probe) {
+        if (probe == null || probe.versionCode <= app.versionCode()) return app;
+        return new Catalog.App(app.packageName(), app.name(), app.category(), app.publisher(), app.sourceType(),
+                app.sourceUrl(), probe.versionName, probe.versionCode, app.certificates(), app.verifiedAt(),
+                app.validUntil(), null, app.icon());
+    }
+
+    boolean selected(Catalog.App app) {
+        return key(app).equals(preferences.getString(AUTO + app.packageName(), ""));
+    }
+
+    void select(Catalog.App app, boolean enabled) {
+        var editor = preferences.edit();
+        if (enabled) editor.putString(AUTO + app.packageName(), key(app)); else editor.remove(AUTO + app.packageName());
+        editor.apply();
+    }
+
+    boolean wifiAllowed() {
+        if (!preferences.getBoolean(WIFI_ONLY, true)) return true;
+        var cm = context.getSystemService(ConnectivityManager.class);
+        var active = cm.getNetworkCapabilities(cm.getActiveNetwork());
+        return active != null && active.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+    }
+}

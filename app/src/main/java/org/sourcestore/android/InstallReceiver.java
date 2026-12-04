@@ -1,0 +1,107 @@
+package org.sourcestore.android;
+
+import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.work.Data;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
+import androidx.work.Worker;
+import androidx.work.WorkerParameters;
+
+import java.util.LinkedHashMap;
+
+public final class InstallReceiver extends BroadcastReceiver {
+    static final String EVENT = "org.sourcestore.android.INSTALL_EVENT";
+    private static final String CHANNEL = "system-install";
+    private static final LinkedHashMap<String, Intent> waiting = new LinkedHashMap<>();
+
+    static Intent next(Context context) {
+        var entries = waiting.entrySet().iterator();
+        if (!entries.hasNext()) return null;
+        var entry = entries.next();
+        Intent result = entry.getValue();
+        context.getSystemService(NotificationManager.class).cancel(entry.getKey(), 1);
+        entries.remove();
+        return result;
+    }
+
+    @Override public void onReceive(Context context, Intent intent) {
+        String id = intent.getStringExtra("stage");
+        if (id == null || !id.matches("[0-9a-f-]{36}")) return;
+        int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirmation = Build.VERSION.SDK_INT >= 33
+                    ? intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
+                    : intent.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirmation != null) {
+                waiting.put(id, confirmation);
+                notifyConfirmation(context, id, confirmation);
+                publish(context, "等待系统安装确认");
+                return;
+            }
+        }
+        waiting.remove(id);
+        context.getSystemService(NotificationManager.class).cancel(id, 1);
+        String systemMessage = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+        String result = switch (status) {
+            case PackageInstaller.STATUS_SUCCESS -> "安装成功";
+            case PackageInstaller.STATUS_FAILURE_ABORTED -> "安装已取消";
+            case PackageInstaller.STATUS_FAILURE_CONFLICT -> "安装冲突，请检查已安装应用签名与版本";
+            case PackageInstaller.STATUS_FAILURE_BLOCKED -> "安装被系统阻止，请检查未知来源权限或系统策略";
+            case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "安装包与设备不兼容";
+            case PackageInstaller.STATUS_FAILURE_STORAGE -> "安装失败，设备存储空间不足";
+            default -> "安装失败";
+        };
+        if (status != PackageInstaller.STATUS_SUCCESS && systemMessage != null && !systemMessage.isEmpty()) {
+            result += " · " + systemMessage.substring(0, Math.min(systemMessage.length(), 1_000));
+        }
+        var data = new Data.Builder().putString("id", id).putString("result", result)
+                .putBoolean("success", status == PackageInstaller.STATUS_SUCCESS)
+                .putString("obb", intent.getStringExtra("obb"))
+                .putString("note", intent.getStringExtra("note")).build();
+        var job = new OneTimeWorkRequest.Builder(Finalize.class).setInputData(data).build();
+        WorkManager.getInstance(context).enqueueUniqueWork("install-result-" + id, ExistingWorkPolicy.KEEP, job);
+    }
+
+    static void publish(Context context, String message) {
+        context.sendBroadcast(new Intent(EVENT).setPackage(context.getPackageName()).putExtra("message", message));
+    }
+
+    private static void notifyConfirmation(Context context, String id, Intent confirmation) {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) return;
+        var notifications = context.getSystemService(NotificationManager.class);
+        notifications.createNotificationChannel(new NotificationChannel(CHANNEL, "系统安装确认", NotificationManager.IMPORTANCE_DEFAULT));
+        var pending = PendingIntent.getActivity(context, id.hashCode(), confirmation,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        notifications.notify(id, 1, new Notification.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_manage).setContentTitle("等待系统安装确认")
+                .setContentText("点按以继续安装").setContentIntent(pending).setAutoCancel(true).build());
+    }
+
+    public static final class Finalize extends Worker {
+        public Finalize(@NonNull Context context, @NonNull WorkerParameters parameters) { super(context, parameters); }
+
+        @NonNull @Override public Result doWork() {
+            String uri = getInputData().getString("obb");
+            InstallEngine.finish(new StoreRepository(getApplicationContext()), getInputData().getString("id"),
+                    getInputData().getBoolean("success", false), getInputData().getString("result"),
+                    getInputData().getString("note"), uri == null ? null : Uri.parse(uri));
+            return Result.success();
+        }
+    }
+}

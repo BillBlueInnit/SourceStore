@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceStore catalog v1",
+  "type": "object",
+  "required": ["schemaVersion", "sourceId", "generatedAt", "apps"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sourceId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "apps": {
+      "type": "array", "maxItems": 3000,
+      "items": {
+        "type": "object",
+        "required": ["packageName", "name", "category", "publisher", "sourceType", "sourceUrl",
+                     "versionName", "versionCode", "certificates", "verifiedAt"],
+        "properties": {
+          "packageName": { "type": "string", "maxLength": 255, "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$" },
+          "name": { "$ref": "#/$defs/text" },
+          "category": { "$ref": "#/$defs/text" },
+          "publisher": { "$ref": "#/$defs/text" },
+          "sourceType": { "enum": ["direct", "github", "vivo", "vivo-website"] },
+          "sourceUrl": { "$ref": "#/$defs/https" },
+          "versionName": { "$ref": "#/$defs/text" },
+          "versionCode": { "$ref": "#/$defs/version" },
+          "certificates": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true,
+                            "items": { "$ref": "#/$defs/sha256" } },
+          "verifiedAt": { "type": "string", "format": "date-time" },
+          "validUntil": { "type": "string", "format": "date-time" },
+          "artifact": {
+            "type": "object",
+            "required": ["versionCode", "sha256", "sizeBytes"],
+            "properties": {
+              "versionCode": { "$ref": "#/$defs/version" },
+              "sha256": { "$ref": "#/$defs/sha256" },
+              "sizeBytes": { "type": "integer", "minimum": 1, "maximum": 1073741824 }
+            }
+          },
+          "icon": {
+            "type": "object",
+            "required": ["url", "license", "attribution"],
+            "properties": {
+              "url": { "$ref": "#/$defs/https" },
+              "license": { "$ref": "#/$defs/text" },
+              "attribution": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 2048 },
+    "https": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2048 },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "version": { "type": "integer", "minimum": 1, "maximum": 9223372036854775807 }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "exportedAt": "2026-01-01T00:00:00Z",
+  "appVersion": "test-fixture",
+  "apps": [
+    {
+      "id": "test.fixture.github",
+      "name": "GitHub Fixture",
+      "author": "Fixture",
+      "url": "https://github.com/example/fixture",
+      "additionalSettings": "{\"trackOnly\":true,\"includePrereleases\":false,\"requestHeader\":[{\"requestHeader\":\"X-Test: fixture\"}]}"
+    },
+    {
+      "id": "test.fixture.direct",
+      "name": "Direct Fixture",
+      "url": "https://example.org/fixture.apk",
+      "certificates": ["abababababababababababababababababababababababababababababababab"],
+      "additionalSettings": {}
+    },
+    {
+      "id": "test.fixture.html",
+      "name": "Unsupported Fixture",
+      "url": "https://example.org/current.html"
+    }
+  ],
+  "settings": {"autoInstall": true}
+}

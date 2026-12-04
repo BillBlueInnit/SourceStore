@@ -1,0 +1,8 @@
+<resources>
+    <dimen name="corner_card">24dp</dimen>
+    <dimen name="corner_icon">16dp</dimen>
+    <dimen name="corner_pill">28dp</dimen>
+    <dimen name="gutter">16dp</dimen>
+    <dimen name="section_gutter">20dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+</resources>

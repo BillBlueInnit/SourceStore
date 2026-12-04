@@ -1,0 +1,15 @@
+<resources>
+    <color name="store_primary">#9CD8C8</color>
+    <color name="store_on_primary">#06382D</color>
+    <color name="store_container">#194D40</color>
+    <color name="store_on_container">#B5EFDF</color>
+    <color name="store_secondary_container">#263C33</color>
+    <color name="store_on_secondary_container">#D9EDE3</color>
+    <color name="store_tertiary_container">#42364D</color>
+    <color name="store_on_tertiary_container">#EEDCFB</color>
+    <color name="store_surface">#101714</color>
+    <color name="store_surface_container">#1D2722</color>
+    <color name="store_surface_high">#26312C</color>
+    <color name="store_on_surface">#E2EAE5</color>
+    <color name="store_subtle">#B9C6BF</color>
+</resources>

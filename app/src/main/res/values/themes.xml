@@ -1,0 +1,33 @@
+<resources>
+    <style name="Theme.SourceStore" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/store_primary</item>
+        <item name="colorOnPrimary">@color/store_on_primary</item>
+        <item name="colorPrimaryContainer">@color/store_container</item>
+        <item name="colorOnPrimaryContainer">@color/store_on_container</item>
+        <item name="colorSecondaryContainer">@color/store_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/store_on_secondary_container</item>
+        <item name="colorTertiaryContainer">@color/store_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/store_on_tertiary_container</item>
+        <item name="colorSurface">@color/store_surface</item>
+        <item name="colorSurfaceContainer">@color/store_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/store_surface_high</item>
+        <item name="colorOnSurface">@color/store_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/store_subtle</item>
+        <item name="android:windowBackground">@color/store_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="store_primary">#156253</color>
+    <color name="store_on_primary">#FFFFFF</color>
+    <color name="store_container">#B2EFDC</color>
+    <color name="store_on_container">#07382D</color>
+    <color name="store_secondary_container">#E4F1E9</color>
+    <color name="store_on_secondary_container">#18392F</color>
+    <color name="store_tertiary_container">#EFE9F8</color>
+    <color name="store_on_tertiary_container">#402C56</color>
+    <color name="store_surface">#FBFCFA</color>
+    <color name="store_surface_container">#EFF3F0</color>
+    <color name="store_surface_high">#EDF1EE</color>
+    <color name="store_on_surface">#18201D</color>
+    <color name="store_subtle">#52605A</color>
+</resources>
