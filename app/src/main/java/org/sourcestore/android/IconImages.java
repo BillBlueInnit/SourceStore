@@ -8,6 +8,8 @@ import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.BitmapDrawable;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
@@ -40,6 +42,7 @@ import java.util.Map;
 final class IconImages {
     private static final int LIMIT = 1_000_000;
     private static final int DISPLAY_SIZE = 192;
+    private static final android.util.LruCache<String, Bitmap> installedIcons = new android.util.LruCache<>(64);
     private static volatile Map<String, IndexEntry> index;
     private record Artwork(String address, String packageName) {
         boolean vivo() { return !packageName.isEmpty(); }
@@ -72,7 +75,7 @@ final class IconImages {
         }
         if (useInstalled) {
             try {
-                fallback = installed.applicationInfo.loadIcon(context.getPackageManager());
+                fallback = installedIcon(context, installed);
             } catch (RuntimeException ignored) {
                 // The application may have been removed while the row was binding.
             }
@@ -95,8 +98,45 @@ final class IconImages {
     }
 
     private static RequestBuilder<Bitmap> iconRequest(RequestManager glide) {
-        return glide.asBitmap().override(DISPLAY_SIZE, DISPLAY_SIZE).centerCrop().dontAnimate()
+        return glide.asBitmap().override(DISPLAY_SIZE, DISPLAY_SIZE).transform(IconFill.INSTANCE).dontAnimate()
                 .diskCacheStrategy(DiskCacheStrategy.ALL);
+    }
+
+    static Drawable installedIcon(Context context, PackageInfo installed) {
+        String key = installed.packageName + "|" + installed.lastUpdateTime;
+        Bitmap image = installedIcons.get(key);
+        if (image == null) {
+            Drawable icon = installed.applicationInfo.loadIcon(context.getPackageManager());
+            Bitmap raw = renderedIcon(icon);
+            image = Bitmap.createBitmap(DISPLAY_SIZE, DISPLAY_SIZE, Bitmap.Config.ARGB_8888);
+            IconFill.draw(raw, image);
+            raw.recycle();
+            installedIcons.put(key, image);
+        }
+        return new BitmapDrawable(context.getResources(), image);
+    }
+
+    private static Bitmap renderedIcon(Drawable drawable) {
+        var bitmap = Bitmap.createBitmap(DISPLAY_SIZE, DISPLAY_SIZE, Bitmap.Config.ARGB_8888);
+        var canvas = new Canvas(bitmap);
+        if (drawable instanceof AdaptiveIconDrawable layered) {
+            drawLayer(canvas, layered.getBackground());
+            drawLayer(canvas, layered.getForeground());
+        } else {
+            drawLayer(canvas, drawable);
+        }
+        return bitmap;
+    }
+
+    private static void drawLayer(Canvas canvas, Drawable drawable) {
+        if (drawable == null) return;
+        var old = new android.graphics.Rect(drawable.getBounds());
+        try {
+            drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+            drawable.draw(canvas);
+        } finally {
+            drawable.setBounds(old);
+        }
     }
 
     static void prewarm(RequestManager glide, List<Catalog.App> apps, boolean cacheOnly) {
@@ -114,7 +154,7 @@ final class IconImages {
         if (archiveIcon(context, app).isFile()) return "本设备验证过的发布包";
         if (remote && app.icon() != null) return app.icon().attribution() + " · " + app.icon().license();
         if (remote && app.sourceType().equals("vivo")) return "vivo 应用商店公开详情";
-        return "源集生成的应用名称图标";
+        return "SourceStore生成的应用名称图标";
     }
 
     // Save identification artwork only after the source APK passes all checks.
@@ -127,10 +167,7 @@ final class IconImages {
             var application = info.applicationInfo;
             application.sourceDir = apk.getAbsolutePath();
             application.publicSourceDir = application.sourceDir;
-            var drawable = application.loadIcon(pm);
-            var bitmap = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888);
-            drawable.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
-            drawable.draw(new Canvas(bitmap));
+            var bitmap = renderedIcon(application.loadIcon(pm));
             File target = archiveIcon(context, app);
             Files.createDirectories(target.getParentFile().toPath());
             temp = File.createTempFile("icon-", ".png", target.getParentFile());

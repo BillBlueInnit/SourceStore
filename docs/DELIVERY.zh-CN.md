@@ -2,6 +2,21 @@
 
 交付日期为 **2026-12-04**。项目位于工作区的 **SourceStore/**，可以作为独立项目在 Android Studio 打开。
 
+## 0.3.0 品牌、导航与扫描
+
+已将提交 `328211c` 和标签 `v0.2.1` 推到公开 GitHub 仓库，并上传对应的调试 APK。免登录 Releases API 返回 `v0.2.1`，新版 App 的「关于 → 检查更新」也读取到了该标签。 [GitHub Release](https://github.com/BillBlueInnit/SourceStore/releases/tag/v0.2.1)
+
+[本地调试 APK](../dist/SourceStore-0.3.0-debug.apk) 为 **0.3.0（4）**。执行 `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --offline`，20 项单元测试通过，Lint 0 错误、31 警告，APK 通过 SDK 验签。APK SHA-256 为 `21f29eccc4268f2a6fe02a4af2e51e500bbb3334c187b77cf616e4e429ee3856`。
+
+| 验收项 | 实际结果 |
+|---|---|
+| 名称及图标 | SDK 读取到简体中文标签 **SourceStore**。内置 ImageGen 生成的莫兰迪店面图标进入自适应前景，提供独立背景和单色图层。关于页直接显示完整桌面图标。目录缩略图优先使用发布渠道或设备包资源，统一裁去透明边并铺满圆角底 |
+| 返回及独立页面 | API 36 模拟器边缘拖动从关于页返回设置。安装记录、已安装应用和扫描结果均使用独立页面 |
+| 授权目录 | 通过系统选择器授权测试子目录，扫描到一个签名 APK。选择后能读出真实包名、版本和签名，取消后返回结果 |
+| Root 扫描 | API 36 模拟器没有可授予应用的 Root，实测界面提示可改用系统授权。获准 Root 后的成功读取待 Root 真机验收 |
+
+[图标素材和生成提示词](NOTICES.zh-CN.md) · [Android 预测性返回文档](https://developer.android.com/guide/navigation/custom-back/support-animations-views)
+
 ## 0.2.1 图标与内置订阅
 
 [当前调试 APK](../dist/SourceStore-0.2.1-debug.apk) 为 **0.2.1（3）**。执行 `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug --offline` 成功。18 项 JUnit 测试通过，Lint 0 错误、24 警告。SDK APK 验签通过。APK SHA-256 为 `63f1c0eb661ec30111a499f3795cb073553c86999f3c96e2f7463831b05b9a04`。

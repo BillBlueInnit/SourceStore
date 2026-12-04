@@ -43,7 +43,7 @@ final class LocalFiles {
         return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
-    static Scan scan(Context context, Uri tree) {
+    static Scan scan(Context context, Uri tree, Network.Transfer transfer) throws IOException {
         var visited = new HashSet<String>();
         var pending = new ArrayDeque<String>();
         var results = new ArrayList<Document>();
@@ -51,6 +51,7 @@ final class LocalFiles {
         var resolver = context.getContentResolver();
         int entries = 0;
         while (!pending.isEmpty() && entries < 3_000) {
+            transfer.ensureActive();
             String parent = pending.remove();
             if (!visited.add(parent)) continue;
             Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent);
@@ -58,6 +59,7 @@ final class LocalFiles {
                     null, null, null)) {
                 if (cursor == null) continue;
                 while (entries < 3_000 && cursor.moveToNext()) {
+                    transfer.ensureActive();
                     entries++;
                     String id = cursor.getString(0), name = cursor.getString(1);
                     if ("vnd.android.document/directory".equals(cursor.getString(2))) {
@@ -90,13 +92,33 @@ final class LocalFiles {
                 throw new IOException("不支持此格式。请选择 APK、APKS、XAPK 或普通 ZIP 格式的 APKM");
             }
         }
+        String format = extension;
+        return prepareStream(context, format, transfer, out -> {
+            try (var input = context.getContentResolver().openInputStream(uri)) {
+                if (input == null) throw new IOException("文件提供方未返回内容");
+                Network.copy(input, out, format.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, -1);
+            }
+        });
+    }
+
+    static Apks.Prepared prepareRoot(Context context, RootFiles.FileEntry file, Network.Transfer transfer) throws Exception {
+        String ext = extension(file.name());
+        if (!EXTENSIONS.contains(ext)) throw new IOException("不支持此安装包格式");
+        return prepareStream(context, ext, transfer, out -> RootFiles.read(file, transfer, input -> {
+            Network.copy(input, out, ext.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, -1);
+            return null;
+        }));
+    }
+
+    @FunctionalInterface private interface PackageCopy { void copy(java.io.OutputStream stream) throws Exception; }
+
+    private static Apks.Prepared prepareStream(Context context, String extension, Network.Transfer transfer,
+                                               PackageCopy input) throws Exception {
         File stage = Apks.newStage(context);
         try {
             File container = new File(stage, extension.equals("apk") ? "base.apk" : "import." + extension);
-            try (var input = context.getContentResolver().openInputStream(uri);
-                 var output = Files.newOutputStream(container.toPath())) {
-                if (input == null) throw new IOException("文件提供方未返回内容");
-                Network.copy(input, output, extension.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, -1);
+            try (var output = Files.newOutputStream(container.toPath())) {
+                input.copy(output);
             }
             if (extension.equals("apk")) {
                 var part = Apks.inspect(context, container);

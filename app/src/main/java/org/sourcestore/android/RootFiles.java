@@ -1,0 +1,131 @@
+package org.sourcestore.android;
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+final class RootFiles {
+    private static final Set<String> TYPES = Set.of("apk", "apks", "xapk", "apkm");
+    private static final int MAX_ENTRIES = 3_000;
+    private static final int MAX_LIST = 2_000_000;
+    record FileEntry(String root, String path, String name) {}
+    record Scan(List<FileEntry> files, boolean truncated) {}
+
+    @FunctionalInterface interface RootReader<T> { T read(InputStream stream) throws Exception; }
+
+    static Scan scan(String directory, Network.Transfer transfer) throws Exception {
+        directory = directory.replaceAll("/+$", "");
+        if (!(directory.equals("/sdcard") || directory.startsWith("/sdcard/") || isStorage(directory)) || directory.length() > 1_024
+                || !safePath(directory)) {
+            throw new IOException("请输入共享存储中的绝对目录，如 /sdcard/Download");
+        }
+        String canonical = run("/system/bin/readlink -f " + quote(directory), transfer, 20, stream -> {
+            var output = new ByteArrayOutputStream();
+            Network.copy(stream, output, 1_024, transfer, -1);
+            return new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
+        });
+        if (!isStorage(canonical) || !safePath(canonical)) throw new IOException("该路径不在共享存储内");
+        String find = "/system/bin/find " + quote(canonical)
+                + " -maxdepth 12 -type f \\( -iname '*.apk' -o -iname '*.apks' -o -iname '*.xapk' -o -iname '*.apkm' \\) -print0";
+        return run(find, transfer, 25, stream -> {
+            var entries = new ArrayList<FileEntry>();
+            var path = new ByteArrayOutputStream();
+            int count = 0;
+            boolean truncated = false;
+            try (var buffered = new BufferedInputStream(stream)) {
+                for (int value; (value = buffered.read()) != -1;) {
+                    transfer.ensureActive();
+                    if (++count > MAX_LIST) throw new IOException("扫描列表超过大小上限，请选择较小的目录");
+                    if (value != 0) {
+                        path.write(value);
+                        continue;
+                    }
+                    String name = new String(path.toByteArray(), StandardCharsets.UTF_8);
+                    path.reset();
+                    if (!safePath(name) || !under(canonical, name)) continue;
+                    String filename = name.substring(name.lastIndexOf('/') + 1);
+                    if (!TYPES.contains(LocalFiles.extension(filename))) continue;
+                    if (entries.size() == MAX_ENTRIES) {
+                        truncated = true;
+                        continue;
+                    }
+                    entries.add(new FileEntry(canonical, name, filename));
+                }
+            }
+            entries.sort(Comparator.comparing(FileEntry::name, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(FileEntry::path));
+            return new Scan(List.copyOf(entries), truncated);
+        });
+    }
+
+    static <T> T read(FileEntry entry, Network.Transfer transfer, RootReader<T> reader) throws Exception {
+        if (!isStorage(entry.root()) || !safePath(entry.root()) || !safePath(entry.path())
+                || !under(entry.root(), entry.path()) || !TYPES.contains(LocalFiles.extension(entry.name()))) {
+            throw new IOException("文件已超出本次扫描授权范围");
+        }
+        // Resolve again after selection, and require a regular file beneath the chosen directory.
+        String guard = "p=$(/system/bin/readlink -f " + quote(entry.path()) + ") || exit 65; "
+                + "case \"$p\" in " + quote(entry.root() + "/") + "*) ;; *) exit 65;; esac; "
+                + "[ -f \"$p\" ] || exit 65; exec /system/bin/cat \"$p\"";
+        return run(guard, transfer, 180, reader);
+    }
+
+    private static boolean isStorage(String path) {
+        return path.startsWith("/storage/") || path.startsWith("/mnt/media_rw/") || path.startsWith("/data/media/");
+    }
+
+    private static boolean under(String root, String path) { return path.startsWith(root + "/"); }
+
+    private static boolean safePath(String path) {
+        String clean = new File(path).toPath().normalize().toString();
+        return clean.equals(path) && path.chars().noneMatch(Character::isISOControl);
+    }
+
+    private static String quote(String value) { return "'" + value.replace("'", "'\"'\"'") + "'"; }
+
+    private static <T> T run(String command, Network.Transfer transfer, int seconds, RootReader<T> reader) throws Exception {
+        transfer.ensureActive();
+        Process process;
+        try {
+            process = new ProcessBuilder("su", "-c", "[ \"$(/system/bin/id -u)\" = 0 ] || exit 64; " + command)
+                    .redirectError(new File("/dev/null")).start();
+        } catch (IOException error) {
+            throw new IOException("设备未提供 Root，仍可使用系统文件选择器授权目录", error);
+        }
+        var monitor = Executors.newSingleThreadScheduledExecutor();
+        var expired = new AtomicBoolean();
+        try {
+            monitor.schedule(() -> {
+                expired.set(true);
+                process.destroyForcibly();
+            }, seconds, TimeUnit.SECONDS);
+            monitor.scheduleAtFixedRate(() -> {
+                if (transfer.cancelled()) process.destroyForcibly();
+            }, 200, 200, TimeUnit.MILLISECONDS);
+            process.getOutputStream().close();
+            T result;
+            try (InputStream stream = process.getInputStream()) {
+                result = reader.read(stream);
+            }
+            int status = process.waitFor();
+            transfer.ensureActive();
+            if (expired.get()) throw new IOException("Root 读取超时，请检查授权或选择较小的目录");
+            if (status == 64 || status == 1) throw new IOException("Root 未授权或目录不可读取");
+            if (status != 0) throw new IOException("路径已移动、不可读取或超出授权目录");
+            return result;
+        } finally {
+            monitor.shutdownNow();
+            process.destroyForcibly();
+        }
+    }
+}

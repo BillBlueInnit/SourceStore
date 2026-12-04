@@ -21,6 +21,8 @@ final class DetailMotion {
     private ImageView icon;
     private View origin;
     private boolean closing;
+    private boolean previewing;
+    private Transform previewTarget;
 
     DetailMotion(FrameLayout panel, View browse, BooleanSupplier animated, Runnable stateChanged) {
         this.panel = panel;
@@ -58,7 +60,9 @@ final class DetailMotion {
             return;
         }
         closing = true;
-        var change = geometry();
+        var change = previewing ? previewTarget : geometry();
+        previewing = false;
+        previewTarget = null;
         icon.animate().cancel();
         if (change != null) {
             icon.animate().translationX(change.x()).translationY(change.y())
@@ -67,6 +71,39 @@ final class DetailMotion {
         }
         panel.animate().alpha(0).setDuration(CLOSE_MS).setInterpolator(new DecelerateInterpolator())
                 .withEndAction(this::finish).start();
+    }
+
+    void beginPreview() {
+        if (!showing() || closing || !animated.getAsBoolean()) return;
+        panel.animate().cancel();
+        icon.animate().cancel();
+        panel.setAlpha(1);
+        icon.setTranslationX(0);
+        icon.setTranslationY(0);
+        icon.setScaleX(1);
+        icon.setScaleY(1);
+        previewTarget = geometry();
+        previewing = true;
+    }
+
+    void previewProgress(float progress) {
+        if (!previewing) return;
+        panel.setAlpha(1f - 0.80f * progress);
+        var target = previewTarget;
+        if (target != null) {
+            icon.setTranslationX(target.x() * progress);
+            icon.setTranslationY(target.y() * progress);
+            icon.setScaleX(1f + (target.scaleX() - 1f) * progress);
+            icon.setScaleY(1f + (target.scaleY() - 1f) * progress);
+        }
+    }
+
+    void cancelPreview() {
+        if (!previewing) return;
+        previewing = false;
+        previewTarget = null;
+        panel.animate().alpha(1).setDuration(160).start();
+        icon.animate().translationX(0).translationY(0).scaleX(1).scaleY(1).setDuration(160).start();
     }
 
     private void moveToOrigin() {
@@ -100,6 +137,8 @@ final class DetailMotion {
         origin = null;
         icon = null;
         closing = false;
+        previewing = false;
+        previewTarget = null;
         if (previous != null && previous.isShown()) {
             var item = previous.getParent();
             if (item instanceof View view && view.isFocusable()) view.requestFocus();

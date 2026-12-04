@@ -30,7 +30,7 @@ final class Management {
     static final String APPEARANCE = "appearance";
     static final String MOTION = "interface-motion";
     static final String REMOTE_ICONS = "remote-app-icons";
-    private static final String SELF_FEED = "self-update-feed";
+
     private static final int SHIZUKU_REQUEST = 3101;
     private final MainActivity activity;
     private final StoreRepository store;
@@ -43,6 +43,8 @@ final class Management {
     private Uri obbTree;
     private boolean awaitingSystemGrant;
     private boolean localSubmitting;
+    private List<MainActivity.Row> scanned = List.of();
+    private List<StoreDb.InstallLog> latestHistory;
 
     private final Shizuku.OnRequestPermissionResultListener shizukuPermission = this::onShizukuPermission;
 
@@ -65,7 +67,7 @@ final class Management {
         importPicker = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(),
                 uri -> { if (uri != null) imported(uri); });
         notificationPermission = activity.registerForActivityResult(new ActivityResultContracts.RequestPermission(),
-                granted -> activity.toast(granted ? "系统安装确认通知已开启" : "在源集前台继续系统安装确认"));
+                granted -> activity.toast(granted ? "系统安装确认通知已开启" : "在SourceStore前台继续系统安装确认"));
         Shizuku.addRequestPermissionResultListener(shizukuPermission);
     }
 
@@ -74,8 +76,8 @@ final class Management {
         rows.add(MainActivity.Row.hero("应用更新", updates == 0 ? "检查已安装应用和订阅" : updates + " 款应用可更新",
                 R.drawable.ic_refresh, activity::openUpdates));
         rows.add(MainActivity.Row.heading("应用"));
-        rows.add(MainActivity.Row.action("已安装应用", "查看系统可查询的应用", R.drawable.ic_apps, activity::installedApps));
-        rows.add(MainActivity.Row.action("安装记录", "", R.drawable.ic_history, this::history));
+        rows.add(MainActivity.Row.action("已安装应用", "查看系统可查询的应用", R.drawable.ic_apps, activity::openInstalled));
+        rows.add(MainActivity.Row.action("安装记录", "", R.drawable.ic_history, activity::openHistory));
         rows.add(MainActivity.Row.heading("本地文件"));
         if (localPending != null) rows.add(MainActivity.Row.action("继续本地安装", "", R.drawable.ic_play, this::preview));
         rows.add(MainActivity.Row.action("选择安装包", "APK、APKS、XAPK、APKM", R.drawable.ic_download, this::chooseFile));
@@ -123,7 +125,7 @@ final class Management {
         }
         rows.add(MainActivity.Row.heading("目录与应用信息"));
         rows.add(MainActivity.Row.action("订阅与导入", "内置订阅和自定义来源", R.drawable.ic_source, activity::openSources));
-        rows.add(MainActivity.Row.action("关于源集", version(), R.drawable.ic_info, activity::openAbout));
+        rows.add(MainActivity.Row.action("关于", version(), R.drawable.ic_info, activity::openAbout));
     }
 
     private MainActivity.Row preference(String title, String summary, int icon, String key, boolean fallback) {
@@ -191,11 +193,9 @@ final class Management {
         rows.add(MainActivity.Row.hero(activity.getString(R.string.app_name), "版本 " + version(),
                 R.drawable.ic_store, null));
         rows.add(MainActivity.Row.heading("更新"));
-        String feed = store.preferences.getString(SELF_FEED, "");
-        rows.add(MainActivity.Row.action("检查源集更新", feed.isEmpty() ? "需要配置发布目录" : "比较 Android 版本号",
-                R.drawable.ic_refresh, this::checkSelfUpdate));
-        rows.add(MainActivity.Row.action("源集更新来源", feed.isEmpty() ? "未配置" : Network.https(feed).host(),
-                R.drawable.ic_source, this::configureSelfFeed));
+        rows.add(MainActivity.Row.action("检查更新", "GitHub Releases", R.drawable.ic_refresh, this::checkSelfUpdate));
+        rows.add(MainActivity.Row.action("发布记录", "BillBlueInnit/SourceStore", R.drawable.ic_source,
+                () -> openGitHub(StoreRelease.RELEASES)));
         rows.add(MainActivity.Row.heading("项目"));
         rows.add(MainActivity.Row.action("内置订阅", activity.snapshot.builtInEnabled()
                         ? activity.snapshot.builtInCount() + " 款应用" : "已停用",
@@ -210,7 +210,7 @@ final class Management {
 
     private void showLicenses() {
         new MaterialAlertDialogBuilder(activity).setTitle("来源与许可")
-                .setMessage("内置订阅基于 China-Obtainium-Apps（MIT）。源集运行时可从发布渠道读取标注的应用图标。"
+                .setMessage("内置订阅基于 China-Obtainium-Apps（MIT）。SourceStore运行时可从发布渠道读取标注的应用图标。"
                         + "\n\nMaterial Components、AndroidX、Glide 和 OkHttp 使用各自的开源许可。")
                 .setNegativeButton("关闭", null).setPositiveButton("查看目录项目", (d, w) -> {
                     var intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/BillBlueInnit/China-Obtainium-Apps"));
@@ -220,88 +220,95 @@ final class Management {
                 }).show();
     }
 
-    private void configureSelfFeed() {
-        String current = store.preferences.getString(SELF_FEED, "");
-        if (current.isEmpty()) {
-            editSelfFeed("", null);
-            return;
-        }
-        new MaterialAlertDialogBuilder(activity).setTitle("源集更新来源").setMessage(current)
-                .setNegativeButton("关闭", null)
-                .setNeutralButton("移除", (dialog, button) -> {
-                    store.preferences.edit().remove(SELF_FEED).apply();
-                    activity.render();
-                }).setPositiveButton("修改", (dialog, button) -> editSelfFeed(current, null)).show();
-    }
-
-    private void editSelfFeed(String current, Runnable afterSaved) {
-        input("源集更新来源", "包含源集条目的 HTTPS 目录地址", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI,
-                current,
-                value -> {
-                    try {
-                        String url = Network.https(value).toString();
-                        store.preferences.edit().putString(SELF_FEED, url).apply();
-                        activity.render();
-                        if (afterSaved != null) afterSaved.run();
-                    } catch (IllegalArgumentException error) {
-                        activity.showError("地址无效", error, () -> editSelfFeed(value, afterSaved));
-                    }
-                });
+    private void openGitHub(String url) {
+        try { activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (android.content.ActivityNotFoundException error) { activity.toast("设备未提供网页浏览器"); }
     }
 
     private void checkSelfUpdate() {
-        String url = store.preferences.getString(SELF_FEED, "");
-        if (url.isEmpty()) { editSelfFeed("", this::checkSelfUpdate); return; }
         if (!activity.requireOnline(this::checkSelfUpdate)) return;
-        activity.transfer("检查源集更新", "正在读取发布目录", token -> {
-            var host = Network.https(url).host();
-            byte[] json = Network.bytes(url, host::equals, token, "SourceStore/0.1", Catalog.LIMIT);
-            var feed = Catalog.parse(new String(json, StandardCharsets.UTF_8));
-            String id = store.context.getPackageName();
-            var entry = feed.apps().stream().filter(app -> id.equals(app.packageName())).findFirst()
-                    .orElseThrow(() -> new IOException("发布目录没有源集条目"));
-            var installed = Apks.installed(store.context, id, Build.VERSION.SDK_INT >= 28
-                    ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES);
-            if (installed == null || !Signatures.matches(entry.certificates(), Apks.installedSigners(installed))) {
-                throw new IOException("发布目录的签名与当前安装的源集不符");
-            }
-            if (entry.versionCode() <= Apks.code(installed)) return "当前版本已是此渠道的最新版本";
-            return "发现 " + entry.versionName() + "（" + entry.versionCode() + "）\n发布来源  " + entry.sourceUrl();
-        }, message -> new MaterialAlertDialogBuilder(activity).setTitle("源集更新")
-                .setMessage(message).setPositiveButton("关闭", null).show(), null, this::checkSelfUpdate, true);
+        activity.transfer("检查 SourceStore 更新", "正在查询 GitHub Releases", token -> {
+            var installed = Apks.installed(store.context, store.context.getPackageName(), 0);
+            if (installed == null || installed.versionName == null) throw new IOException("无法读取当前版本");
+            return StoreRelease.check(installed.versionName, token);
+        }, release -> new MaterialAlertDialogBuilder(activity).setTitle("SourceStore 更新")
+                .setMessage("当前版本  " + version() + "\n最新发布  " + release.version() + "\n\n"
+                        + (release.newer() ? "可以查看新版本和安装包。" : "当前版本没有可用更新。"))
+                .setNegativeButton("关闭", null)
+                .setPositiveButton("查看发布", (dialog, button) -> openGitHub(release.page())).show(),
+                null, this::checkSelfUpdate, true);
     }
 
     private void chooseFile() { filePicker.launch(new String[]{"*/*"}); }
 
     private void chooseFolder() {
         new MaterialAlertDialogBuilder(activity).setTitle("扫描本地安装包")
-                .setMessage("只读取你选择的目录。系统可能限制 Download 根目录或 Android/data、Android/obb，可改用单文件选择。")
-                .setNeutralButton("选择单文件", (d, w) -> chooseFile()).setNegativeButton("取消", null)
-                .setPositiveButton("选择目录", (d, w) -> treePicker.launch(null)).show();
+                .setItems(new String[]{"授权目录", "使用 Root 扫描目录", "选择单文件"}, (d, index) -> {
+                    switch (index) {
+                        case 0 -> treePicker.launch(null);
+                        case 1 -> chooseRootDirectory();
+                        default -> chooseFile();
+                    }
+                }).setNegativeButton("取消", null).show();
+    }
+
+    private void chooseRootDirectory() {
+        input("选择 Root 扫描目录", "设备须已有 Root，仅扫描指定的共享存储目录", InputType.TYPE_CLASS_TEXT,
+                "/sdcard/Download", this::scanRoot);
+    }
+
+    private void scanRoot(String directory) {
+        activity.transfer("扫描本地安装包", "正在通过 Root 读取指定目录",
+                token -> RootFiles.scan(directory, token), result -> {
+                    var rows = new ArrayList<MainActivity.Row>();
+                    for (var file : result.files()) {
+                        rows.add(MainActivity.Row.action(file.name(), file.path(), R.drawable.ic_download, () -> openRoot(file)));
+                    }
+                    openScan(rows, result.truncated());
+                }, null, this::chooseRootDirectory, true);
     }
 
     private void scan(Uri tree) {
         activity.transfer("扫描本地安装包", "正在列出目录中的 APK、APKS、XAPK 和 APKM",
-                token -> LocalFiles.scan(store.context, tree), result -> {
-                    String title = result.truncated() ? "扫描结果（达到 3000 条遍历上限）" : "扫描结果";
-                    var dialog = new MaterialAlertDialogBuilder(activity).setTitle(title)
-                            .setNeutralButton("选择单文件", (d, w) -> chooseFile()).setNegativeButton("关闭", null);
-                    if (result.files().isEmpty()) dialog.setMessage("在所选目录中未找到可读取的安装包");
-                    else {
-                        String[] names = result.files().stream().map(LocalFiles.Document::name).toArray(String[]::new);
-                        dialog.setItems(names, (d, w) -> open(result.files().get(w).uri()));
+                token -> LocalFiles.scan(store.context, tree, token), result -> {
+                    var rows = new ArrayList<MainActivity.Row>();
+                    for (var file : result.files()) {
+                        rows.add(MainActivity.Row.action(file.name(), "", R.drawable.ic_download, () -> open(file.uri())));
                     }
-                    dialog.show();
+                    openScan(rows, result.truncated());
                 }, null, this::chooseFolder, true);
+    }
+
+    private void openScan(List<MainActivity.Row> rows, boolean truncated) {
+        var result = new ArrayList<MainActivity.Row>();
+        result.add(MainActivity.Row.caption(rows.isEmpty() ? "在所选目录中未找到可读取的安装包"
+                : "找到 " + rows.size() + " 个安装包" + (truncated ? " · 已达到扫描上限" : "")));
+        result.addAll(rows);
+        scanned = List.copyOf(result);
+        activity.openScanResults();
+    }
+
+    void scanRows(List<MainActivity.Row> rows) {
+        rows.addAll(scanned);
+        rows.add(MainActivity.Row.action("扫描其他目录", "", R.drawable.ic_folder, this::chooseFolder));
+    }
+
+    private void openRoot(RootFiles.FileEntry file) {
+        activity.transfer("本地安装包", "正在读取文件并验证原厂签名",
+                token -> LocalFiles.prepareRoot(store.context, file, token), this::previewPrepared,
+                prepared -> Apks.discard(prepared.stage()), () -> openRoot(file), true);
     }
 
     void open(Uri uri) {
         activity.transfer("本地安装包", "正在读取文件并验证原厂签名", token -> LocalFiles.prepare(store.context, uri,
-                        LocalFiles.name(store.context, uri), token), prepared -> {
-                    clearPending();
-                    localPending = prepared;
-                    preview();
-                }, prepared -> Apks.discard(prepared.stage()), () -> open(uri), true);
+                        LocalFiles.name(store.context, uri), token), this::previewPrepared,
+                prepared -> Apks.discard(prepared.stage()), () -> open(uri), true);
+    }
+
+    private void previewPrepared(Apks.Prepared prepared) {
+        clearPending();
+        localPending = prepared;
+        preview();
     }
 
     private void preview() {
@@ -511,15 +518,29 @@ final class Management {
         if (localPending != null && !awaitingSystemGrant && mode == PrivilegedInstall.Mode.SYSTEM) preview();
     }
 
-    private void history() {
+    void loadHistory() {
         activity.io.execute(() -> {
-            var rows = new ArrayList<String>();
-            for (var item : store.dao.history()) rows.add(item.packageName + "\n" + MainActivity.when(item.startedAt)
-                    + " · " + item.mode + "\n" + item.result);
+            var records = store.dao.history();
             activity.runOnUiThread(() -> {
-                if (!activity.isDestroyed()) activity.showList("安装记录", rows, "还没有安装记录");
+                latestHistory = records;
+                activity.render();
             });
         });
+    }
+
+    void historyRows(List<MainActivity.Row> rows) {
+        if (latestHistory == null || latestHistory.isEmpty()) {
+            rows.add(MainActivity.Row.caption(latestHistory == null ? "正在读取安装记录" : "还没有安装记录"));
+            return;
+        }
+        for (var item : latestHistory) {
+            String subtitle = MainActivity.when(item.startedAt) + " · " + item.mode + "\n" + item.result;
+            int icon = item.pending ? R.drawable.ic_history : item.result.startsWith("安装成功")
+                    ? R.drawable.ic_check : R.drawable.ic_info;
+            rows.add(MainActivity.Row.action(item.packageName, subtitle, icon, () ->
+                    new MaterialAlertDialogBuilder(activity).setTitle(item.packageName).setMessage(subtitle)
+                            .setPositiveButton("关闭", null).show()));
+        }
     }
 
     private void input(String title, String hint, int type, Consumer<String> action) {

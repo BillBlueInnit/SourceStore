@@ -28,6 +28,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.BackEventCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -61,7 +62,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public final class MainActivity extends AppCompatActivity {
-    private enum Page { BROWSE, SETTINGS, SOURCES, ABOUT, UPDATES }
+    private enum Page { BROWSE, SETTINGS, SOURCES, ABOUT, UPDATES, HISTORY, INSTALLED, SCAN }
     private static final Map<String, String> CATEGORIES = Map.of(
             "social", "社交通讯", "shopping", "购物与支付", "video", "视频", "music", "音乐",
             "travel", "地图与出行", "tools", "浏览器与工具", "news", "新闻与阅读", "system", "系统与智能设备");
@@ -85,6 +86,7 @@ public final class MainActivity extends AppCompatActivity {
     private int categoryOrigin = R.id.nav_categories;
     private boolean selectingCategory;
     private DetailMotion details;
+    private BackPreview backPreview;
     private String detailPackage = "";
     private String restoreDetail = "";
     private boolean renderDeferred;
@@ -99,8 +101,31 @@ public final class MainActivity extends AppCompatActivity {
     private View searchBox;
     private Network.Transfer active;
     private boolean resumed;
+    private List<Row> deviceRows;
     private final OnBackPressedCallback insideStore = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackStarted(@NonNull BackEventCompat event) {
+            if (!animated()) return;
+            if (details.showing()) {
+                details.beginPreview();
+            } else {
+                String destination = !trail.isEmpty() ? scrollKey(trail.get(trail.size() - 1), tab, category)
+                        : !category.isEmpty() ? scrollKey(Page.BROWSE, categoryOrigin, "") : scrollKey() + "|search";
+                backPreview.start(destination, event.getSwipeEdge() == BackEventCompat.EDGE_RIGHT);
+            }
+        }
+
+        @Override public void handleOnBackProgressed(@NonNull BackEventCompat event) {
+            if (details.showing()) details.previewProgress(event.getProgress());
+            else backPreview.progress(event.getProgress());
+        }
+
+        @Override public void handleOnBackCancelled() {
+            if (details.showing()) details.cancelPreview();
+            else backPreview.cancel();
+        }
+
         @Override public void handleOnBackPressed() {
+            backPreview.clear();
             if (details.showing()) {
                 details.dismiss(true);
             } else if (!trail.isEmpty()) {
@@ -130,6 +155,7 @@ public final class MainActivity extends AppCompatActivity {
                 } else toast(message);
             }
             showSystemConfirmation();
+            if (page == Page.HISTORY) management.loadHistory();
             render();
         }
     };
@@ -157,6 +183,7 @@ public final class MainActivity extends AppCompatActivity {
         network = findViewById(R.id.network);
         title = findViewById(R.id.title);
         brand = findViewById(R.id.toolbar_brand);
+        backPreview = new BackPreview(findViewById(R.id.back_preview), findViewById(R.id.browse_layer));
         details = new DetailMotion(findViewById(R.id.detail_layer), findViewById(R.id.browse_layer), this::animated,
                 () -> {
                     if (!details.showing()) {
@@ -184,7 +211,9 @@ public final class MainActivity extends AppCompatActivity {
             return true;
         });
         input.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                if (search.isEmpty() && after > 0 && animated()) backPreview.remember(scrollKey() + "|search");
+            }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 search = s.toString().trim().toLowerCase(Locale.ROOT);
                 render();
@@ -276,6 +305,8 @@ public final class MainActivity extends AppCompatActivity {
         resumed = true;
         showSystemConfirmation();
         management.onResume();
+        if (page == Page.HISTORY) management.loadHistory();
+        if (page == Page.INSTALLED) loadInstalled();
         render();
     }
 
@@ -314,6 +345,7 @@ public final class MainActivity extends AppCompatActivity {
 
     private void changePage(Page next) {
         if (page == next) return;
+        if (animated()) backPreview.remember(scrollKey());
         trail.add(page);
         setPage(next, 1);
     }
@@ -328,6 +360,18 @@ public final class MainActivity extends AppCompatActivity {
     void openSources() { changePage(Page.SOURCES); }
     void openAbout() { changePage(Page.ABOUT); }
     void openUpdates() { changePage(Page.UPDATES); }
+    void openHistory() {
+        changePage(Page.HISTORY);
+        management.loadHistory();
+    }
+    void openInstalled() {
+        changePage(Page.INSTALLED);
+        loadInstalled();
+    }
+    void openScanResults() {
+        if (page == Page.SCAN) showPage(0);
+        else changePage(Page.SCAN);
+    }
 
     List<Catalog.App> availableUpdates() {
         return snapshot.apps().values().stream().filter(app -> {
@@ -337,7 +381,8 @@ public final class MainActivity extends AppCompatActivity {
         }).collect(java.util.stream.Collectors.toList());
     }
 
-    private String scrollKey() { return page + "|" + tab + "|" + category; }
+    private String scrollKey() { return scrollKey(page, tab, category); }
+    private static String scrollKey(Page page, int tab, String category) { return page + "|" + tab + "|" + category; }
 
     private void rememberScroll() {
         if (list != null && list.getLayoutManager() != null) {
@@ -400,8 +445,11 @@ public final class MainActivity extends AppCompatActivity {
         title.setText(switch (page) {
             case SETTINGS -> getString(R.string.settings);
             case SOURCES -> "订阅与导入";
-            case ABOUT -> "关于源集";
+            case ABOUT -> "关于";
             case UPDATES -> "应用更新";
+            case HISTORY -> "安装记录";
+            case INSTALLED -> "已安装应用";
+            case SCAN -> "扫描结果";
             case BROWSE -> home ? getString(R.string.app_name)
                     : tab == R.id.nav_manage ? "管理" : category.isEmpty() ? "分类" : categoryName(category);
         });
@@ -413,6 +461,15 @@ public final class MainActivity extends AppCompatActivity {
             management.aboutRows(items);
         } else if (page == Page.UPDATES) {
             management.updateRows(items);
+        } else if (page == Page.HISTORY) {
+            management.historyRows(items);
+        } else if (page == Page.INSTALLED) {
+            items.add(Row.caption("仅显示 Android 允许查询的应用"));
+            if (deviceRows == null || deviceRows.isEmpty()) {
+                items.add(Row.caption(deviceRows == null ? "正在读取应用列表" : "暂无可显示的应用"));
+            } else items.addAll(deviceRows);
+        } else if (page == Page.SCAN) {
+            management.scanRows(items);
         } else if (tab == R.id.nav_manage) {
             management.rows(items);
         } else if (!catalogError.isEmpty()) {
@@ -496,6 +553,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void openCategory(String value) {
+        if (animated()) backPreview.remember(scrollKey());
         rememberScroll();
         categoryOrigin = tab;
         if (tab != R.id.nav_categories) selectCategoryTab(R.id.nav_categories);
@@ -538,16 +596,30 @@ public final class MainActivity extends AppCompatActivity {
         if (items.isEmpty()) items.add(Row.hero("暂无分类", "目录更新后会显示可浏览分类"));
     }
 
-    void installedApps() {
-        var pm = getPackageManager();
-        var packages = new ArrayList<String>();
-        for (PackageInfo info : pm.getInstalledPackages(0)) {
-            if (info.applicationInfo != null) {
-                packages.add(info.applicationInfo.loadLabel(pm) + " · " + info.packageName + " · " + info.versionName);
+    private void loadInstalled() {
+        io.execute(() -> {
+            var pm = getPackageManager();
+            var installed = new ArrayList<Row>();
+            for (PackageInfo info : pm.getInstalledPackages(0)) {
+                if (info.applicationInfo == null) continue;
+                String label = info.applicationInfo.loadLabel(pm).toString();
+                String summary = info.packageName + (info.versionName == null ? "" : "\n版本 " + info.versionName);
+                installed.add(Row.device(label, summary, info, pm.getLaunchIntentForPackage(info.packageName)));
             }
+            installed.sort(Comparator.comparing(Row::title, java.text.Collator.getInstance()));
+            runOnUiThread(() -> {
+                deviceRows = installed;
+                if (page == Page.INSTALLED) render();
+            });
+        });
+    }
+
+    private void openDeviceInfo(PackageInfo info) {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + info.packageName)));
+        } catch (RuntimeException error) {
+            toast("系统未提供此应用的详情页");
         }
-        packages.sort(String.CASE_INSENSITIVE_ORDER);
-        showList("设备可见的已安装应用", packages, "暂无可查询的应用");
     }
 
     void unknownSources() {
@@ -562,14 +634,14 @@ public final class MainActivity extends AppCompatActivity {
         var mode = PrivilegedInstall.mode(store);
         if (mode == PrivilegedInstall.Mode.SHIZUKU && !PrivilegedInstall.shizukuGranted()) {
             new MaterialAlertDialogBuilder(this).setTitle("Shizuku 授权不可用")
-                    .setMessage("请启动 Shizuku 并授予源集权限，或切回系统安装。")
+                    .setMessage("请启动 Shizuku 并授予SourceStore权限，或切回系统安装。")
                     .setNegativeButton("关闭", null).setNeutralButton("请求授权", (d, w) -> management.requestShizuku())
                     .setPositiveButton("切回系统安装", (d, w) -> management.choose(PrivilegedInstall.Mode.SYSTEM)).show();
             return false;
         }
         if (mode != PrivilegedInstall.Mode.SYSTEM || getPackageManager().canRequestPackageInstalls()) return true;
         new MaterialAlertDialogBuilder(this).setTitle("需要安装来源授权")
-                .setMessage("在 Android 设置中允许源集安装应用，返回后继续。")
+                .setMessage("在 Android 设置中允许SourceStore安装应用，返回后继续。")
                 .setNegativeButton("取消", null).setPositiveButton("打开设置", (d, w) -> {
                     if (beforeSettings != null) beforeSettings.run();
                     unknownSources();
@@ -817,25 +889,29 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     record Row(int layout, String title, String text, int icon, Runnable action, Catalog.App app,
-               List<Row> children, Toggle toggle) {
+               List<Row> children, Toggle toggle, Device device) {
         record Toggle(boolean value, Consumer<Boolean> change) {}
-        static Row heading(String title) { return new Row(R.layout.row_section, title, "", 0, null, null, List.of(), null); }
-        static Row caption(String text) { return new Row(R.layout.row_caption, text, "", 0, null, null, List.of(), null); }
+        record Device(PackageInfo info, Intent launch) {}
+        static Row heading(String title) { return new Row(R.layout.row_section, title, "", 0, null, null, List.of(), null, null); }
+        static Row caption(String text) { return new Row(R.layout.row_caption, text, "", 0, null, null, List.of(), null, null); }
         static Row hero(String title, String body) { return hero(title, body, R.drawable.ic_store, null); }
         static Row hero(String title, String body, int icon, Runnable action) {
-            return new Row(R.layout.row_hero, title, body, icon, action, null, List.of(), null);
+            return new Row(R.layout.row_hero, title, body, icon, action, null, List.of(), null, null);
         }
         static Row action(String title, String body, int icon, Runnable action) {
-            return new Row(R.layout.row_action, title, body, icon, action, null, List.of(), null);
+            return new Row(R.layout.row_action, title, body, icon, action, null, List.of(), null, null);
         }
         static Row toggle(String title, String body, int icon, boolean value, Consumer<Boolean> change) {
-            return new Row(R.layout.row_action, title, body, icon, null, null, List.of(), new Toggle(value, change));
+            return new Row(R.layout.row_action, title, body, icon, null, null, List.of(), new Toggle(value, change), null);
         }
         static Row app(Catalog.App app) {
-            return new Row(R.layout.row_app, app.name(), categoryName(app.category()), 0, null, app, List.of(), null);
+            return new Row(R.layout.row_app, app.name(), categoryName(app.category()), 0, null, app, List.of(), null, null);
         }
         static Row group(int layout, List<Row> children) {
-            return new Row(layout, "", "", 0, null, null, children, null);
+            return new Row(layout, "", "", 0, null, null, children, null, null);
+        }
+        static Row device(String name, String summary, PackageInfo info, Intent launch) {
+            return new Row(R.layout.row_app, name, summary, 0, null, null, List.of(), null, new Device(info, launch));
         }
     }
 
@@ -855,14 +931,28 @@ public final class MainActivity extends AppCompatActivity {
                     ((TextView) item.findViewById(R.id.hero_title)).setText(row.title());
                     setSummary(item.findViewById(R.id.hero_body), row.text());
                     ImageView icon = item.findViewById(R.id.row_icon);
-                    icon.setImageResource(row.icon());
-                    icon.setImageTintList(row.icon() == R.drawable.ic_store ? null
+                    boolean appBrand = row.icon() == R.drawable.ic_store;
+                    int size = dp(appBrand ? 56 : 40);
+                    var iconLayout = icon.getLayoutParams();
+                    if (iconLayout.width != size || iconLayout.height != size) {
+                        iconLayout.width = size;
+                        iconLayout.height = size;
+                        icon.setLayoutParams(iconLayout);
+                    }
+                    int inset = appBrand ? 0 : dp(8);
+                    icon.setPadding(inset, inset, inset, inset);
+                    icon.setBackgroundResource(appBrand ? 0 : R.drawable.bg_app_icon);
+                    icon.setImageResource(appBrand ? R.mipmap.ic_launcher : row.icon());
+                    icon.setImageTintList(appBrand ? null
                             : android.content.res.ColorStateList.valueOf(MaterialColors.getColor(icon,
                                     com.google.android.material.R.attr.colorPrimary)));
                     item.findViewById(R.id.row_arrow).setVisibility(row.action() == null ? View.GONE : View.VISIBLE);
                     item.setOnClickListener(row.action() == null ? null : view -> row.action().run());
                 }
-                case R.layout.row_app -> bindApp(row, item, false);
+                case R.layout.row_app -> {
+                    if (row.device() == null) bindApp(row, item, false);
+                    else bindDevice(row, item);
+                }
                 case R.layout.row_action -> bindAction(row, item);
                 case R.layout.row_shelf, R.layout.row_pair -> bindGroup(row, item);
                 case R.layout.row_section -> {
@@ -966,6 +1056,33 @@ public final class MainActivity extends AppCompatActivity {
             button.setOnClickListener(view -> primary(app, image));
             item.setOnClickListener(view -> detail(app, image));
             IconImages.show(image, app, packageInfo, remoteIcons(), null);
+        }
+
+        private void bindDevice(Row row, View item) {
+            var device = row.device();
+            ((TextView) item.findViewById(R.id.name)).setText(row.title());
+            setSummary(item.findViewById(R.id.summary), row.text());
+            ImageView image = item.findViewById(R.id.icon);
+            com.bumptech.glide.Glide.with(image).clear(image);
+            image.setTag(R.id.artwork_binding, null);
+            image.setClipToOutline(true);
+            try {
+                image.setImageDrawable(IconImages.installedIcon(MainActivity.this, device.info()));
+            } catch (RuntimeException error) {
+                image.setImageResource(R.drawable.ic_apps);
+            }
+            MaterialButton button = item.findViewById(R.id.action);
+            String action = device.launch() == null ? "详情" : "打开";
+            button.setText(action);
+            button.setContentDescription(action + " " + row.title());
+            item.setOnClickListener(view -> openDeviceInfo(device.info()));
+            button.setOnClickListener(view -> {
+                if (device.launch() == null) openDeviceInfo(device.info());
+                else {
+                    try { startActivity(device.launch()); }
+                    catch (RuntimeException error) { toast("应用暂时无法打开"); }
+                }
+            });
         }
 
         private void bindAction(Row row, View item) {

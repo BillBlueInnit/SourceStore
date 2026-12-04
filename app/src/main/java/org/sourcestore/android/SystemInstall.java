@@ -15,7 +15,7 @@ final class SystemInstall {
         var info = prepared.base();
         Apks.checkInstalled(context, info);
         if (!context.getPackageManager().canRequestPackageInstalls()) {
-            throw new IOException("请先在系统设置允许源集安装未知应用，再重试");
+            throw new IOException("请先在系统设置允许SourceStore安装未知应用，再重试");
         }
         var installer = context.getPackageManager().getPackageInstaller();
         var params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
