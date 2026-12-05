@@ -39,4 +39,4 @@ python scripts/catalog.py icons
 
 ## 文档与声明
 
-请参阅 [设计规范](principle.md)、[交付与验收报告](docs/DELIVERY.zh-CN.md)及[来源与许可](docs/NOTICES.zh-CN.md)。
+SourceStore 采用 [MIT 开源许可](LICENSE)。详见[交付与验收报告](docs/DELIVERY.zh-CN.md)及[第三方来源与许可](docs/NOTICES.zh-CN.md)。

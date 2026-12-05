@@ -39,4 +39,4 @@ python scripts/catalog.py icons
 
 ## Documentation & Notices
 
-See [Design principles](principle.md) and the [delivery and verification report](docs/DELIVERY.zh-CN.md), and keep repository notices intact.
+SourceStore is licensed under the [MIT License](LICENSE). See the [delivery and verification report](docs/DELIVERY.zh-CN.md) and [third-party notices](docs/NOTICES.zh-CN.md).

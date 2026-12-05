@@ -1,5 +1,7 @@
 # 来源与开源许可说明
 
+SourceStore 项目源码采用 [MIT 许可](../LICENSE)。以下第三方依赖、数据和资源适用各自的许可。
+
 ## 数据与协议参考
 
 - **内置目录与实时同步来源**：来自 [BillBlueInnit/China-Obtainium-Apps](https://github.com/BillBlueInnit/China-Obtainium-Apps)（MIT 许可，见 [UPSTREAM-LICENSE.txt](../catalog/UPSTREAM-LICENSE.txt)）。客户端联网时实时同步最新 `apps.json`，并内嵌全量已验证的本地兜底目录。

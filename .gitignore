@@ -3,6 +3,7 @@
 **/build/
 local.properties
 .local/
+/principle.md
 dist/
 __pycache__/
 *.iml
