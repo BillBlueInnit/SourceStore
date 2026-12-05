@@ -286,7 +286,6 @@ public final class MainActivity extends AppCompatActivity {
                             renderDeferred = false;
                             render();
                         }
-                        resetPosition();
                     }
                     updateBack();
                 });
@@ -1283,12 +1282,13 @@ public final class MainActivity extends AppCompatActivity {
         }
         if (!Network.online(this)) return;
         if (!"tencent".equals(app.sourceType()) && !"vivo".equals(app.sourceType())) return;
+        fillScreenshotStrip(view, java.util.Collections.nCopies(3, ""), List.of());
         var token = new Network.Transfer(null);
         previewTransfer = token;
         operations.execute(() -> {
             try {
                 var loaded = Sources.preview(app, token);
-                previewCache.put(cacheKey, loaded);
+                if (loaded != null) previewCache.put(cacheKey, loaded);
                 runOnUiThread(() -> {
                     if (isDestroyed() || token.cancelled() || openDetailApp == null
                             || !openDetailApp.packageName().equals(app.packageName())
@@ -1296,54 +1296,26 @@ public final class MainActivity extends AppCompatActivity {
                     applyDetailPreview(view, loaded);
                 });
             } catch (IOException | RuntimeException ignored) {
-                // Screenshots & descriptions are optional enhancements.
+                runOnUiThread(() -> {
+                    if (!isDestroyed() && !token.cancelled() && details.currentView() == view) {
+                        fillScreenshotStrip(view, List.of(), List.of());
+                    }
+                });
             }
         });
     }
 
     private void applyDetailPreview(View view, Sources.AppPreview preview) {
-        if (preview == null) return;
-        ViewGroup content = view.findViewById(R.id.detail_content);
-        View shotsSection = view.findViewById(R.id.detail_screenshots_section);
-        LinearLayout strip = view.findViewById(R.id.detail_screenshots);
-        if (!preview.thumbs().isEmpty()) {
-            strip.removeAllViews();
-            int shotHeight = dp(isTablet() ? 290 : 230);
-            int shotGap = dp(10);
-            float cornerPx = dp(16);
-            ViewOutlineProvider shotOutline = new ViewOutlineProvider() {
-                @Override public void getOutline(View v, Outline outline) {
-                    outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), cornerPx);
-                }
-            };
-            var fullUrls = new ArrayList<String>(preview.thumbs().size());
-            for (int i = 0; i < preview.thumbs().size(); i++) {
-                fullUrls.add(i < preview.fullImages().size() ? preview.fullImages().get(i) : preview.thumbs().get(i));
-            }
-            for (int i = 0; i < preview.thumbs().size(); i++) {
-                int shotIndex = i;
-                String thumbUrl = preview.thumbs().get(i);
-                var img = new ImageView(this);
-                var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, shotHeight);
-                if (i < preview.thumbs().size() - 1) lp.setMarginEnd(shotGap);
-                img.setLayoutParams(lp);
-                img.setAdjustViewBounds(true);
-                img.setMinimumWidth(dp(120));
-                img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                img.setBackgroundColor(MaterialColors.getColor(img, com.google.android.material.R.attr.colorSurfaceContainerHigh));
-                img.setOutlineProvider(shotOutline);
-                img.setClipToOutline(true);
-                img.setContentDescription(UiText.get(R.string.copy_app_screenshots_312, "应用截图 ") + (i + 1));
-                img.setOnClickListener(v -> ScreenshotViewer.show(this, fullUrls, shotIndex, isTablet(),
-                        position -> strip.getChildAt(position) instanceof ImageView shot ? shot : null));
-                Glide.with(img).load(thumbUrl).disallowHardwareConfig().into(img);
-                strip.addView(img);
-            }
-            if (animated() && shotsSection.getVisibility() != View.VISIBLE) {
-                TransitionManager.beginDelayedTransition(content, new AutoTransition().setDuration(220));
-            }
-            shotsSection.setVisibility(View.VISIBLE);
+        if (preview == null) {
+            fillScreenshotStrip(view, List.of(), List.of());
+            return;
         }
+        ViewGroup content = view.findViewById(R.id.detail_content);
+        var fullUrls = new ArrayList<String>(preview.thumbs().size());
+        for (int i = 0; i < preview.thumbs().size(); i++) {
+            fullUrls.add(i < preview.fullImages().size() ? preview.fullImages().get(i) : preview.thumbs().get(i));
+        }
+        fillScreenshotStrip(view, preview.thumbs(), fullUrls);
 
         View descCard = view.findViewById(R.id.detail_desc_card);
         TextView descView = view.findViewById(R.id.detail_desc);
@@ -1359,6 +1331,43 @@ public final class MainActivity extends AppCompatActivity {
                 descView.setMaxLines(collapsed ? Integer.MAX_VALUE : 4);
                 descToggle.setText(collapsed ? UiText.get(R.string.copy_collapse_description_366, "收起简介") : UiText.get(R.string.copy_expand_all_267, "展开全部"));
             });
+        }
+    }
+
+    private void fillScreenshotStrip(View detail, List<String> urls, List<String> fullUrls) {
+        View section = detail.findViewById(R.id.detail_screenshots_section);
+        LinearLayout strip = detail.findViewById(R.id.detail_screenshots);
+        strip.removeAllViews();
+        section.setVisibility(urls.isEmpty() ? View.GONE : View.VISIBLE);
+        if (urls.isEmpty()) return;
+
+        int width = dp(isTablet() ? 164 : 130);
+        int height = dp(isTablet() ? 290 : 230);
+        int corner = dp(16);
+        ViewOutlineProvider outline = new ViewOutlineProvider() {
+            @Override public void getOutline(View thumbnail, Outline shape) {
+                shape.setRoundRect(0, 0, thumbnail.getWidth(), thumbnail.getHeight(), corner);
+            }
+        };
+        for (int i = 0; i < urls.size(); i++) {
+            int index = i;
+            var thumbnail = new ImageView(this);
+            var layout = new LinearLayout.LayoutParams(width, height);
+            if (i < urls.size() - 1) layout.setMarginEnd(dp(10));
+            thumbnail.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            thumbnail.setBackgroundColor(MaterialColors.getColor(thumbnail,
+                    com.google.android.material.R.attr.colorSurfaceContainerHigh));
+            thumbnail.setOutlineProvider(outline);
+            thumbnail.setClipToOutline(true);
+            strip.addView(thumbnail, layout);
+            if (urls.get(i).isEmpty()) continue;
+            thumbnail.setContentDescription(UiText.get(R.string.copy_app_screenshots_312, "应用截图 ") + (i + 1));
+            thumbnail.setOnClickListener(v -> {
+                if (thumbnail.getDrawable() == null) return;
+                ScreenshotViewer.show(this, fullUrls, index, isTablet(),
+                        position -> strip.getChildAt(position) instanceof ImageView shot ? shot : null);
+            });
+            Glide.with(thumbnail).load(urls.get(i)).override(width, height).dontAnimate().disallowHardwareConfig().into(thumbnail);
         }
     }
 
@@ -1379,9 +1388,44 @@ public final class MainActivity extends AppCompatActivity {
                 String label = resolved.label().isEmpty() ? UiText.get(R.string.copy_link_resolved_596, "链接已解析") : resolved.label();
                 toast(UiText.get(R.string.copy_source_available_421, "来源可用 · ") + label);
             }, null, () -> checkSource(app), true);
-        } else {
-            enqueueDownload(app, false);
+            return;
         }
+        var installed = Apks.installed(this, app.packageName(), 0);
+        if (installed == null) return;
+        var verified = StoreRepository.withVersionFloor(app, snapshot.probe(app));
+        long installedCode = Apks.code(installed);
+        if (verified.versionCode() > installedCode) {
+            offerSourceUpdate(app, verified.versionName(), verified.versionCode());
+            return;
+        }
+        if (!"tencent".equals(app.sourceType()) && !"vivo".equals(app.sourceType())) {
+            toast(getString(R.string.source_version_unavailable));
+            return;
+        }
+        if (!requireOnline(() -> checkSource(app))) return;
+        transfer(app.name(), getString(R.string.copy_checking_source_457), token ->
+                "tencent".equals(app.sourceType()) ? Sources.tencentMetadata(app, token)
+                        : Sources.vivoMetadata(app, token), metadata -> {
+            var current = Apks.installed(this, app.packageName(), 0);
+            if (current == null) return;
+            if (metadata.versionCode() > Apks.code(current)) {
+                offerSourceUpdate(app, metadata.versionName(), metadata.versionCode());
+            } else {
+                toast(getString(R.string.source_version_current));
+            }
+        }, null, () -> checkSource(app), true);
+    }
+
+    private void offerSourceUpdate(Catalog.App app, String name, long code) {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.source_update_available))
+                .setMessage(getString(R.string.source_update_version, name.isEmpty() ? Long.toString(code) : name))
+                .setNegativeButton(R.string.copy_cancel_199, null)
+                .setPositiveButton(R.string.copy_download_update_now_508, (dialog, which) -> {
+                    var installed = Apks.installed(this, app.packageName(), 0);
+                    if (installed == null || Apks.code(installed) < code) startDownload(app);
+                    else toast(getString(R.string.source_version_current));
+                }).show();
     }
 
     private void startDownload(Catalog.App app) {
@@ -1962,7 +2006,7 @@ public final class MainActivity extends AppCompatActivity {
             if (row.app() != null) {
                 var app = row.app();
                 IconImages.show(image, app, Apks.installed(MainActivity.this, app.packageName(), 0), remoteIcons(), null);
-                item.setOnClickListener(view -> detail(app, image, item));
+                item.setOnClickListener(view -> detail(app, item, image));
             } else {
                 com.bumptech.glide.Glide.with(image).clear(image);
                 image.setTag(R.id.artwork_binding, null);

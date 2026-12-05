@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 final class IconImages {
-    static final float CORNER_FRACTION = 0.25f;
+    static final float CORNER_FRACTION = 0.20f;
     private static final int LIMIT = 1_000_000;
     private static final int DISPLAY_SIZE = 192;
     private static final ViewOutlineProvider ROUNDED_ICON = new ViewOutlineProvider() {
@@ -146,10 +146,11 @@ final class IconImages {
     private static Bitmap renderedIcon(Drawable drawable) { return renderedIcon(drawable, false); }
 
     private static Bitmap renderedIcon(Drawable drawable, boolean launcherInset) {
-        var bitmap = Bitmap.createBitmap(DISPLAY_SIZE, DISPLAY_SIZE, Bitmap.Config.ARGB_8888);
+        int size = launcherInset ? DISPLAY_SIZE * 2 : DISPLAY_SIZE;
+        var bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         var canvas = new Canvas(bitmap);
         if (drawable instanceof AdaptiveIconDrawable layered) {
-            int inset = launcherInset ? Math.round(DISPLAY_SIZE * AdaptiveIconDrawable.getExtraInsetFraction()) : 0;
+            int inset = launcherInset ? Math.round(size * AdaptiveIconDrawable.getExtraInsetFraction()) : 0;
             drawLayer(canvas, layered.getBackground(), inset);
             drawLayer(canvas, layered.getForeground(), inset);
         } else {

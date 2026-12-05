@@ -139,6 +139,9 @@ final class StoreRelease {
                 if (part.versionCode() < Apks.code(installed)) {
                     throw new IOException(UiText.get(R.string.copy_downloaded_version_is_lower_than_installe_138, "下载版本低于当前已安装版本，已拒绝降级"));
                 }
+                if (part.versionCode() == Apks.code(installed)) {
+                    throw new IOException(context.getString(R.string.source_version_current));
+                }
                 List<String> pins = Apks.installedSigners(installed);
                 boolean certMatches = Signatures.matches(pins, part.certificates())
                         || (android.os.Build.VERSION.SDK_INT >= 28 && pins.size() == 1 && part.certificates().size() == 1

@@ -10,6 +10,7 @@ import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 
 import androidx.activity.BackEventCompat;
+import androidx.core.view.OneShotPreDrawListener;
 
 /**
  * Handles both Material Design 3 predictive back (with exact device-matched corners)
@@ -32,6 +33,7 @@ final class BackPreview {
     private boolean active;
     private boolean transitioning;
     private Runnable pendingEndAction;
+    private OneShotPreDrawListener destinationFrame;
     private float direction = 1f;
     private float initialTouchY;
     private float cornerRadius;
@@ -156,13 +158,8 @@ final class BackPreview {
                 .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
         scrim.animate().alpha(0f).setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
         current.animate().alpha(0f).translationX(exitDist * rtl).translationZ(0f)
-                .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE)
-                .withEndAction(() -> {
-                    Runnable action = pendingEndAction;
-                    pendingEndAction = null;
-                    if (action != null) action.run();
-                    clear();
-                }).start();
+                .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE)
+                .withEndAction(this::revealDestination).withLayer().start();
     }
 
     void start(String destination, BackEventCompat event) {
@@ -227,13 +224,15 @@ final class BackPreview {
         scrim.animate().alpha(0f).setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
         current.animate().alpha(0f).scaleX(0.86f).scaleY(0.86f)
                 .translationXBy(28f * density * direction)
-                .setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE)
-                .withEndAction(() -> {
-                    Runnable action = pendingEndAction;
-                    pendingEndAction = null;
-                    if (action != null) action.run();
-                    clear();
-                }).start();
+                .setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE)
+                .withEndAction(this::revealDestination).withLayer().start();
+    }
+
+    private void revealDestination() {
+        Runnable action = pendingEndAction;
+        pendingEndAction = null;
+        if (action != null) action.run();
+        if (transitioning) destinationFrame = OneShotPreDrawListener.add(current, this::clear);
     }
 
     void cancel() {
@@ -251,6 +250,10 @@ final class BackPreview {
     }
 
     void clear() {
+        if (destinationFrame != null) {
+            destinationFrame.removeListener();
+            destinationFrame = null;
+        }
         active = false;
         transitioning = false;
         pendingEndAction = null;

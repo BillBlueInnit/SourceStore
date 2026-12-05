@@ -3,8 +3,11 @@ package org.sourcestore.android;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
@@ -16,49 +19,38 @@ import androidx.core.view.ViewCompat;
 
 import java.util.function.BooleanSupplier;
 
-/**
- * Origin-anchored Material container transform for the app detail page:
- * unfolds smoothly from the tapped card/row bounds and collapses back into it,
- * with native Material Design 3 device-corner predictive back support.
- */
+/** Runs entry, toolbar back and predictive back on the same detail-to-card path. */
 final class DetailMotion {
-    private static final long OPEN_MS = 320;
-    private static final long CLOSE_MS = 240;
-    private static final long PREDICTIVE_COMMIT_MS = 200;
-    private static final long PREDICTIVE_CANCEL_MS = 200;
-
     private final FrameLayout panel;
     private final View scrim;
     private final View browse;
     private final BooleanSupplier animated;
     private final Runnable stateChanged;
     private final float density;
+    private final Rect clip = new Rect();
 
     private View detailView;
     private View detailContent;
-    private ImageView icon;
     private View originCard;
     private View originIcon;
+    private ImageView icon;
+    private Anchor anchor;
+    private BitmapDrawable movingIcon;
+    private float originIconAlpha;
+    private float detailIconAlpha;
+    private float radius;
+    private float collapse;
+    private float gestureStart;
+    private float direction = 1f;
+    private float touchStart;
+    private float touchDelta;
     private boolean closing;
     private boolean previewing;
-    private ValueAnimator morphAnimator;
+    private ValueAnimator animator;
 
-    // Outline morph state
-    private final Rect clipRect = new Rect();
-    private boolean useClipRect;
-    private float cornerRadius;
-    private float startRadius;
-    private float targetRadius;
-    private float direction = 1f;
-    private float initialTouchY;
-
-    private final ViewOutlineProvider dynamicOutline = new ViewOutlineProvider() {
+    private final ViewOutlineProvider outlineProvider = new ViewOutlineProvider() {
         @Override public void getOutline(View view, Outline outline) {
-            if (useClipRect && !clipRect.isEmpty()) {
-                outline.setRoundRect(clipRect.left, clipRect.top, clipRect.right, clipRect.bottom, cornerRadius);
-            } else {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), cornerRadius);
-            }
+            outline.setRoundRect(clip.left, clip.top, clip.right, clip.bottom, radius);
         }
     };
 
@@ -68,21 +60,19 @@ final class DetailMotion {
         this.browse = browse;
         this.animated = animated;
         this.stateChanged = stateChanged;
-        this.density = panel.getResources().getDisplayMetrics().density;
+        density = panel.getResources().getDisplayMetrics().density;
     }
 
     boolean showing() { return panel.getVisibility() == View.VISIBLE; }
     View currentView() { return detailView; }
 
-    void show(String title, View detail, ImageView icon, View originCard, View originIcon) {
+    void show(String title, View detail, ImageView detailIcon, View card, View cardIcon) {
         if (showing()) finishSilent();
-        this.detailView = detail;
-        this.detailContent = detail.findViewById(R.id.detail_content);
-        this.icon = icon;
-        this.originCard = originCard;
-        this.originIcon = originIcon;
-        this.closing = false;
-        this.previewing = false;
+        detailView = detail;
+        detailContent = detail.findViewById(R.id.detail_content);
+        icon = detailIcon;
+        originCard = card;
+        originIcon = cardIcon;
 
         panel.addView(detail);
         panel.setVisibility(View.VISIBLE);
@@ -91,84 +81,36 @@ final class DetailMotion {
         stateChanged.run();
         if (!animated.getAsBoolean()) return;
 
-        scrim.setVisibility(View.VISIBLE);
-        scrim.setAlpha(0f);
         panel.setAlpha(0f);
         OneShotPreDrawListener.add(panel, () -> {
-            if (!showing() || closing || this.detailView != detail) return;
-            Rect startBounds = boundsInPanel(originCard);
-            Transform iconDelta = iconGeometry();
-            if (startBounds == null) {
-                // Clean fallback when origin is unavailable (e.g. restored state)
-                panel.setScaleX(0.94f);
-                panel.setScaleY(0.94f);
-                panel.setTranslationY(18f * density);
-                scrim.animate().alpha(Motion.MAX_SCRIM_ALPHA).setDuration(OPEN_MS)
-                        .setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-                panel.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(OPEN_MS)
-                        .setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-                return;
-            }
-            Rect endBounds = new Rect(0, 0, panel.getWidth(), panel.getHeight());
-            float fromRadius = 20f * density;
-            float toRadius = Motion.deviceCornerRadiusPx(panel);
-
-            useClipRect = true;
-            clipRect.set(startBounds);
-            cornerRadius = fromRadius;
-            panel.setOutlineProvider(dynamicOutline);
-            panel.setClipToOutline(true);
-            panel.setAlpha(1f);
-            panel.setTranslationZ(10f * density);
-
-            if (iconDelta != null && icon != null) {
-                icon.setTranslationX(iconDelta.x());
-                icon.setTranslationY(iconDelta.y());
-                icon.setScaleX(iconDelta.scaleX());
-                icon.setScaleY(iconDelta.scaleY());
-            }
-            if (detailContent != null) detailContent.setAlpha(0.15f);
-
-            cancelMorph();
-            morphAnimator = ValueAnimator.ofFloat(0f, 1f);
-            morphAnimator.setDuration(OPEN_MS);
-            morphAnimator.setInterpolator(Motion.EMPHASIZED_DECELERATE);
-            morphAnimator.addUpdateListener(anim -> {
-                float t = (float) anim.getAnimatedValue();
-                lerpRect(startBounds, endBounds, t, clipRect);
-                cornerRadius = fromRadius + (toRadius - fromRadius) * t;
-                panel.invalidateOutline();
-                panel.setTranslationZ(10f * density * (1f - t));
-                scrim.setAlpha(Motion.MAX_SCRIM_ALPHA * t);
-                if (detailContent != null) {
-                    float contentT = Math.min(1f, Math.max(0f, (t - 0.12f) / 0.72f));
-                    detailContent.setAlpha(0.15f + 0.85f * contentT);
-                }
-                if (iconDelta != null && icon != null) {
-                    icon.setTranslationX(iconDelta.x() * (1f - t));
-                    icon.setTranslationY(iconDelta.y() * (1f - t));
-                    icon.setScaleX(1f + (iconDelta.scaleX() - 1f) * (1f - t));
-                    icon.setScaleY(1f + (iconDelta.scaleY() - 1f) * (1f - t));
-                }
-            });
-            morphAnimator.addListener(new AnimatorListenerAdapter() {
-                @Override public void onAnimationEnd(Animator animation) {
-                    if (closing || previewing) return;
-                    useClipRect = false;
-                    panel.setTranslationZ(0f);
-                    panel.setClipToOutline(false);
-                    panel.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-                    if (detailContent != null) detailContent.setAlpha(1f);
-                    if (icon != null) {
-                        icon.setTranslationX(0f);
-                        icon.setTranslationY(0f);
-                        icon.setScaleX(1f);
-                        icon.setScaleY(1f);
-                    }
-                }
-            });
-            morphAnimator.start();
+            if (detailView != detail || closing || previewing) return;
+            startPath();
+            draw(1f);
+            settle(0f, 320, this::showFully);
         });
+    }
+
+    void beginPreview(BackEventCompat event) {
+        if (!showing() || closing || !animated.getAsBoolean()) return;
+        cancelAnimator();
+        if (anchor == null && collapse == 0f) startPath();
+        previewing = true;
+        direction = event.getSwipeEdge() == BackEventCompat.EDGE_RIGHT ? -1f : 1f;
+        touchStart = event.getTouchY();
+        gestureStart = collapse;
+        draw(collapse);
+    }
+
+    void previewProgress(BackEventCompat event) {
+        if (!previewing || closing) return;
+        touchDelta = event.getTouchY() - touchStart;
+        draw(Motion.mix(gestureStart, 0.70f, Motion.progress(event.getProgress())));
+    }
+
+    void cancelPreview() {
+        if (!previewing || closing) return;
+        previewing = false;
+        settle(0f, 240, this::showFully);
     }
 
     void dismiss(boolean animate) {
@@ -178,228 +120,146 @@ final class DetailMotion {
             return;
         }
         closing = true;
-        boolean wasPreviewing = previewing;
+        boolean gesture = previewing;
         previewing = false;
-        cancelMorph();
-        panel.animate().cancel();
-        if (icon != null) icon.animate().cancel();
-        scrim.animate().cancel();
-        browse.animate().cancel();
-
-        if (wasPreviewing) {
-            // Smoothly finish collapsing toward the origin card (or scale-fade cleanly if offscreen).
-            Rect destBounds = boundsInPanel(originCard);
-            float targetTx = 24f * density * direction;
-            float targetTy = 0f;
-            if (destBounds != null && panel.getWidth() > 0 && panel.getHeight() > 0) {
-                targetTx = (destBounds.exactCenterX() - panel.getWidth() / 2f) * 0.35f;
-                targetTy = (destBounds.exactCenterY() - panel.getHeight() / 2f) * 0.35f;
-            }
-            browse.animate().scaleX(1f).scaleY(1f).translationX(0f)
-                    .setDuration(PREDICTIVE_COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-            scrim.animate().alpha(0f)
-                    .setDuration(PREDICTIVE_COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-            panel.animate().alpha(0f).scaleX(0.80f).scaleY(0.80f)
-                    .translationX(targetTx).translationY(targetTy).translationZ(0f)
-                    .setDuration(PREDICTIVE_COMMIT_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE)
-                    .withEndAction(this::finish).start();
-            return;
-        }
-
-        Rect endBounds = boundsInPanel(originCard);
-        Transform iconDelta = iconGeometry();
-        if (endBounds == null) {
-            scrim.animate().alpha(0f).setDuration(CLOSE_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE).start();
-            panel.animate().alpha(0f).scaleX(0.93f).scaleY(0.93f).translationY(14f * density)
-                    .setDuration(CLOSE_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE)
-                    .withEndAction(this::finish).start();
-            return;
-        }
-
-        Rect startBounds = new Rect(0, 0, panel.getWidth(), panel.getHeight());
-        float fromRadius = Motion.deviceCornerRadiusPx(panel);
-        float toRadius = 20f * density;
-        useClipRect = true;
-        clipRect.set(startBounds);
-        cornerRadius = fromRadius;
-        panel.setOutlineProvider(dynamicOutline);
-        panel.setClipToOutline(true);
-        panel.setTranslationZ(8f * density);
-
-        morphAnimator = ValueAnimator.ofFloat(0f, 1f);
-        morphAnimator.setDuration(CLOSE_MS);
-        morphAnimator.setInterpolator(Motion.EMPHASIZED_ACCELERATE);
-        morphAnimator.addUpdateListener(anim -> {
-            float t = (float) anim.getAnimatedValue();
-            lerpRect(startBounds, endBounds, t, clipRect);
-            cornerRadius = fromRadius + (toRadius - fromRadius) * t;
-            panel.invalidateOutline();
-            panel.setAlpha(t < 0.65f ? 1f : Math.max(0f, 1f - (t - 0.65f) / 0.35f));
-            scrim.setAlpha(Motion.MAX_SCRIM_ALPHA * (1f - t));
-            if (iconDelta != null && icon != null) {
-                icon.setTranslationX(iconDelta.x() * t);
-                icon.setTranslationY(iconDelta.y() * t);
-                icon.setScaleX(1f + (iconDelta.scaleX() - 1f) * t);
-                icon.setScaleY(1f + (iconDelta.scaleY() - 1f) * t);
-            }
-        });
-        morphAnimator.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator animation) { finish(); }
-        });
-        morphAnimator.start();
+        if (collapse == 0f && anchor == null) startPath();
+        settle(1f, gesture ? 250 : 300, this::finish);
     }
 
-    void beginPreview(BackEventCompat event) {
-        if (!showing() || closing || !animated.getAsBoolean()) return;
-        cancelMorph();
-        panel.animate().cancel();
-        if (icon != null) {
-            icon.animate().cancel();
-            icon.setTranslationX(0f);
-            icon.setTranslationY(0f);
-            icon.setScaleX(1f);
-            icon.setScaleY(1f);
+    private void startPath() {
+        Rect cardBounds = visibleBounds(originCard);
+        if (cardBounds == null) return;
+        float cardRadius = originCard instanceof com.google.android.material.card.MaterialCardView card
+                ? card.getRadius() : 20f * density;
+        Rect detailIconBounds = visibleBounds(icon);
+        Rect cardIconBounds = visibleBounds(originIcon);
+        anchor = new Anchor(cardBounds, cardRadius, detailIconBounds, cardIconBounds);
+        if (detailIconBounds == null || cardIconBounds == null || icon.getWidth() == 0 || icon.getHeight() == 0
+                || detailIconBounds.width() != icon.getWidth() || detailIconBounds.height() != icon.getHeight()
+                || cardIconBounds.width() != originIcon.getWidth() || cardIconBounds.height() != originIcon.getHeight()) return;
+
+        // Use the displayed artwork so neither Glide nor RecyclerView can swap it mid-gesture.
+        Bitmap bitmap = Bitmap.createBitmap(icon.getWidth(), icon.getHeight(), Bitmap.Config.ARGB_8888);
+        icon.draw(new Canvas(bitmap));
+        movingIcon = new BitmapDrawable(panel.getResources(), bitmap);
+        movingIcon.setFilterBitmap(true);
+        panel.getOverlay().add(movingIcon);
+        detailIconAlpha = icon.getAlpha();
+        originIconAlpha = originIcon.getAlpha();
+        icon.setAlpha(0f);
+        originIcon.setAlpha(0f);
+    }
+
+    private Rect visibleBounds(View view) {
+        if (view == null || !view.isShown() || !view.isAttachedToWindow()) return null;
+        Rect bounds = new Rect();
+        if (!view.getGlobalVisibleRect(bounds)) return null;
+        Rect viewport = new Rect();
+        if (!panel.getGlobalVisibleRect(viewport)) return null;
+        bounds.offset(-viewport.left, -viewport.top);
+        return bounds.intersect(0, 0, panel.getWidth(), panel.getHeight()) ? bounds : null;
+    }
+
+    private void draw(float position) {
+        collapse = position;
+        int width = panel.getWidth();
+        int height = panel.getHeight();
+        if (width <= 0 || height <= 0) return;
+        scrim.setVisibility(View.VISIBLE);
+        scrim.setAlpha(Motion.MAX_SCRIM_ALPHA * (1f - position));
+        if (panel.getOutlineProvider() != outlineProvider) {
+            panel.setOutlineProvider(outlineProvider);
+            panel.setClipToOutline(true);
         }
-        if (detailContent != null) detailContent.setAlpha(1f);
-        scrim.animate().cancel();
-        browse.animate().cancel();
+        if (anchor != null) {
+            setBounds(clip, width, height, anchor.card, position);
+            radius = Motion.mix(Motion.deviceCornerRadiusPx(panel), anchor.radius, position);
+            detailContent.setAlpha(1f - segment(position, 0.06f, 0.55f));
+            panel.setAlpha(1f - segment(position, 0.70f, 1f));
+            if (movingIcon != null) {
+                Rect from = anchor.detailIcon;
+                Rect to = anchor.cardIcon;
+                movingIcon.setBounds(
+                        blend(from.left, to.left, position), blend(from.top, to.top, position),
+                        blend(from.right, to.right, position), blend(from.bottom, to.bottom, position));
+                // Transfer the remaining artwork opacity to the actual destination icon.
+                originIcon.setAlpha(originIconAlpha * segment(position, 0.70f, 1f));
+            }
+        } else {
+            clip.set(0, 0, width, height);
+            float scale = Motion.mix(1f, 0.88f, position);
+            panel.setScaleX(scale);
+            panel.setScaleY(scale);
+            panel.setTranslationX(Motion.horizontalShift(panel, direction, density, position));
+            panel.setTranslationY(Motion.verticalShift(panel, touchDelta, density, position));
+            radius = Motion.mix(Motion.backStartRadiusPx(panel), Motion.backTargetRadiusPx(panel, density), position);
+            panel.setAlpha(1f - segment(position, 0.55f, 1f));
+        }
+        panel.invalidateOutline();
+    }
 
-        previewing = true;
-        useClipRect = false;
-        direction = event.getSwipeEdge() == BackEventCompat.EDGE_RIGHT ? -1f : 1f;
-        initialTouchY = event.getTouchY();
-        startRadius = Motion.backStartRadiusPx(panel);
-        targetRadius = Motion.backTargetRadiusPx(panel, density);
-        cornerRadius = startRadius;
+    private static void setBounds(Rect clip, int width, int height, Rect target, float t) {
+        clip.set(blend(0, target.left, t), blend(0, target.top, t),
+                blend(width, target.right, t), blend(height, target.bottom, t));
+    }
 
+    private static int blend(int from, int to, float t) { return Math.round(Motion.mix(from, to, t)); }
+
+    private static float segment(float progress, float start, float end) {
+        return Math.max(0f, Math.min(1f, (progress - start) / (end - start)));
+    }
+
+    private void settle(float destination, long duration, Runnable finished) {
+        cancelAnimator();
+        var next = ValueAnimator.ofFloat(collapse, destination);
+        animator = next;
+        next.setDuration(duration);
+        next.setInterpolator(Motion.EMPHASIZED_DECELERATE);
+        next.addUpdateListener(frame -> draw((float) frame.getAnimatedValue()));
+        next.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                if (animator != animation) return;
+                animator = null;
+                finished.run();
+            }
+        });
+        next.start();
+    }
+
+    private void cancelAnimator() {
+        var running = animator;
+        animator = null;
+        if (running != null) running.cancel();
+    }
+
+    private void showFully() {
+        if (movingIcon != null) {
+            panel.getOverlay().remove(movingIcon);
+            icon.setAlpha(detailIconAlpha);
+            originIcon.setAlpha(originIconAlpha);
+            movingIcon = null;
+        }
+        anchor = null;
+        collapse = 0f;
+        touchDelta = 0f;
         panel.setAlpha(1f);
         panel.setScaleX(1f);
         panel.setScaleY(1f);
         panel.setTranslationX(0f);
         panel.setTranslationY(0f);
-        panel.setTranslationZ(0f);
-        panel.setOutlineProvider(dynamicOutline);
-        panel.setClipToOutline(true);
-        panel.invalidateOutline();
-
-        browse.setScaleX(Motion.BEHIND_START_SCALE);
-        browse.setScaleY(Motion.BEHIND_START_SCALE);
-        browse.setTranslationX(-Motion.BEHIND_PARALLAX_DP * density * direction);
-
-        scrim.setVisibility(View.VISIBLE);
-        scrim.setAlpha(Motion.MAX_SCRIM_ALPHA);
-    }
-
-    void previewProgress(BackEventCompat event) {
-        if (!previewing || closing) return;
-        float p = Motion.progress(event.getProgress());
-        float scale = 1f - (1f - Motion.MIN_BACK_SCALE) * p;
-        panel.setScaleX(scale);
-        panel.setScaleY(scale);
-        panel.setTranslationX(Motion.horizontalShift(panel, direction, density, p));
-        panel.setTranslationY(Motion.verticalShift(panel, event.getTouchY() - initialTouchY, density, p));
-        panel.setTranslationZ(Motion.BACK_ELEVATION_DP * density * p);
-        cornerRadius = startRadius + (targetRadius - startRadius) * p;
-        panel.invalidateOutline();
-
-        float browseScale = Motion.BEHIND_START_SCALE + (1f - Motion.BEHIND_START_SCALE) * p;
-        browse.setScaleX(browseScale);
-        browse.setScaleY(browseScale);
-        browse.setTranslationX(-Motion.BEHIND_PARALLAX_DP * density * direction * (1f - p));
-        scrim.setAlpha(Motion.MAX_SCRIM_ALPHA * (1f - p));
-    }
-
-    void cancelPreview() {
-        if (!previewing || closing) return;
-        previewing = false;
-        browse.animate().scaleX(1f).scaleY(1f).translationX(0f)
-                .setDuration(PREDICTIVE_CANCEL_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-        scrim.animate().alpha(Motion.MAX_SCRIM_ALPHA)
-                .setDuration(PREDICTIVE_CANCEL_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-        panel.animate().scaleX(1f).scaleY(1f).translationX(0f).translationY(0f).translationZ(0f)
-                .setDuration(PREDICTIVE_CANCEL_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE)
-                .withEndAction(() -> {
-                    if (!previewing && !closing) {
-                        cornerRadius = 0f;
-                        useClipRect = false;
-                        panel.setClipToOutline(false);
-                        panel.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-                    }
-                }).start();
-    }
-
-    private Rect boundsInPanel(View target) {
-        if (target == null || !target.isShown() || !target.isAttachedToWindow()
-                || target.getWidth() <= 0 || target.getHeight() <= 0
-                || panel.getWidth() <= 0 || panel.getHeight() <= 0) return null;
-        int[] tLoc = new int[2], pLoc = new int[2];
-        target.getLocationOnScreen(tLoc);
-        panel.getLocationOnScreen(pLoc);
-        int left = Math.max(0, tLoc[0] - pLoc[0]);
-        int top = Math.max(0, tLoc[1] - pLoc[1]);
-        int right = Math.min(panel.getWidth(), left + target.getWidth());
-        int bottom = Math.min(panel.getHeight(), top + target.getHeight());
-        if (right <= left || bottom <= top) return null;
-        return new Rect(left, top, right, bottom);
-    }
-
-    private Transform iconGeometry() {
-        if (originIcon == null || icon == null || !originIcon.isShown() || !originIcon.isAttachedToWindow()
-                || icon.getWidth() == 0 || icon.getHeight() == 0
-                || originIcon.getWidth() == 0 || originIcon.getHeight() == 0) return null;
-        int[] from = new int[2], to = new int[2];
-        originIcon.getLocationOnScreen(from);
-        icon.getLocationOnScreen(to);
-        float x = from[0] + originIcon.getWidth() / 2f - to[0] - icon.getWidth() / 2f + icon.getTranslationX();
-        float y = from[1] + originIcon.getHeight() / 2f - to[1] - icon.getHeight() / 2f + icon.getTranslationY();
-        return new Transform(x, y, (float) originIcon.getWidth() / icon.getWidth(),
-                (float) originIcon.getHeight() / icon.getHeight());
-    }
-
-    private static void lerpRect(Rect from, Rect to, float t, Rect out) {
-        out.set(
-                Math.round(from.left + (to.left - from.left) * t),
-                Math.round(from.top + (to.top - from.top) * t),
-                Math.round(from.right + (to.right - from.right) * t),
-                Math.round(from.bottom + (to.bottom - from.bottom) * t)
-        );
-    }
-
-    private void cancelMorph() {
-        if (morphAnimator != null) {
-            morphAnimator.cancel();
-            morphAnimator = null;
-        }
+        panel.setClipToOutline(false);
+        panel.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+        if (detailContent != null) detailContent.setAlpha(1f);
     }
 
     private void finishSilent() {
-        cancelMorph();
-        panel.animate().cancel();
-        if (icon != null) icon.animate().cancel();
-        scrim.animate().cancel();
-        browse.animate().cancel();
-
-        useClipRect = false;
-        cornerRadius = 0f;
-        panel.removeAllViews();
-        panel.setAlpha(1f);
-        panel.setScaleX(1f);
-        panel.setScaleY(1f);
-        panel.setTranslationX(0f);
-        panel.setTranslationY(0f);
-        panel.setTranslationZ(0f);
-        panel.setClipToOutline(false);
-        panel.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+        cancelAnimator();
+        showFully();
         panel.setVisibility(View.GONE);
-
+        panel.removeAllViews();
         scrim.setVisibility(View.GONE);
         scrim.setAlpha(0f);
-
-        browse.setScaleX(1f);
-        browse.setScaleY(1f);
-        browse.setTranslationX(0f);
         browse.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-
         detailView = null;
         detailContent = null;
         originCard = null;
@@ -410,11 +270,11 @@ final class DetailMotion {
     }
 
     private void finish() {
-        var previous = originCard;
+        View previous = originCard;
         finishSilent();
         if (previous != null && previous.isShown() && previous.isFocusable()) previous.requestFocus();
         stateChanged.run();
     }
 
-    private record Transform(float x, float y, float scaleX, float scaleY) {}
+    private record Anchor(Rect card, float radius, Rect detailIcon, Rect cardIcon) {}
 }

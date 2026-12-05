@@ -15,14 +15,12 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
-import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.activity.ComponentDialog;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.view.ViewCompat;
@@ -46,16 +44,25 @@ import java.util.List;
 final class ScreenshotViewer {
     private ScreenshotViewer() {}
 
-    static void show(Context context, List<String> urls, int startIndex, boolean tablet,
+    static void show(MainActivity context, List<String> urls, int startIndex, boolean tablet,
                      java.util.function.IntFunction<ImageView> thumbnails) {
         if (urls == null || urls.isEmpty()) return;
         int safeStart = Math.max(0, Math.min(startIndex, urls.size() - 1));
 
-        ComponentDialog dialog = new ComponentDialog(context, android.R.style.Theme_Black_NoTitleBar);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
+        FrameLayout host = context.findViewById(R.id.root);
         var root = new FrameLayout(context);
+        root.setClickable(true);
+        root.setElevation(32 * context.getResources().getDisplayMetrics().density);
         root.setBackgroundColor(Color.argb(245, 10, 12, 12));
+        var barsController = WindowCompat.getInsetsController(context.getWindow(), host);
+        boolean lightStatus = barsController.isAppearanceLightStatusBars();
+        boolean lightNavigation = barsController.isAppearanceLightNavigationBars();
+        var obscured = new java.util.LinkedHashMap<View, Integer>();
+        for (int i = 0; i < host.getChildCount(); i++) {
+            View layer = host.getChildAt(i);
+            obscured.put(layer, layer.getImportantForAccessibility());
+            layer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
 
         var recycler = new RecyclerView(context);
         recycler.setLayoutParams(new FrameLayout.LayoutParams(
@@ -78,10 +85,7 @@ final class ScreenshotViewer {
 
         var close = new ImageButton(context);
         close.setLayoutParams(new FrameLayout.LayoutParams(dp48, dp48, Gravity.START | Gravity.CENTER_VERTICAL));
-        var closeBg = new GradientDrawable();
-        closeBg.setShape(GradientDrawable.OVAL);
-        closeBg.setColor(Color.argb(130, 0, 0, 0));
-        close.setBackground(closeBg);
+        close.setBackground(null);
         close.setImageResource(R.drawable.ic_back);
         close.setColorFilter(Color.WHITE);
         close.setContentDescription(context.getString(R.string.back));
@@ -104,26 +108,41 @@ final class ScreenshotViewer {
         boolean animated = Motion.enabled(context);
         int[] index = {safeStart};
         boolean[] closing = {false};
+        Runnable[] onBack = new Runnable[1];
+        var back = new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { onBack[0].run(); }
+        };
+        Runnable restoreBars = () -> {
+            barsController.setAppearanceLightStatusBars(lightStatus);
+            barsController.setAppearanceLightNavigationBars(lightNavigation);
+        };
+        Runnable remove = () -> {
+            back.remove();
+            restoreBars.run();
+            host.removeView(root);
+            obscured.forEach(View::setImportantForAccessibility);
+        };
         Runnable dismiss = () -> {
             if (closing[0]) return;
             closing[0] = true;
-            if (!animated) { dialog.dismiss(); return; }
+            if (!animated) { remove.run(); return; }
+            recycler.animate().cancel();
+            restoreBars.run();
             ImageView thumb = thumbnails.apply(index[0]);
             ImageView photo = galleryImage(lm.findViewByPosition(index[0]));
             Drawable art = photo == null ? null : photo.getDrawable();
-            if (GalleryTransition.play(root, art, imageRect(root, photo), thumb, dp16, false, dialog::dismiss)) {
+            if (GalleryTransition.play(root, art, imageRect(root, photo), thumb, dp16, false, remove)) {
                 recycler.setAlpha(0);
                 fadeBackdrop(root, 0, Motion.SHARED_EXIT_MS);
             } else {
-                root.animate().alpha(0f).setDuration(180).withEndAction(dialog::dismiss).start();
+                root.animate().alpha(0f).setDuration(180).withEndAction(remove).start();
             }
             counter.setVisibility(View.GONE);
             topBar.setVisibility(View.GONE);
         };
         close.setOnClickListener(v -> dismiss.run());
-        dialog.getOnBackPressedDispatcher().addCallback(new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() { dismiss.run(); }
-        });
+        onBack[0] = dismiss;
+        context.getOnBackPressedDispatcher().addCallback(context, back);
 
         if (tablet) {
             counter.setText(UiText.get(R.string.copy_app_screenshots_total_313, "应用截图 · 共 ") + urls.size() + UiText.get(R.string.copy_images_20, " 张"));
@@ -161,35 +180,24 @@ final class ScreenshotViewer {
             });
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            var bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            topBar.setPadding(Math.round(10 * density) + bars.left, Math.round(8 * density) + bars.top,
-                    dp12 + bars.right, 0);
-            counterLp.bottomMargin = bars.bottom + Math.round(14 * density);
-            counter.setLayoutParams(counterLp);
-            return insets;
-        });
-
-        dialog.setContentView(root);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            WindowCompat.setDecorFitsSystemWindows(window, false);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(Color.TRANSPARENT);
-            if (android.os.Build.VERSION.SDK_INT >= 29) window.setNavigationBarContrastEnforced(false);
-            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        dialog.show();
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(host);
+        var bars = insets == null ? androidx.core.graphics.Insets.NONE
+                : insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+        topBar.setPadding(Math.round(10 * density) + bars.left, Math.round(8 * density) + bars.top,
+                dp12 + bars.right, 0);
+        counterLp.bottomMargin = bars.bottom + Math.round(14 * density);
+        host.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        barsController.setAppearanceLightStatusBars(false);
+        barsController.setAppearanceLightNavigationBars(false);
         if (animated) {
-            root.setBackgroundColor(Color.TRANSPARENT);
+            root.getBackground().setAlpha(0);
             fadeBackdrop(root, 245, Motion.SHARED_ENTER_MS);
             recycler.setAlpha(0);
             androidx.core.view.OneShotPreDrawListener.add(root, () -> {
+                if (closing[0]) return;
                 ImageView anchor = thumbnails.apply(safeStart);
                 ImageView photo = galleryImage(lm.findViewByPosition(safeStart));
-                Runnable done = () -> recycler.setAlpha(1);
+                Runnable done = () -> { if (!closing[0]) recycler.setAlpha(1); };
                 if (!GalleryTransition.play(root, anchor == null ? null : anchor.getDrawable(), imageRect(root, photo),
                         anchor, dp16, true, done)) {
                     recycler.animate().alpha(1).setDuration(180).start();
@@ -199,11 +207,13 @@ final class ScreenshotViewer {
     }
 
     private static void fadeBackdrop(FrameLayout root, int end, long duration) {
+        if (root.getTag() instanceof android.animation.ValueAnimator running) running.cancel();
         int from = root.getBackground() instanceof ColorDrawable color ? Color.alpha(color.getColor()) : 245;
         var animator = android.animation.ValueAnimator.ofInt(from, end);
         animator.setDuration(duration);
         animator.setInterpolator(Motion.EMPHASIZED_DECELERATE);
-        animator.addUpdateListener(frame -> root.setBackgroundColor(Color.argb((int) frame.getAnimatedValue(), 10, 12, 12)));
+        animator.addUpdateListener(frame -> root.getBackground().setAlpha((int) frame.getAnimatedValue()));
+        root.setTag(animator);
         animator.start();
     }
 

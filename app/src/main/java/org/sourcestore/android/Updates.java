@@ -30,7 +30,8 @@ public final class Updates {
     }
 
     static void request(Context context) {
-        var work = new OneTimeWorkRequest.Builder(Sweep.class).setConstraints(network()).build();
+        var work = new OneTimeWorkRequest.Builder(Sweep.class).setConstraints(network())
+                .setInputData(new Data.Builder().putBoolean("catalogOnly", true).build()).build();
         WorkManager.getInstance(context).enqueueUniqueWork("catalog-manual", ExistingWorkPolicy.KEEP, work);
     }
 
@@ -57,6 +58,7 @@ public final class Updates {
                         // Last known good responses remain in Room, along with the failed check.
                     }
                 }
+                if (getInputData().getBoolean("catalogOnly", false)) return Result.success();
                 var snapshot = store.snapshot();
                 for (var app : snapshot.apps().values()) {
                     if (isStopped() || !app.trusted() || Apks.installed(context, app.packageName(), 0) == null) continue;

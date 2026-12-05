@@ -1,4 +1,9 @@
 <resources>
+    <string name="source_version_unavailable">This source does not publish an Android version code. The catalog has no newer verified version.</string>
+    <string name="source_version_current">You already have the latest version from this source.</string>
+    <string name="source_update_available">Update available</string>
+    <string name="source_update_version">Version %1$s is available from this source.</string>
+    <string name="update_sync_description">Sync subscriptions and compare verified versions with installed apps.</string>
     <string name="app_name">SourceStore</string>
     <string name="auto_app" formatted="false">"Allow automatic background updates for this app"</string>
     <string name="back" formatted="false">"Back"</string>

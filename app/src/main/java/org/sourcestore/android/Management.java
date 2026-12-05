@@ -130,7 +130,7 @@ final class Management {
     }
 
     void updateRows(List<MainActivity.Row> rows) {
-        rows.add(MainActivity.Row.hero(UiText.get(R.string.copy_check_for_updates_442, "检查更新"), UiText.get(R.string.copy_sync_github_catalog_and_check_installed_a_209, "同步 GitHub 目录并核对本机已安装应用版本"),
+        rows.add(MainActivity.Row.hero(UiText.get(R.string.copy_check_for_updates_442, "检查更新"), activity.getString(R.string.update_sync_description),
                 R.drawable.ic_refresh, this::requestUpdate));
         var apps = activity.availableUpdates();
         rows.add(MainActivity.Row.heading(UiText.get(R.string.copy_updatable_apps_204, "可更新应用")));
@@ -148,7 +148,7 @@ final class Management {
             default -> UiText.get(R.string.copy_follow_wallpaper_monet_634, "跟随壁纸（莫奈取色）");
         };
         rows.add(MainActivity.Row.action(UiText.get(R.string.copy_theme_color_613, "主题色"), palette, R.drawable.ic_theme, this::choosePalette));
-        rows.add(MainActivity.Row.action(UiText.get(R.string.copy_app_language_638, "应用语言"), languageLabel(), R.drawable.ic_info, this::chooseLanguage));
+        rows.add(MainActivity.Row.action(UiText.get(R.string.copy_app_language_638, "应用语言"), languageLabel(), R.drawable.ic_language, this::chooseLanguage));
         rows.add(preference(UiText.get(R.string.copy_ui_animations_489, "界面动效"), UiText.get(R.string.copy_enable_page_transitions_detail_expansions_217, "启用页面切换、详情展开与预测性返回动画"), R.drawable.ic_play, MOTION, true));
         rows.add(preference(UiText.get(R.string.copy_load_icons_and_screenshots_online_546, "联网加载图标与截图"), UiText.get(R.string.copy_fetch_and_cache_icons_and_app_screenshots_153, "从目录来源获取并缓存图标与应用截图"), R.drawable.ic_apps, REMOTE_ICONS, true));
         rows.add(MainActivity.Row.heading(UiText.get(R.string.copy_install_update_228, "安装与更新")));
@@ -430,6 +430,12 @@ final class Management {
     }
 
     private void downloadAndInstallSelfUpdate(StoreRelease.Release release) {
+        var current = Apks.installed(store.context, store.context.getPackageName(), 0);
+        if (current == null || current.versionName == null) return;
+        if (StoreRelease.compare(release.version(), current.versionName) <= 0) {
+            activity.toast(activity.getString(R.string.copy_already_on_latest_version_328) + version());
+            return;
+        }
         if (!activity.requireOnline(() -> downloadAndInstallSelfUpdate(release))) return;
         var currentMode = PrivilegedInstall.mode(store);
         var effectiveMode = currentMode != PrivilegedInstall.Mode.SYSTEM

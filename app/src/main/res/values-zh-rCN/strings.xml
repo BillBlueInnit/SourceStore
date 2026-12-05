@@ -1,4 +1,9 @@
 <resources>
+    <string name="source_version_unavailable">该来源未公开 Android 版本号，目录中暂无更高的已验证版本。</string>
+    <string name="source_version_current">你已安装该来源的最新版本。</string>
+    <string name="source_update_available">发现可用更新</string>
+    <string name="source_update_version">该来源已提供版本 %1$s。</string>
+    <string name="update_sync_description">同步订阅并比较已验证版本与本机已安装版本。</string>
     <string name="app_name">SourceStore</string>
     <string name="auto_app" formatted="false">"允许后台自动更新此应用"</string>
     <string name="back" formatted="false">"返回"</string>
