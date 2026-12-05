@@ -3,7 +3,7 @@
     android:layout_marginHorizontal="12dp" android:minHeight="78dp" android:gravity="center_vertical" android:orientation="horizontal"
     android:background="?attr/selectableItemBackground" android:paddingHorizontal="8dp" android:paddingVertical="7dp">
 
-    <ImageView android:id="@+id/icon" android:layout_width="56dp" android:layout_height="56dp"
+    <org.sourcestore.android.RoundedArtworkView android:id="@+id/icon" android:layout_width="56dp" android:layout_height="56dp"
         android:importantForAccessibility="no" android:scaleType="centerCrop"
         android:background="@drawable/bg_app_icon"/>
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"

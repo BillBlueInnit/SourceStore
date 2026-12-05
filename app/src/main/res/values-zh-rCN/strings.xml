@@ -1,1 +1,636 @@
-<resources><string name="app_name">SourceStore</string></resources>
+<resources>
+    <string name="app_name">SourceStore</string>
+    <string name="auto_app" formatted="false">"允许后台自动更新此应用"</string>
+    <string name="back" formatted="false">"返回"</string>
+    <string name="collapse" formatted="false">"收起"</string>
+    <string name="copy_a_local_check_or_submission_task_is_alrea_289" formatted="false">"已有本地检查或提交任务正在进行"</string>
+    <string name="copy_about_165" formatted="false">"关于"</string>
+    <string name="copy_about_sourcestore_166" formatted="false">"关于 SourceStore"</string>
+    <string name="copy_add_https_subscription_477" formatted="false">"添加 HTTPS 订阅"</string>
+    <string name="copy_add_subscription_478" formatted="false">"添加订阅"</string>
+    <string name="copy_additionalsettings_must_be_a_json_object_117" formatted="false">"additionalSettings 必须是 JSON 对象"</string>
+    <string name="copy_after_installation_succeeds_it_will_attem_242" formatted="false">"安装成功后会尝试将 OBB 写入已选目录。"</string>
+    <string name="copy_all_161" formatted="false">"全部 ("</string>
+    <string name="copy_all_apps_163" formatted="false">"全部应用"</string>
+    <string name="copy_all_local_install_history_will_be_deleted_264" formatted="false">"将删除所有本地安装历史记录，此操作不会影响已安装的应用。"</string>
+    <string name="copy_allow_sourcestore_to_install_unknown_apps_573" formatted="false">"请先在系统设置中允许 SourceStore 安装未知应用，再重试"</string>
+    <string name="copy_allow_sourcestore_to_install_unknown_apps_575" formatted="false">"请在系统设置中允许 SourceStore 安装未知应用，返回后即可继续。"</string>
+    <string name="copy_allowed_271" formatted="false">"已允许"</string>
+    <string name="copy_already_on_latest_version_328" formatted="false">"当前已是最新版本 "</string>
+    <string name="copy_already_on_verified_version_327" formatted="false">"当前已是已验证版本 "</string>
+    <string name="copy_an_install_session_already_exists_for_thi_567" formatted="false">"该应用已有安装会话，请在系统安装器中完成或取消后重试"</string>
+    <string name="copy_android_install_service_rejected_request_59" formatted="false">"Android 安装服务拒绝请求 · "</string>
+    <string name="copy_android_install_service_returned_error_60" formatted="false">"Android 安装服务返回错误 · "</string>
+    <string name="copy_apk_declares_split_components_missing_fro_31" formatted="false">"APK 声明需要拆分组件，归档缺失"</string>
+    <string name="copy_apk_integrity_or_signature_verification_f_34" formatted="false">"APK 完整性或签名验证失败"</string>
+    <string name="copy_apk_is_larger_than_declared_size_32" formatted="false">"APK 大于已申报的大小"</string>
+    <string name="copy_apk_is_missing_a_valid_androidmanifest_xm_38" formatted="false">"APK 缺少有效 AndroidManifest.xml"</string>
+    <string name="copy_apk_requires_android_api_39" formatted="false">"APK 要求 Android API "</string>
+    <string name="copy_apk_version_does_not_match_source_metadat_36" formatted="false">"APK 版本与来源元数据不符"</string>
+    <string name="copy_apks_14" formatted="false">" 个 APK"</string>
+    <string name="copy_apks_artifact_is_missing_an_explicit_spli_44" formatted="false">"APKS 制品缺少明确的 split ID"</string>
+    <string name="copy_apks_contains_asset_packs_test_mode_or_de_48" formatted="false">"APKS 含资产包、测试模式或设备组，暂不支持"</string>
+    <string name="copy_apks_contains_multiple_matching_variants_46" formatted="false">"APKS 包含同优先级的多个匹配变体"</string>
+    <string name="copy_apks_contains_targeting_conditions_that_c_47" formatted="false">"APKS 含无法可靠匹配的目标条件"</string>
+    <string name="copy_apks_is_missing_a_recognizable_toc_pb_art_57" formatted="false">"APKS 缺少可识别的 toc.pb 制品清单"</string>
+    <string name="copy_apks_is_missing_base_module_56" formatted="false">"APKS 缺少 base 模块"</string>
+    <string name="copy_apks_is_missing_install_time_module_depen_58" formatted="false">"APKS 缺少安装时模块依赖"</string>
+    <string name="copy_apks_mixes_standalone_and_split_apks_54" formatted="false">"APKS 混用独立 APK 和拆分 APK"</string>
+    <string name="copy_apks_module_has_no_uniquely_matching_base_52" formatted="false">"APKS 模块没有唯一匹配的主包 "</string>
+    <string name="copy_apks_screen_density_is_undefined_50" formatted="false">"APKS 屏幕密度未定义"</string>
+    <string name="copy_apks_toc_pb_is_too_large_42" formatted="false">"APKS toc.pb 过大"</string>
+    <string name="copy_app_description_316" formatted="false">"应用简介"</string>
+    <string name="copy_app_language_638" formatted="false">"应用语言"</string>
+    <string name="copy_app_not_listed_on_tencent_app_store_306" formatted="false">"应用宝未收录该应用"</string>
+    <string name="copy_app_screenshots_312" formatted="false">"应用截图 "</string>
+    <string name="copy_app_screenshots_total_313" formatted="false">"应用截图 · 共 "</string>
+    <string name="copy_app_updates_315" formatted="false">"应用更新"</string>
+    <string name="copy_appearance_224" formatted="false">"外观"</string>
+    <string name="copy_apps_23" formatted="false">" 款"</string>
+    <string name="copy_apps_24" formatted="false">" 款应用"</string>
+    <string name="copy_apps_299" formatted="false">"应用"</string>
+    <string name="copy_apps_built_in_local_fallback_syncs_from_g_26" formatted="false">" 款应用 · 本地内置兜底（联网可从 GitHub 同步）"</string>
+    <string name="copy_apps_github_live_sync_local_fallback_avai_25" formatted="false">" 款应用 · GitHub 实时同步（本地兜底可用）"</string>
+    <string name="copy_apps_have_updates_available_27" formatted="false">" 款应用有可用更新"</string>
+    <string name="copy_archive_contains_absolute_or_invalid_path_319" formatted="false">"归档含绝对路径或非法路径"</string>
+    <string name="copy_archive_entry_count_limit_exceeded_321" formatted="false">"归档条目数量超限"</string>
+    <string name="copy_archive_file_conflicts_with_directory_320" formatted="false">"归档文件与目录冲突"</string>
+    <string name="copy_archive_path_escapes_target_directory_324" formatted="false">"归档路径越界"</string>
+    <string name="copy_artifact_digest_version_does_not_match_ca_181" formatted="false">"制品摘要版本与目录不符"</string>
+    <string name="copy_authorize_obb_folder_353" formatted="false">"授权 OBB 目录"</string>
+    <string name="copy_auto_check_for_updates_on_launch_213" formatted="false">"启动时自动检查更新"</string>
+    <string name="copy_auto_install_after_download_136" formatted="false">"下载完成后自动安装"</string>
+    <string name="copy_auto_installing_458" formatted="false">"正在自动安装…"</string>
+    <string name="copy_automatically_queue_and_start_installatio_608" formatted="false">"验签完成后自动排队触发安装，关闭后需手动点击安装"</string>
+    <string name="copy_avoid_automatically_downloading_large_pac_590" formatted="false">"避免在移动网络下自动下载大体积安装包"</string>
+    <string name="copy_background_auto_update_212" formatted="false">"后台自动更新"</string>
+    <string name="copy_background_install_on_wi_fi_only_211" formatted="false">"后台安装仅限 Wi-Fi"</string>
+    <string name="copy_browsable_categories_will_appear_after_ca_493" formatted="false">"目录更新后会显示可浏览分类"</string>
+    <string name="copy_browsers_tools_475" formatted="false">"浏览器与工具"</string>
+    <string name="copy_built_in_local_catalog_406" formatted="false">"本地内置目录"</string>
+    <string name="copy_built_in_subscription_169" formatted="false">"内置订阅"</string>
+    <string name="copy_built_in_subscription_china_obtainium_app_170" formatted="false">"内置订阅（China-Obtainium-Apps）"</string>
+    <string name="copy_cancel_199" formatted="false">"取消"</string>
+    <string name="copy_cancel_all_delete_pending_packages_162" formatted="false">"全部取消 / 删除待装包"</string>
+    <string name="copy_cancel_download_200" formatted="false">"取消下载"</string>
+    <string name="copy_cancel_scan_617" formatted="false">"取消扫描"</string>
+    <string name="copy_cannot_connect_to_shizuku_service_you_can_82" formatted="false">"Shizuku 服务无法连接，可继续使用系统安装"</string>
+    <string name="copy_cannot_verify_release_url_returned_by_git_66" formatted="false">"GitHub 返回的版本链接无法确认"</string>
+    <string name="copy_catalog_about_491" formatted="false">"目录与关于"</string>
+    <string name="copy_catalog_source_changed_please_reopen_from_495" formatted="false">"目录来源已更改，请从目录重新打开"</string>
+    <string name="copy_catalog_source_exists_obtainium_entry_ski_7" formatted="false">" · 已有目录来源，Obtainium 记录暂未采用"</string>
+    <string name="copy_catalog_too_large_496" formatted="false">"目录过大"</string>
+    <string name="copy_catalog_verification_time_is_later_than_g_497" formatted="false">"目录验证时间晚于生成时间"</string>
+    <string name="copy_catalog_version_112" formatted="false">"\n目录版本  "</string>
+    <string name="copy_categories_173" formatted="false">"分类"</string>
+    <string name="copy_category_picks_174" formatted="false">"分类推荐"</string>
+    <string name="copy_certificate_conflict_for_the_same_package_208" formatted="false">"同包名证书冲突，保留当前来源"</string>
+    <string name="copy_certificate_fingerprint_is_empty_562" formatted="false">"证书指纹为空"</string>
+    <string name="copy_certificate_fingerprint_must_be_a_string_563" formatted="false">"证书指纹应为字符串"</string>
+    <string name="copy_channel_fingerprint_saved_12" formatted="false">" · 渠道指纹已保存"</string>
+    <string name="copy_check_439" formatted="false">"检查"</string>
+    <string name="copy_check_failed_441" formatted="false">"检查失败"</string>
+    <string name="copy_check_for_latest_versions_in_subscribed_c_444" formatted="false">"检查订阅目录与已安装应用的最新版本"</string>
+    <string name="copy_check_for_sourcestore_updates_440" formatted="false">"检查 SourceStore 更新"</string>
+    <string name="copy_check_for_updates_442" formatted="false">"检查更新"</string>
+    <string name="copy_check_source_443" formatted="false">"检查来源"</string>
+    <string name="copy_checking_sha_256_format_456" formatted="false">"正在检查 SHA-256 格式"</string>
+    <string name="copy_checking_source_457" formatted="false">"正在检查来源"</string>
+    <string name="copy_clean_up_temporary_package_after_installa_243" formatted="false">"安装成功后清理暂存包"</string>
+    <string name="copy_clear_479" formatted="false">"清空"</string>
+    <string name="copy_clear_all_install_records_480" formatted="false">"清空全部安装记录"</string>
+    <string name="copy_clear_completed_records_481" formatted="false">"清空已完成记录"</string>
+    <string name="copy_clear_selection_618" formatted="false">"取消选择"</string>
+    <string name="copy_clears_in_app_temporary_cache_only_origin_152" formatted="false">"仅清理应用内暂存，保留原文件"</string>
+    <string name="copy_close_167" formatted="false">"关闭"</string>
+    <string name="copy_collapse_description_366" formatted="false">"收起简介"</string>
+    <string name="copy_collapse_source_signature_365" formatted="false">"收起来源与签名"</string>
+    <string name="copy_completed_282" formatted="false">"已完成"</string>
+    <string name="copy_confirm_auto_update_501" formatted="false">"确认并自动更新"</string>
+    <string name="copy_confirm_local_package_502" formatted="false">"确认本地安装包"</string>
+    <string name="copy_confirm_uninstall_root_500" formatted="false">"确认卸载（Root）"</string>
+    <string name="copy_connection_failed_using_local_fallback_588" formatted="false">"连接失败（已使用本地兜底）："</string>
+    <string name="copy_continue_535" formatted="false">"继续"</string>
+    <string name="copy_continue_installing_the_previously_verifi_536" formatted="false">"继续安装上次已验签的安装包"</string>
+    <string name="copy_continue_local_installation_537" formatted="false">"继续本地安装"</string>
+    <string name="copy_current_device_uses_the_sourcestore_defau_626" formatted="false">"当前设备使用 SourceStore 默认调色板"</string>
+    <string name="copy_current_version_331" formatted="false">"当前版本  "</string>
+    <string name="copy_currently_9" formatted="false">" · 当前共 "</string>
+    <string name="copy_custom_sources_547" formatted="false">"自定义来源"</string>
+    <string name="copy_custom_theme_color_632" formatted="false">"自定义主题色"</string>
+    <string name="copy_dark_476" formatted="false">"深色"</string>
+    <string name="copy_default_name_icon_610" formatted="false">"默认名称图标"</string>
+    <string name="copy_delete_176" formatted="false">"删除"</string>
+    <string name="copy_delete_local_import_configuration_178" formatted="false">"删除本地导入配置。"</string>
+    <string name="copy_delete_package_177" formatted="false">"删除安装包"</string>
+    <string name="copy_delete_selected_615" formatted="false">"删除所选"</string>
+    <string name="copy_delete_selected_packages_616" formatted="false">"删除所选安装包"</string>
+    <string name="copy_delete_subscription_180" formatted="false">"删除订阅"</string>
+    <string name="copy_delete_this_record_179" formatted="false">"删除此记录"</string>
+    <string name="copy_deleted_625" formatted="false">"已删除 "</string>
+    <string name="copy_details_571" formatted="false">"详情"</string>
+    <string name="copy_device_root_su_557" formatted="false">"设备 Root（su）"</string>
+    <string name="copy_disable_158" formatted="false">"停用"</string>
+    <string name="copy_disabled_270" formatted="false">"已停用"</string>
+    <string name="copy_disabled_in_export_263" formatted="false">"导出中已停用"</string>
+    <string name="copy_don_t_remind_for_this_version_470" formatted="false">"此版本不再提示"</string>
+    <string name="copy_done_253" formatted="false">"完成"</string>
+    <string name="copy_downgrade_install_rejected_287" formatted="false">"已拒绝降级安装"</string>
+    <string name="copy_download_and_signature_verification_compl_268" formatted="false">"已下载验签完成，正在拉起系统安装器"</string>
+    <string name="copy_download_install_134" formatted="false">"下载与安装"</string>
+    <string name="copy_download_signature_differs_from_installed_139" formatted="false">"下载签名与已安装应用不同，已停止覆盖"</string>
+    <string name="copy_download_update_now_508" formatted="false">"立即下载更新"</string>
+    <string name="copy_downloaded_apk_package_name_does_not_matc_133" formatted="false">"下载 APK 的包名与目录不符"</string>
+    <string name="copy_downloaded_file_is_incomplete_137" formatted="false">"下载文件不完整"</string>
+    <string name="copy_downloaded_version_is_lower_than_installe_138" formatted="false">"下载版本低于当前已安装版本，已拒绝降级"</string>
+    <string name="copy_downloading_135" formatted="false">"下载中"</string>
+    <string name="copy_downloading_officially_signed_package_446" formatted="false">"正在下载正式签名安装包…"</string>
+    <string name="copy_downloading_pending_install_445" formatted="false">"正在下载 / 待安装"</string>
+    <string name="copy_duplicate_abi_split_30" formatted="false">"ABI split 重复"</string>
+    <string name="copy_duplicate_archive_path_325" formatted="false">"归档路径重复"</string>
+    <string name="copy_duplicate_density_split_256" formatted="false">"密度 split 重复"</string>
+    <string name="copy_duplicate_source_id_11" formatted="false">" · 来源 ID 重复 "</string>
+    <string name="copy_duplicate_split_id_591" formatted="false">"重复的 split ID "</string>
+    <string name="copy_editor_s_picks_538" formatted="false">"编辑精选"</string>
+    <string name="copy_education_226" formatted="false">"学习教育"</string>
+    <string name="copy_enable_214" formatted="false">"启用"</string>
+    <string name="copy_enable_device_root_installation_216" formatted="false">"启用设备 Root 安装"</string>
+    <string name="copy_enable_page_transitions_detail_expansions_217" formatted="false">"启用页面切换、详情展开与预测性返回动画"</string>
+    <string name="copy_enable_root_215" formatted="false">"启用 Root"</string>
+    <string name="copy_english_640" formatted="false">"英语"</string>
+    <string name="copy_enter_a_6_digit_hex_color_e_g_526783_635" formatted="false">"输入六位十六进制颜色，例如 #526783"</string>
+    <string name="copy_enter_an_absolute_directory_in_shared_sto_579" formatted="false">"请输入共享存储中的绝对目录，如 /sdcard"</string>
+    <string name="copy_enter_certificate_fingerprint_223" formatted="false">"填写证书指纹"</string>
+    <string name="copy_entry_must_be_an_object_415" formatted="false">"条目必须为对象"</string>
+    <string name="copy_evidence_valid_until_115" formatted="false">"\n证据有效至  "</string>
+    <string name="copy_existing_task_with_same_package_name_611" formatted="false">" · 已有同包名任务"</string>
+    <string name="copy_expand_all_267" formatted="false">"展开全部"</string>
+    <string name="copy_export_missing_channel_fingerprint_verify_5" formatted="false">" · 导出缺少渠道指纹，安装前需手动核对并填写"</string>
+    <string name="copy_failed_to_load_catalog_492" formatted="false">"目录加载失败"</string>
+    <string name="copy_fetch_and_cache_icons_and_app_screenshots_153" formatted="false">"从目录来源获取并缓存图标与应用截图"</string>
+    <string name="copy_fetches_latest_github_manifest_live_falls_255" formatted="false">"实时拉取 GitHub 最新清单，无法连接时自动使用本地兜底"</string>
+    <string name="copy_fetching_latest_china_obtainium_apps_cata_447" formatted="false">"正在从 GitHub 拉取最新 China-Obtainium-Apps 目录…"</string>
+    <string name="copy_file_exceeds_size_limit_372" formatted="false">"文件超过大小限制"</string>
+    <string name="copy_file_is_outside_the_authorized_scope_of_t_368" formatted="false">"文件已超出本次扫描授权范围"</string>
+    <string name="copy_file_provider_changed_the_obb_filename_370" formatted="false">"文件提供方更改了 OBB 文件名"</string>
+    <string name="copy_file_provider_refused_to_create_obb_369" formatted="false">"文件提供方拒绝创建 OBB"</string>
+    <string name="copy_file_provider_returned_no_content_371" formatted="false">"文件提供方未返回内容"</string>
+    <string name="copy_filter_user_system_apps_with_uninstall_su_514" formatted="false">"筛选用户/系统应用并支持卸载"</string>
+    <string name="copy_finance_banking_595" formatted="false">"金融银行"</string>
+    <string name="copy_follow_system_583" formatted="false">"跟随系统"</string>
+    <string name="copy_follow_wallpaper_monet_634" formatted="false">"跟随壁纸（莫奈取色）"</string>
+    <string name="copy_games_community_482" formatted="false">"游戏与社区"</string>
+    <string name="copy_github_catalog_sync_and_update_check_sche_279" formatted="false">"已安排 GitHub 目录同步与更新检查"</string>
+    <string name="copy_github_download_url_does_not_match_config_61" formatted="false">"GitHub 下载地址与配置仓库不符"</string>
+    <string name="copy_github_live_sync_64" formatted="false">"GitHub 实时同步"</string>
+    <string name="copy_github_live_sync_failed_65" formatted="false">"GitHub 实时同步失败 · "</string>
+    <string name="copy_go_to_release_page_184" formatted="false">"前往发布页"</string>
+    <string name="copy_go_to_settings_185" formatted="false">"前往设置"</string>
+    <string name="copy_got_it_499" formatted="false">"知道了"</string>
+    <string name="copy_government_public_services_367" formatted="false">"政务民生"</string>
+    <string name="copy_grant_file_access_351" formatted="false">"授予文件访问权限"</string>
+    <string name="copy_grant_file_access_to_scan_packages_in_loc_352" formatted="false">"授予文件访问权限以扫描本机存储中的安装包"</string>
+    <string name="copy_grant_permission_to_read_the_installer_pa_578" formatted="false">"请用系统文件选择器授权读取安装包"</string>
+    <string name="copy_handing_verified_apk_to_android_installer_451" formatted="false">"正在将已验证的 APK 交给 Android 安装服务"</string>
+    <string name="copy_health_medical_159" formatted="false">"健康医疗"</string>
+    <string name="copy_https_url_for_catalog_json_490" formatted="false">"目录 JSON 的 HTTPS 地址"</string>
+    <string name="copy_icon_source_97" formatted="false">"\n图标来源  "</string>
+    <string name="copy_ignored_286" formatted="false">"已忽略 "</string>
+    <string name="copy_images_20" formatted="false">" 张"</string>
+    <string name="copy_import_compatible_items_259" formatted="false">"导入兼容项"</string>
+    <string name="copy_import_entries_exceed_3000_261" formatted="false">"导入条目超过 3000"</string>
+    <string name="copy_import_file_is_too_large_or_empty_260" formatted="false">"导入文件过大或为空"</string>
+    <string name="copy_import_obtainium_257" formatted="false">"导入 Obtainium"</string>
+    <string name="copy_import_obtainium_config_258" formatted="false">"导入 Obtainium 配置"</string>
+    <string name="copy_import_preview_262" formatted="false">"导入预览"</string>
+    <string name="copy_imported_283" formatted="false">"已导入"</string>
+    <string name="copy_imported_apps_284" formatted="false">"已导入的应用"</string>
+    <string name="copy_incomplete_apk_stream_35" formatted="false">"APK 流不完整"</string>
+    <string name="copy_incomplete_files_628" formatted="false">"未完成的文件"</string>
+    <string name="copy_install_227" formatted="false">"安装"</string>
+    <string name="copy_install_caller_does_not_match_authorized_252" formatted="false">"安装调用者与授权应用不符"</string>
+    <string name="copy_install_confirmation_notifications_247" formatted="false">"安装确认通知"</string>
+    <string name="copy_install_group_size_limit_exceeded_249" formatted="false">"安装组大小超限"</string>
+    <string name="copy_install_local_file_245" formatted="false">"安装本地文件"</string>
+    <string name="copy_install_mode_246" formatted="false">"安装模式"</string>
+    <string name="copy_install_now_510" formatted="false">"立即安装"</string>
+    <string name="copy_install_record_deleted_272" formatted="false">"已删除该安装记录"</string>
+    <string name="copy_install_records_cleared_291" formatted="false">"已清空安装记录"</string>
+    <string name="copy_install_result_250" formatted="false">"安装结果"</string>
+    <string name="copy_install_selected_622" formatted="false">"安装所选"</string>
+    <string name="copy_install_selected_packages_623" formatted="false">"安装所选安装包"</string>
+    <string name="copy_install_source_permission_required_598" formatted="false">"需要安装来源授权"</string>
+    <string name="copy_install_unknown_apps_permission_244" formatted="false">"安装未知应用权限"</string>
+    <string name="copy_install_update_228" formatted="false">"安装与更新"</string>
+    <string name="copy_installation_blocked_by_system_check_unkn_251" formatted="false">"安装被系统阻止，请检查未知来源权限或系统策略"</string>
+    <string name="copy_installation_canceled_239" formatted="false">"安装已取消"</string>
+    <string name="copy_installation_canceled_can_reinstall_240" formatted="false">"安装已取消 · 可重新安装"</string>
+    <string name="copy_installation_conflict_check_installed_app_231" formatted="false">"安装冲突，请检查已安装应用签名与版本"</string>
+    <string name="copy_installation_failed_235" formatted="false">"安装失败"</string>
+    <string name="copy_installation_failed_236" formatted="false">"安装失败 · "</string>
+    <string name="copy_installation_failed_insufficient_device_s_238" formatted="false">"安装失败，设备存储空间不足"</string>
+    <string name="copy_installation_failed_retryable_237" formatted="false">"安装失败 · 可重试"</string>
+    <string name="copy_installation_succeeded_241" formatted="false">"安装成功"</string>
+    <string name="copy_installation_transfer_canceled_or_timed_o_230" formatted="false">"安装传输已取消或超时"</string>
+    <string name="copy_installed_280" formatted="false">"已安装 "</string>
+    <string name="copy_installed_6" formatted="false">" · 已安装"</string>
+    <string name="copy_installed_apps_281" formatted="false">"已安装应用"</string>
+    <string name="copy_installed_apps_on_device_413" formatted="false">"本机已安装应用"</string>
+    <string name="copy_installing_229" formatted="false">"安装中"</string>
+    <string name="copy_installing_449" formatted="false">"正在安装"</string>
+    <string name="copy_installing_450" formatted="false">"正在安装…"</string>
+    <string name="copy_invalid_apk_package_name_version_or_split_37" formatted="false">"APK 的包名、版本或 split 清单无效"</string>
+    <string name="copy_invalid_apks_density_49" formatted="false">"APKS 密度无效"</string>
+    <string name="copy_invalid_apks_standalone_artifact_descript_55" formatted="false">"APKS 独立制品描述有误"</string>
+    <string name="copy_invalid_apks_toc_pb_field_format_41" formatted="false">"APKS toc.pb 字段格式无效"</string>
+    <string name="copy_invalid_archive_artifact_size_317" formatted="false">"归档制品大小无效"</string>
+    <string name="copy_invalid_array_field_377" formatted="false">"无效数组字段 "</string>
+    <string name="copy_invalid_cache_format_13" formatted="false">" · 缓存格式无效"</string>
+    <string name="copy_invalid_certificate_format_564" formatted="false">"证书格式无效"</string>
+    <string name="copy_invalid_github_repository_62" formatted="false">"GitHub 仓库无效"</string>
+    <string name="copy_invalid_install_command_arguments_602" formatted="false">"非法安装命令参数"</string>
+    <string name="copy_invalid_install_group_parameters_248" formatted="false">"安装组参数无效"</string>
+    <string name="copy_invalid_numeric_field_376" formatted="false">"无效数字字段 "</string>
+    <string name="copy_invalid_or_duplicate_apks_artifact_path_45" formatted="false">"APKS 制品路径无效或重复"</string>
+    <string name="copy_invalid_or_duplicate_apks_module_name_51" formatted="false">"APKS 模块名无效或重复"</string>
+    <string name="copy_invalid_or_duplicate_package_name_375" formatted="false">"无效或重复包名"</string>
+    <string name="copy_invalid_package_name_188" formatted="false">"包名无效"</string>
+    <string name="copy_invalid_privileged_install_session_parame_486" formatted="false">"特权安装会话参数无效"</string>
+    <string name="copy_invalid_sha_256_fingerprint_76" formatted="false">"SHA-256 指纹无效"</string>
+    <string name="copy_invalid_source_id_416" formatted="false">"来源 ID 无效"</string>
+    <string name="copy_invalid_source_redirect_url_426" formatted="false">"来源跳转地址无效"</string>
+    <string name="copy_invalid_source_url_format_423" formatted="false">"来源地址格式无效"</string>
+    <string name="copy_invalid_subscription_generation_time_554" formatted="false">"订阅生成时间无效"</string>
+    <string name="copy_invalid_tencent_app_store_app_url_304" formatted="false">"应用宝应用地址无效"</string>
+    <string name="copy_invalid_tencent_app_store_version_309" formatted="false">"应用宝版本号无效"</string>
+    <string name="copy_invalid_text_field_378" formatted="false">"无效文本字段 "</string>
+    <string name="copy_invalid_verification_validity_period_609" formatted="false">"验证有效期无效"</string>
+    <string name="copy_invalid_vivo_app_url_128" formatted="false">"vivo 应用地址无效"</string>
+    <string name="copy_invalid_vivo_download_redirect_format_121" formatted="false">"vivo 下载跳转格式无效"</string>
+    <string name="copy_invalid_vivo_version_number_129" formatted="false">"vivo 版本号无效"</string>
+    <string name="copy_is_a_system_app_no_usable_root_access_det_131" formatted="false">"」是系统应用，当前设备未检测到可用的 Root 权限，无法卸载。"</string>
+    <string name="copy_is_already_in_the_download_and_install_li_19" formatted="false">" 已在下载与安装列表中"</string>
+    <string name="copy_items_28" formatted="false">" 项"</string>
+    <string name="copy_kept_last_available_catalog_92" formatted="false">"\n保留最后可用目录"</string>
+    <string name="copy_last_checked_104" formatted="false">"\n最近检查 "</string>
+    <string name="copy_last_checked_105" formatted="false">"\n最近检查  "</string>
+    <string name="copy_last_failure_103" formatted="false">"\n最近失败："</string>
+    <string name="copy_last_success_101" formatted="false">"\n最后成功 "</string>
+    <string name="copy_last_synced_132" formatted="false">"上次同步 "</string>
+    <string name="copy_last_verified_106" formatted="false">"\n最近验证  "</string>
+    <string name="copy_latest_version_102" formatted="false">"\n最新版本  "</string>
+    <string name="copy_latest_version_397" formatted="false">"最新版"</string>
+    <string name="copy_launch_notice_18" formatted="false">" 启动提醒"</string>
+    <string name="copy_lifestyle_487" formatted="false">"生活服务"</string>
+    <string name="copy_light_474" formatted="false">"浅色"</string>
+    <string name="copy_link_resolved_596" formatted="false">"链接已解析"</string>
+    <string name="copy_load_icons_and_screenshots_online_546" formatted="false">"联网加载图标与截图"</string>
+    <string name="copy_local_package_407" formatted="false">"本地安装包"</string>
+    <string name="copy_local_package_does_not_match_package_name_408" formatted="false">"本地安装包与包名不符"</string>
+    <string name="copy_local_package_file_does_not_exist_please_409" formatted="false">"本地安装包文件不存在，请重新下载"</string>
+    <string name="copy_local_package_signature_verification_fail_410" formatted="false">"本地安装包签名校验失败"</string>
+    <string name="copy_local_status_107" formatted="false">"\n本机状态  "</string>
+    <string name="copy_manage_517" formatted="false">"管理"</string>
+    <string name="copy_manage_built_in_github_live_catalog_custo_518" formatted="false">"管理内置 GitHub 实时目录、自定义订阅与导入"</string>
+    <string name="copy_manage_install_source_permissions_in_syst_221" formatted="false">"在系统设置中管理安装来源授权"</string>
+    <string name="copy_maps_navigation_222" formatted="false">"地图与出行"</string>
+    <string name="copy_missing_29" formatted="false">"/\n缺少 "</string>
+    <string name="copy_missing_archive_artifact_file_or_apk_coun_318" formatted="false">"归档制品文件缺失或 APK 数量超限"</string>
+    <string name="copy_missing_base_apk_539" formatted="false">"缺少 base APK"</string>
+    <string name="copy_missing_channel_certificate_fingerprint_p_544" formatted="false">"缺少渠道证书指纹，请先核对发布者的签名"</string>
+    <string name="copy_missing_channel_fingerprint_unable_to_ver_543" formatted="false">"缺少渠道指纹，无法验证 APK 版本"</string>
+    <string name="copy_missing_required_split_type_540" formatted="false">"缺少必需的 split 类型 "</string>
+    <string name="copy_missing_signature_evidence_545" formatted="false">"缺少签名证据"</string>
+    <string name="copy_missing_text_field_541" formatted="false">"缺少文本字段 "</string>
+    <string name="copy_missing_valid_android_package_name_542" formatted="false">"缺少有效 Android 包名"</string>
+    <string name="copy_music_603" formatted="false">"音乐"</string>
+    <string name="copy_must_be_a_boolean_21" formatted="false">" 必须为布尔值"</string>
+    <string name="copy_new_version_found_198" formatted="false">"发现新版本 "</string>
+    <string name="copy_news_reading_374" formatted="false">"新闻与阅读"</string>
+    <string name="copy_no_511" formatted="false">"第 "</string>
+    <string name="copy_no_active_or_pending_install_tasks_330" formatted="false">"当前暂无进行中或待安装的任务"</string>
+    <string name="copy_no_apks_variant_matching_device_abi_sdk_a_473" formatted="false">"没有与设备 ABI、SDK 和屏幕匹配的 APKS 变体"</string>
+    <string name="copy_no_apps_match_the_current_filter_332" formatted="false">"当前筛选下暂无应用"</string>
+    <string name="copy_no_apps_to_browse_391" formatted="false">"暂无可浏览的应用"</string>
+    <string name="copy_no_categories_390" formatted="false">"暂无分类"</string>
+    <string name="copy_no_completed_records_392" formatted="false">"暂无已完成记录"</string>
+    <string name="copy_no_matching_apps_found_400" formatted="false">"未找到匹配的应用"</string>
+    <string name="copy_no_readable_packages_found_629" formatted="false">"未找到可读取的安装包"</string>
+    <string name="copy_no_split_packages_compatible_with_device_472" formatted="false">"没有与设备 ABI 兼容的拆分包"</string>
+    <string name="copy_no_unique_or_universal_apk_in_github_rele_63" formatted="false">"GitHub 发布中没有唯一或通用 APK"</string>
+    <string name="copy_no_updates_available_329" formatted="false">"当前暂无可用更新"</string>
+    <string name="copy_no_web_browser_installed_on_device_558" formatted="false">"设备未安装网页浏览器"</string>
+    <string name="copy_none_389" formatted="false">"暂无"</string>
+    <string name="copy_not_allowed_398" formatted="false">"未允许"</string>
+    <string name="copy_not_installed_399" formatted="false">"未安装"</string>
+    <string name="copy_obb_not_ready_68" formatted="false">"OBB 未就绪"</string>
+    <string name="copy_obb_not_ready_required_directory_android_69" formatted="false">"OBB 未就绪。所需目录 Android/obb/"</string>
+    <string name="copy_obb_path_does_not_match_signed_apk_packag_70" formatted="false">"OBB 路径不匹配签名 APK 的包名 "</string>
+    <string name="copy_obb_with_the_same_name_already_exists_at_498" formatted="false">"目标已有同名 OBB，保留原文件"</string>
+    <string name="copy_obb_written_to_android_obb_67" formatted="false">"OBB 已写入 Android/obb/"</string>
+    <string name="copy_office_productivity_186" formatted="false">"办公效率"</string>
+    <string name="copy_official_direct_link_254" formatted="false">"官方直链"</string>
+    <string name="copy_offline_browsing_504" formatted="false">"离线浏览"</string>
+    <string name="copy_only_applies_to_apps_individually_enabled_150" formatted="false">"仅对详情页中已单独开启的应用生效"</string>
+    <string name="copy_only_scanned_packages_in_shared_storage_c_619" formatted="false">"只能删除扫描选中的共享存储安装包"</string>
+    <string name="copy_only_supports_https_apk_github_releases_t_151" formatted="false">"仅支持 HTTPS APK、GitHub Releases、应用宝与已知 vivo 地址"</string>
+    <string name="copy_open_336" formatted="false">"打开"</string>
+    <string name="copy_open_app_337" formatted="false">"打开应用"</string>
+    <string name="copy_operation_canceled_359" formatted="false">"操作已取消"</string>
+    <string name="copy_package_232" formatted="false">"安装包"</string>
+    <string name="copy_package_94" formatted="false">"\n包名："</string>
+    <string name="copy_package_contains_637" formatted="false">"；安装包包含："</string>
+    <string name="copy_package_file_does_not_exist_or_is_unreada_234" formatted="false">"安装包文件不存在或不可读取"</string>
+    <string name="copy_package_is_incompatible_with_the_device_s_620" formatted="false">"安装包与设备的 CPU 架构不兼容。设备支持："</string>
+    <string name="copy_package_is_incompatible_with_this_device_233" formatted="false">"安装包与设备不兼容"</string>
+    <string name="copy_package_name_187" formatted="false">"包名  "</string>
+    <string name="copy_package_name_189" formatted="false">"包名："</string>
+    <string name="copy_package_signature_conflict_kept_preferred_3" formatted="false">" · 同包名签名冲突，保留优先来源"</string>
+    <string name="copy_package_size_98" formatted="false">"\n安装包大小  "</string>
+    <string name="copy_packages_17" formatted="false">" 个安装包"</string>
+    <string name="copy_packages_will_be_signature_verified_one_b_621" formatted="false">"安装包会逐个验签，并按当前安装模式排队安装。"</string>
+    <string name="copy_path_moved_unreadable_or_outside_the_auth_584" formatted="false">"路径已移动、不可读取或超出授权目录"</string>
+    <string name="copy_pending_install_334" formatted="false">"待安装"</string>
+    <string name="copy_pending_or_incompatible_89" formatted="false">"\n\n待确认或不兼容 "</string>
+    <string name="copy_pending_refresh_333" formatted="false">"待刷新"</string>
+    <string name="copy_pending_verification_335" formatted="false">"待验证"</string>
+    <string name="copy_photography_design_349" formatted="false">"拍摄与设计"</string>
+    <string name="copy_please_enter_a_valid_6_digit_color_code_633" formatted="false">"请输入有效的六位颜色代码"</string>
+    <string name="copy_please_enter_content_580" formatted="false">"请输入内容"</string>
+    <string name="copy_please_use_the_vendor_installer_or_downlo_116" formatted="false">"\n请使用厂商安装器或应用内资源下载。"</string>
+    <string name="copy_preparing_download_171" formatted="false">"准备下载…"</string>
+    <string name="copy_project_604" formatted="false">"项目"</string>
+    <string name="copy_publisher_pending_verification_196" formatted="false">"发布者待核对"</string>
+    <string name="copy_publisher_sha_256_fingerprints_separated_431" formatted="false">"来自发布者的 SHA-256 指纹，多个用逗号分隔"</string>
+    <string name="copy_querying_github_releases_454" formatted="false">"正在查询 GitHub Releases…"</string>
+    <string name="copy_queued_354" formatted="false">"排队中"</string>
+    <string name="copy_queued_for_install_355" formatted="false">"排队安装中…"</string>
+    <string name="copy_queued_for_install_356" formatted="false">"排队等待安装"</string>
+    <string name="copy_read_1f_mb_292" formatted="false">"已读取 %.1f MB"</string>
+    <string name="copy_read_write_permission_not_granted_for_tar_404" formatted="false">"未获得目标 OBB 目录的读写授权"</string>
+    <string name="copy_reading_and_verifying_catalog_461" formatted="false">"正在读取并验证目录"</string>
+    <string name="copy_reading_catalog_463" formatted="false">"正在读取目录…"</string>
+    <string name="copy_reading_completed_records_460" formatted="false">"正在读取已完成记录…"</string>
+    <string name="copy_reading_configuration_and_comparing_sourc_464" formatted="false">"正在读取配置与比较来源"</string>
+    <string name="copy_reading_file_and_verifying_original_signa_462" formatted="false">"正在读取文件并验证原厂签名"</string>
+    <string name="copy_reading_installed_apps_459" formatted="false">"正在读取已安装应用…"</string>
+    <string name="copy_ready_to_import_203" formatted="false">"可导入 "</string>
+    <string name="copy_received_release_is_not_a_stable_release_363" formatted="false">"收到的发布不是正式版本"</string>
+    <string name="copy_records_does_not_affect_uninstalled_packa_22" formatted="false">" 条记录（不影响上方未安装的安装包）"</string>
+    <string name="copy_redirect_exceeds_allowed_source_scope_585" formatted="false">"跳转超出来源允许范围"</string>
+    <string name="copy_refresh_182" formatted="false">"刷新"</string>
+    <string name="copy_refresh_subscription_183" formatted="false">"刷新订阅"</string>
+    <string name="copy_reinstall_592" formatted="false">"重新安装"</string>
+    <string name="copy_release_history_197" formatted="false">"发布记录"</string>
+    <string name="copy_release_tag_95" formatted="false">"\n发布标签  "</string>
+    <string name="copy_remove_505" formatted="false">"移除"</string>
+    <string name="copy_remove_506" formatted="false">"移除 "</string>
+    <string name="copy_remove_imported_item_507" formatted="false">"移除导入项"</string>
+    <string name="copy_request_exceeds_allowed_source_scope_577" formatted="false">"请求超出来源允许范围"</string>
+    <string name="copy_request_permission_576" formatted="false">"请求授权"</string>
+    <string name="copy_requires_a_pre_release_or_non_https_sourc_599" formatted="false">"需要客户端未支持的预发布或非 HTTPS 来源策略"</string>
+    <string name="copy_requires_a_public_https_url_without_crede_600" formatted="false">"需要无凭据的公开 HTTPS 地址"</string>
+    <string name="copy_requires_su_on_the_device_permission_is_g_601" formatted="false">"需要设备已有 su。提交安装时由设备上的 Root 管理器授予权限。"</string>
+    <string name="copy_rescan_local_storage_593" formatted="false">"重新扫描本机存储"</string>
+    <string name="copy_response_too_large_or_empty_218" formatted="false">"响应过大或为空"</string>
+    <string name="copy_retry_594" formatted="false">"重试"</string>
+    <string name="copy_return_to_sourcestore_to_continue_system_587" formatted="false">"返回 SourceStore 前台可继续系统安装确认"</string>
+    <string name="copy_root_detected_a_risk_warning_will_be_show_290" formatted="false">"已检测到 Root：卸载系统应用前每次均会进行风险提醒"</string>
+    <string name="copy_root_is_not_available_on_this_device_you_560" formatted="false">"设备未提供 Root，仍可使用系统文件选择器授权目录"</string>
+    <string name="copy_root_not_authorized_or_directory_unreadab_74" formatted="false">"Root 未授权或目录不可读取"</string>
+    <string name="copy_root_not_detected_system_apps_can_only_be_401" formatted="false">"未检测到 Root：仅支持查看系统应用，不可卸载"</string>
+    <string name="copy_root_read_timed_out_check_authorization_o_75" formatted="false">"Root 读取超时，请检查授权或选择较小的目录"</string>
+    <string name="copy_root_uninstall_failed_72" formatted="false">"Root 卸载失败"</string>
+    <string name="copy_same_package_name_and_source_already_exis_278" formatted="false">"已存在同包名与来源，保留现有信任设置"</string>
+    <string name="copy_same_package_name_kept_preferred_source_4" formatted="false">" · 同包名，保留优先来源"</string>
+    <string name="copy_save_channel_fingerprint_157" formatted="false">"保存渠道指纹"</string>
+    <string name="copy_scan_device_storage_using_root_or_by_gran_155" formatted="false">"使用 Root 或授予文件访问权限扫描本机存储"</string>
+    <string name="copy_scan_limit_reached_8" formatted="false">" · 已达扫描上限"</string>
+    <string name="copy_scan_list_exceeded_size_limit_please_choo_338" formatted="false">"扫描列表超过大小上限，请选择较小的目录"</string>
+    <string name="copy_scan_packages_339" formatted="false">"扫描安装包"</string>
+    <string name="copy_scan_packages_in_local_storage_342" formatted="false">"扫描本机存储中的安装包"</string>
+    <string name="copy_scan_results_343" formatted="false">"扫描结果"</string>
+    <string name="copy_scan_with_root_156" formatted="false">"使用 Root 扫描"</string>
+    <string name="copy_scanning_packages_631" formatted="false">"正在扫描安装包…"</string>
+    <string name="copy_screenshots_311" formatted="false">"应用截图"</string>
+    <string name="copy_search_results_358" formatted="false">"搜索结果（"</string>
+    <string name="copy_select_all_614" formatted="false">"全选"</string>
+    <string name="copy_select_directory_636" formatted="false">"选择目录"</string>
+    <string name="copy_select_package_589" formatted="false">"选择安装包"</string>
+    <string name="copy_select_the_android_obb_subdirectory_match_581" formatted="false">"请选择安装包实际包名对应的 Android/obb 子目录"</string>
+    <string name="copy_selected_files_will_be_permanently_delete_624" formatted="false">"将永久删除所选文件，不会卸载已安装的应用。"</string>
+    <string name="copy_settings_not_applied_10" formatted="false">" · 未应用设置 "</string>
+    <string name="copy_shared_content_contains_no_readable_packa_172" formatted="false">"分享未包含可读取的安装包"</string>
+    <string name="copy_shizuku_authorization_unavailable_79" formatted="false">"Shizuku 授权不可用"</string>
+    <string name="copy_shizuku_authorization_unavailable_backgro_80" formatted="false">"Shizuku 授权不可用，后台安装暂停，可切回系统安装"</string>
+    <string name="copy_shizuku_install_enabled_277" formatted="false">"已启用 Shizuku 安装"</string>
+    <string name="copy_shizuku_install_returned_no_result_77" formatted="false">"Shizuku 安装无结果"</string>
+    <string name="copy_shizuku_install_service_not_ready_switch_78" formatted="false">"Shizuku 安装服务未就绪，请切换系统安装后重试"</string>
+    <string name="copy_shizuku_not_authorized_install_mode_can_b_83" formatted="false">"Shizuku 未授权，安装模式可在设置中切换"</string>
+    <string name="copy_shizuku_permission_unavailable_re_authori_84" formatted="false">"Shizuku 权限不可用，请重新授权或切换系统安装"</string>
+    <string name="copy_shizuku_root_service_enabled_275" formatted="false">"已启用 Shizuku Root 服务"</string>
+    <string name="copy_shizuku_service_or_authorization_expired_81" formatted="false">"Shizuku 服务或授权失效，请重新授权或切换系统安装"</string>
+    <string name="copy_shizuku_shell_or_root_service_85" formatted="false">"Shizuku（Shell 或 Root 服务）"</string>
+    <string name="copy_shizuku_shell_service_enabled_276" formatted="false">"已启用 Shizuku Shell 服务"</string>
+    <string name="copy_shopping_payments_582" formatted="false">"购物与支付"</string>
+    <string name="copy_signature_changed_or_unknown_catalog_inst_516" formatted="false">"签名变更或未知签名，已拒绝目录安装"</string>
+    <string name="copy_signature_mismatch_cannot_overwrite_direc_515" formatted="false">"签名不一致，无法直接覆盖"</string>
+    <string name="copy_signature_sha_256_113" formatted="false">"\n签名 SHA-256\n"</string>
+    <string name="copy_signing_certificate_sha_256_114" formatted="false">"\n签名证书 SHA-256\n"</string>
+    <string name="copy_signing_certificate_sha_256_not_configure_99" formatted="false">"\n尚未配置签名证书 SHA-256"</string>
+    <string name="copy_silently_check_for_sourcestore_updates_on_471" formatted="false">"每次打开应用时静默检查 SourceStore 新版本"</string>
+    <string name="copy_simplified_chinese_639" formatted="false">"简体中文"</string>
+    <string name="copy_social_messaging_503" formatted="false">"社交通讯"</string>
+    <string name="copy_source_available_421" formatted="false">"来源可用 · "</string>
+    <string name="copy_source_conflict_420" formatted="false">"来源冲突"</string>
+    <string name="copy_source_conflict_for_the_same_package_name_207" formatted="false">"同包名来源冲突，保留当前来源"</string>
+    <string name="copy_source_icon_image_format_is_not_supported_422" formatted="false">"来源图标图片格式不受支持"</string>
+    <string name="copy_source_metadata_returned_a_version_number_419" formatted="false">"来源元数据返回了低于已验证版本的版本号"</string>
+    <string name="copy_source_must_use_a_public_domain_430" formatted="false">"来源需使用公开域名"</string>
+    <string name="copy_source_resolved_to_a_non_public_address_425" formatted="false">"来源解析到非公网地址"</string>
+    <string name="copy_source_returned_an_apk_lower_than_the_ver_429" formatted="false">"来源返回低于已验证版本的 APK"</string>
+    <string name="copy_source_returned_http_428" formatted="false">"来源返回 HTTP "</string>
+    <string name="copy_source_temporarily_unavailable_424" formatted="false">"来源暂不可用"</string>
+    <string name="copy_source_temporarily_unavailable_kept_avail_110" formatted="false">"\n来源暂不可用，已保留可用版本 · "</string>
+    <string name="copy_source_url_109" formatted="false">"\n来源地址  "</string>
+    <string name="copy_sources_licenses_418" formatted="false">"来源与许可"</string>
+    <string name="copy_sourcestore_auto_updated_to_86" formatted="false">"SourceStore 已自动更新至 "</string>
+    <string name="copy_sourcestore_default_612" formatted="false">"SourceStore 默认"</string>
+    <string name="copy_split_package_is_missing_parent_or_requir_347" formatted="false">"拆分包缺少所属或依赖组件 "</string>
+    <string name="copy_split_package_name_version_or_signature_m_345" formatted="false">"拆分包的包名、版本或签名不一致"</string>
+    <string name="copy_split_package_requires_android_api_348" formatted="false">"拆分包要求 Android API "</string>
+    <string name="copy_start_shizuku_and_grant_permission_to_sou_574" formatted="false">"请启动 Shizuku 并授予 SourceStore 权限，或切回系统安装。"</string>
+    <string name="copy_start_shizuku_with_userservice_support_fi_572" formatted="false">"请先启动支持 UserService 的 Shizuku，再返回授权"</string>
+    <string name="copy_storage_read_permission_not_granted_unabl_403" formatted="false">"未获得存储读取权限，无法扫描本机存储"</string>
+    <string name="copy_submitted_to_system_installer_288" formatted="false">"已提交给系统安装器"</string>
+    <string name="copy_submitting_to_system_installer_you_can_ca_453" formatted="false">"正在提交系统安装服务，可在系统确认界面取消"</string>
+    <string name="copy_subscription_check_complete_553" formatted="false">"订阅检查完成"</string>
+    <string name="copy_subscription_identity_changed_or_an_older_556" formatted="false">"订阅身份变化或返回了较旧目录"</string>
+    <string name="copy_subscription_refresh_failed_keeping_avail_552" formatted="false">"订阅刷新失败，保留可用缓存 · "</string>
+    <string name="copy_subscription_signature_changed_or_version_555" formatted="false">"订阅签名变化或版本回退 "</string>
+    <string name="copy_subscriptions_550" formatted="false">"订阅"</string>
+    <string name="copy_subscriptions_imports_551" formatted="false">"订阅与导入"</string>
+    <string name="copy_supports_apk_apks_xapk_apkm_360" formatted="false">"支持 APK、APKS、XAPK、APKM"</string>
+    <string name="copy_supports_apps_json_v2_and_legacy_formats_362" formatted="false">"支持 apps.json、v2 与旧版格式"</string>
+    <string name="copy_supports_catalog_v1_json_urls_361" formatted="false">"支持 Catalog v1 JSON 地址"</string>
+    <string name="copy_switch_back_to_system_installer_175" formatted="false">"切回系统安装"</string>
+    <string name="copy_switch_to_shizuku_or_root_install_mode_to_597" formatted="false">"需切换为 Shizuku 或 Root 安装模式后方可启用"</string>
+    <string name="copy_sync_built_in_catalog_210" formatted="false">"同步内置目录"</string>
+    <string name="copy_sync_built_in_catalog_now_509" formatted="false">"立即同步内置目录"</string>
+    <string name="copy_sync_github_catalog_and_check_installed_a_209" formatted="false">"同步 GitHub 目录并核对本机已安装应用版本"</string>
+    <string name="copy_synced_274" formatted="false">"已同步"</string>
+    <string name="copy_synced_from_github_269" formatted="false">"已从 GitHub 同步 "</string>
+    <string name="copy_system_519" formatted="false">"系统"</string>
+    <string name="copy_system_app_526" formatted="false">"系统应用 ("</string>
+    <string name="copy_system_app_527" formatted="false">"系统应用 · "</string>
+    <string name="copy_system_app_info_529" formatted="false">"系统应用信息"</string>
+    <string name="copy_system_app_installed_528" formatted="false">"系统应用 · 已安装 "</string>
+    <string name="copy_system_did_not_return_an_install_session_534" formatted="false">"系统未返回安装会话 ID · "</string>
+    <string name="copy_system_does_not_provide_a_details_page_fo_533" formatted="false">"系统未提供此应用的详情页"</string>
+    <string name="copy_system_does_not_provide_a_file_management_532" formatted="false">"系统未提供文件管理授权页，改用 Root 扫描本机存储"</string>
+    <string name="copy_system_does_not_provide_an_install_source_531" formatted="false">"系统未提供安装来源授权页面"</string>
+    <string name="copy_system_does_not_provide_an_uninstall_scre_530" formatted="false">"系统未提供卸载界面"</string>
+    <string name="copy_system_does_not_support_all_files_access_521" formatted="false">"系统不支持所有文件访问授权"</string>
+    <string name="copy_system_install_call_timed_out_525" formatted="false">"系统安装调用超时"</string>
+    <string name="copy_system_install_confirmation_523" formatted="false">"系统安装确认"</string>
+    <string name="copy_system_install_confirmation_notifications_285" formatted="false">"已开启系统安装确认通知"</string>
+    <string name="copy_system_language_641" formatted="false">"跟随系统语言"</string>
+    <string name="copy_system_packageinstaller_520" formatted="false">"系统 PackageInstaller"</string>
+    <string name="copy_system_smart_devices_522" formatted="false">"系统与智能设备"</string>
+    <string name="copy_tap_to_continue_installation_483" formatted="false">"点按以继续安装"</string>
+    <string name="copy_tasks_15" formatted="false">" 个任务"</string>
+    <string name="copy_tasks_in_progress_or_pending_install_view_16" formatted="false">" 个任务进行中或待安装 · 查看已完成记录"</string>
+    <string name="copy_tencent_app_store_300" formatted="false">"应用宝"</string>
+    <string name="copy_tencent_app_store_did_not_provide_package_305" formatted="false">"应用宝未提供该应用的安装包元数据"</string>
+    <string name="copy_tencent_app_store_did_not_return_a_usable_307" formatted="false">"应用宝未返回可用图标地址"</string>
+    <string name="copy_tencent_app_store_did_not_return_valid_ap_308" formatted="false">"应用宝未返回有效应用信息"</string>
+    <string name="copy_tencent_app_store_metadata_returned_a_dif_301" formatted="false">"应用宝元数据返回了其他应用"</string>
+    <string name="copy_tencent_app_store_public_details_302" formatted="false">"应用宝公开详情"</string>
+    <string name="copy_tencent_app_store_returned_an_unrecognize_310" formatted="false">"应用宝返回了无法识别的 APK 下载位置"</string>
+    <string name="copy_the_built_in_catalog_is_based_on_china_ob_168" formatted="false">"内置目录基于 China-Obtainium-Apps（MIT），支持联网从 GitHub 实时更新并保留本地全量兜底，优先使用应用宝分发渠道，辅以 vivo 应用商店与官方直链。SourceStore 在设备端完整核对 APK 包名、版本与签名证书。"</string>
+    <string name="copy_the_file_provider_did_not_delete_this_pac_627" formatted="false">"文件提供方未删除该安装包"</string>
+    <string name="copy_the_new_version_s_signing_certificate_doe_373" formatted="false">"新版本签名证书与当前已安装的 SourceStore 不一致，系统不允许直接覆盖安装。请前往发布页手动处理或卸载后安装。"</string>
+    <string name="copy_the_subscription_url_and_local_cache_for_265" formatted="false">"将移除订阅地址和该目录的本地缓存。"</string>
+    <string name="copy_theme_appearance_149" formatted="false">"主题外观"</string>
+    <string name="copy_theme_color_613" formatted="false">"主题色"</string>
+    <string name="copy_third_party_components_material_component_91" formatted="false">"\n\n第三方组件（Material Components、AndroidX、Glide、OkHttp、AOSP apksig、Shizuku）遵循各自的开源许可协议。"</string>
+    <string name="copy_this_action_requires_an_internet_connecti_469" formatted="false">"此操作需要联网"</string>
+    <string name="copy_this_apk_version_does_not_match_the_verif_569" formatted="false">"该版本 APK 与已验证制品摘要不符"</string>
+    <string name="copy_this_install_session_includes_108" formatted="false">"\n本次安装会话包含 "</string>
+    <string name="copy_this_path_is_not_within_shared_storage_570" formatted="false">"该路径不在共享存储内"</string>
+    <string name="copy_this_release_does_not_include_a_directly_566" formatted="false">"该发布版本未附带可直接下载的 APK 文件"</string>
+    <string name="copy_this_source_id_is_already_used_by_the_bui_568" formatted="false">"该来源 ID 已由内置目录使用"</string>
+    <string name="copy_to_change_the_channel_fingerprint_delete_225" formatted="false">"如需更换渠道指纹，请删除该导入项并重新添加"</string>
+    <string name="copy_toc_pb_does_not_match_signed_apk_package_118" formatted="false">"toc.pb 与签名 APK 包名不符"</string>
+    <string name="copy_toc_pb_does_not_match_signed_apk_split_id_119" formatted="false">"toc.pb 与签名 APK 的 split ID 不符"</string>
+    <string name="copy_too_many_catalog_entries_494" formatted="false">"目录条目过多"</string>
+    <string name="copy_too_many_source_redirects_427" formatted="false">"来源跳转次数过多"</string>
+    <string name="copy_total_164" formatted="false">"共 "</string>
+    <string name="copy_total_326" formatted="false">"当前共 "</string>
+    <string name="copy_track_only_1" formatted="false">" · 仅跟踪"</string>
+    <string name="copy_try_chinese_name_full_pinyin_initials_e_g_565" formatted="false">"试试中文名、拼音全拼、首字母缩写（如 wx / zfb）或包名"</string>
+    <string name="copy_trying_a_compatible_source_with_the_same_642" formatted="false">"正在尝试同签名的备用来源…"</string>
+    <string name="copy_ui_animations_489" formatted="false">"界面动效"</string>
+    <string name="copy_unable_to_access_shared_storage_sdcard_384" formatted="false">"无法访问共享存储分区 /sdcard"</string>
+    <string name="copy_unable_to_check_target_directory_382" formatted="false">"无法检查目标目录"</string>
+    <string name="copy_unable_to_identify_split_purpose_385" formatted="false">"无法识别 split 用途 "</string>
+    <string name="copy_unable_to_open_app_right_now_314" formatted="false">"应用暂时无法打开"</string>
+    <string name="copy_unable_to_open_system_install_confirmatio_524" formatted="false">"系统安装确认无法打开，请从安装记录检查结果"</string>
+    <string name="copy_unable_to_parse_latest_github_release_tag_383" formatted="false">"无法解析最新 GitHub 版本标签"</string>
+    <string name="copy_unable_to_read_catalog_from_github_379" formatted="false">"无法从 GitHub 读取目录"</string>
+    <string name="copy_unable_to_read_current_version_387" formatted="false">"无法读取当前版本"</string>
+    <string name="copy_unable_to_read_file_388" formatted="false">"无法读取文件"</string>
+    <string name="copy_unable_to_read_sourcestore_github_release_386" formatted="false">"无法读取 SourceStore 的 GitHub 发布版本"</string>
+    <string name="copy_unable_to_reliably_match_config_split_381" formatted="false">"无法可靠匹配配置 split "</string>
+    <string name="copy_unable_to_uninstall_system_app_380" formatted="false">"无法卸载系统应用"</string>
+    <string name="copy_uninstall_190" formatted="false">"卸载"</string>
+    <string name="copy_uninstall_191" formatted="false">"卸载 "</string>
+    <string name="copy_uninstall_app_192" formatted="false">"卸载应用"</string>
+    <string name="copy_uninstall_root_195" formatted="false">"卸载（Root）"</string>
+    <string name="copy_uninstall_system_app_193" formatted="false">"卸载系统应用"</string>
+    <string name="copy_uninstall_system_app_root_194" formatted="false">"卸载系统应用（Root）"</string>
+    <string name="copy_uninstalled_273" formatted="false">"已卸载 "</string>
+    <string name="copy_uninstalled_system_app_via_root_293" formatted="false">"已通过 Root 卸载系统应用："</string>
+    <string name="copy_uninstalling_448" formatted="false">"正在卸载 "</string>
+    <string name="copy_uninstalling_system_apps_pm_uninstall_use_88" formatted="false">"\n\n卸载系统应用（pm uninstall --user 0）可能导致系统功能缺失、界面崩溃甚至无法正常启动。每次卸载系统应用前请务必确认该应用可安全移除。"</string>
+    <string name="copy_uninstalling_via_root_465" formatted="false">"正在通过 Root 卸载 "</string>
+    <string name="copy_unknown_402" formatted="false">"未知"</string>
+    <string name="copy_unknown_apks_abi_code_40" formatted="false">"APKS ABI 编号未知"</string>
+    <string name="copy_unpacked_archive_size_limit_exceeded_322" formatted="false">"归档解包体积超限"</string>
+    <string name="copy_unrecognized_obtainium_export_structure_405" formatted="false">"未识别 Obtainium 导出结构"</string>
+    <string name="copy_unsafe_archive_path_323" formatted="false">"归档路径不安全"</string>
+    <string name="copy_unsupported_apk_size_33" formatted="false">"APK 大小不受支持"</string>
+    <string name="copy_unsupported_apks_artifact_type_43" formatted="false">"APKS 制品类型不受支持"</string>
+    <string name="copy_unsupported_apks_module_type_53" formatted="false">"APKS 模块类型超出支持范围"</string>
+    <string name="copy_unsupported_catalog_version_147" formatted="false">"不支持的目录版本"</string>
+    <string name="copy_unsupported_format_141" formatted="false">"不支持此格式"</string>
+    <string name="copy_unsupported_format_142" formatted="false">"不支持此格式 · "</string>
+    <string name="copy_unsupported_format_archive_may_be_encrypt_145" formatted="false">"不支持此格式，归档可能加密、损坏或包含不安全路径"</string>
+    <string name="copy_unsupported_format_no_readable_apk_in_arc_144" formatted="false">"不支持此格式，归档内没有可读的 APK"</string>
+    <string name="copy_unsupported_format_please_select_an_apk_a_143" formatted="false">"不支持此格式。请选择 APK、APKS、XAPK 或普通 ZIP 格式的 APKM"</string>
+    <string name="copy_unsupported_obtainium_export_version_71" formatted="false">"Obtainium 导出版本超出支持范围"</string>
+    <string name="copy_unsupported_package_format_140" formatted="false">"不支持此安装包格式"</string>
+    <string name="copy_unsupported_source_url_or_type_146" formatted="false">"不支持的来源地址或类型"</string>
+    <string name="copy_unsupported_tencent_app_store_icon_source_303" formatted="false">"应用宝图标来源不受支持"</string>
+    <string name="copy_unsupported_vivo_icon_source_123" formatted="false">"vivo 图标来源不受支持"</string>
+    <string name="copy_updatable_apps_204" formatted="false">"可更新应用"</string>
+    <string name="copy_updatable_to_2" formatted="false">" · 可更新至 "</string>
+    <string name="copy_update_393" formatted="false">"更新"</string>
+    <string name="copy_update_package_name_does_not_match_curren_395" formatted="false">"更新包名与当前应用不一致："</string>
+    <string name="copy_update_package_size_is_not_supported_396" formatted="false">"更新安装包大小不受支持"</string>
+    <string name="copy_update_policy_track_version_only_100" formatted="false">"\n更新策略  仅跟踪版本"</string>
+    <string name="copy_update_sourcestore_394" formatted="false">"更新 SourceStore "</string>
+    <string name="copy_user_apps_488" formatted="false">"用户应用 ("</string>
+    <string name="copy_valid_root_permission_not_granted_on_devi_559" formatted="false">"设备未授予有效 Root 权限"</string>
+    <string name="copy_verified_295" formatted="false">"已验证 · "</string>
+    <string name="copy_verified_apk_294" formatted="false">"已验证 APK "</string>
+    <string name="copy_verified_authorize_shizuku_then_tap_insta_298" formatted="false">"已验证 · 请先授权 Shizuku 后点击安装"</string>
+    <string name="copy_verified_grant_unknown_sources_permission_297" formatted="false">"已验证 · 请先授予未知来源权限后点击安装"</string>
+    <string name="copy_verified_packages_on_device_414" formatted="false">"本机已验证安装包"</string>
+    <string name="copy_verified_pending_install_296" formatted="false">"已验证 · 待安装"</string>
+    <string name="copy_verify_436" formatted="false">"核对"</string>
+    <string name="copy_verify_channel_fingerprint_438" formatted="false">"核对渠道指纹"</string>
+    <string name="copy_verify_publisher_certificate_437" formatted="false">"核对发布者证书"</string>
+    <string name="copy_verifying_package_467" formatted="false">"正在验证安装包…"</string>
+    <string name="copy_verifying_package_name_and_signature_455" formatted="false">"正在核对包名与签名…"</string>
+    <string name="copy_verifying_signature_606" formatted="false">"验签中"</string>
+    <string name="copy_verifying_signature_607" formatted="false">"验签中…"</string>
+    <string name="copy_verifying_subscription_url_468" formatted="false">"正在验证订阅地址"</string>
+    <string name="copy_version_111" formatted="false">"\n版本 "</string>
+    <string name="copy_version_484" formatted="false">"版本 "</string>
+    <string name="copy_version_tag_must_use_vmajor_minor_patch_485" formatted="false">"版本标签须采用 v主版本.次版本.修订号"</string>
+    <string name="copy_video_548" formatted="false">"视频"</string>
+    <string name="copy_view_432" formatted="false">"查看"</string>
+    <string name="copy_view_catalog_repository_435" formatted="false">"查看目录仓库"</string>
+    <string name="copy_view_details_in_store_220" formatted="false">"在商店中查看详情"</string>
+    <string name="copy_view_downloads_pending_installs_and_compl_434" formatted="false">"查看正在下载、待安装任务与已完成记录"</string>
+    <string name="copy_view_install_history_630" formatted="false">"查看安装记录"</string>
+    <string name="copy_view_source_conflict_433" formatted="false">"查看来源冲突"</string>
+    <string name="copy_vivo_app_store_126" formatted="false">"vivo 应用商店"</string>
+    <string name="copy_vivo_app_store_public_details_127" formatted="false">"vivo 应用商店公开详情"</string>
+    <string name="copy_vivo_download_api_did_not_return_a_valid_120" formatted="false">"vivo 下载接口未返回有效跳转，HTTP "</string>
+    <string name="copy_vivo_metadata_returned_a_different_app_122" formatted="false">"vivo 元数据返回了其他应用"</string>
+    <string name="copy_vivo_official_website_124" formatted="false">"vivo 官网"</string>
+    <string name="copy_vivo_official_website_distribution_channe_125" formatted="false">"vivo 官网分发渠道暂不可用"</string>
+    <string name="copy_vivo_returned_an_unrecognized_apk_downloa_130" formatted="false">"vivo 返回了无法识别的 APK 下载位置"</string>
+    <string name="copy_waiting_for_system_install_confirmation_512" formatted="false">"等待系统安装确认"</string>
+    <string name="copy_waiting_for_system_install_confirmation_513" formatted="false">"等待系统安装确认…"</string>
+    <string name="copy_warning_about_to_uninstall_a_system_app_549" formatted="false">"警告：即将卸载系统应用"</string>
+    <string name="copy_what_s_new_90" formatted="false">"\n\n更新内容：\n"</string>
+    <string name="copy_will_uninstall_via_root_266" formatted="false">"将通过 Root 权限卸载 "</string>
+    <string name="copy_write_failed_93" formatted="false">"\n写入失败 · "</string>
+    <string name="copy_xapk_contains_more_than_two_obbs_cannot_r_87" formatted="false">"XAPK 含超过两个 OBB，无法可靠匹配资源"</string>
+    <string name="copy_you_are_attempting_to_uninstall_a_system_154" formatted="false">"你正在尝试使用 Root 权限卸载系统应用：\n\n"</string>
+    <string name="copy_you_can_add_sources_in_subscriptions_impo_202" formatted="false">"可在订阅与导入中添加来源"</string>
+    <string name="copy_you_can_continue_browsing_the_locally_cac_205" formatted="false">"可继续离线浏览本地缓存目录。联网后重试。"</string>
+    <string name="copy_you_can_re_enable_the_built_in_subscripti_206" formatted="false">"可重新开启内置订阅，或添加自定义订阅"</string>
+    <string name="copy_you_can_switch_back_to_system_installer_i_96" formatted="false">"\n可在设置中切回系统安装"</string>
+    <string name="download_tasks" formatted="false">"下载与安装"</string>
+    <string name="nav_categories" formatted="false">"分类"</string>
+    <string name="nav_home" formatted="false">"首页"</string>
+    <string name="nav_management" formatted="false">"管理"</string>
+    <string name="search_apps" formatted="false">"搜索应用、拼音、首字母或包名"</string>
+    <string name="settings" formatted="false">"设置"</string>
+    <string name="source_evidence" formatted="false">"来源与签名"</string>
+    <string name="copy_alternate_incompatible">备用来源也无法提供兼容安装包</string>
+</resources>

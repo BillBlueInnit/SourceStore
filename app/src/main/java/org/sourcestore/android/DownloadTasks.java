@@ -50,6 +50,7 @@ final class DownloadTasks {
     private final ExecutorService installer = Executors.newSingleThreadExecutor();
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
     private final LinkedHashMap<String, Task> tasks = new LinkedHashMap<>();
+    private final AbiAlternates abiAlternates = new AbiAlternates();
     private final ArrayDeque<String> installQueue = new ArrayDeque<>();
     private String activeInstallId;
     private Runnable listener;
@@ -171,10 +172,24 @@ final class DownloadTasks {
             }
             discardTaskFiles(existing);
         }
-        Task task = new Task(app, install, Phase.TRANSFERRING, "准备下载…");
+        Task task = new Task(app, install, Phase.TRANSFERRING, UiText.get(R.string.copy_preparing_download_171, "准备下载…"));
         tasks.put(id, task);
         changed();
         workers.execute(() -> download(task));
+        return true;
+    }
+
+    boolean enqueueLocal(Apks.Prepared prepared, String name) {
+        var apk = prepared.base();
+        if (tasks.containsKey(apk.packageName())) return false;
+        var app = new Catalog.App(apk.packageName(), name, "system", "", "local-scan", "",
+                apk.versionName(), apk.versionCode(), apk.certificates(), "", "", null, null);
+        var task = new Task(app, true, Phase.READY, UiText.get(R.string.copy_verified_pending_install_296, "已验证 · 待安装"));
+        task.prepared = prepared;
+        task.versionLabel = apk.versionName();
+        tasks.put(task.id, task);
+        update(task, Phase.READY, UiText.get(R.string.copy_verified_pending_install_296, "已验证 · 待安装") + versionSuffix(task), "", 100, true);
+        enqueueInstall(task.id);
         return true;
     }
 
@@ -202,7 +217,7 @@ final class DownloadTasks {
         if (task == null || !task.hasApkFile()) return;
         if (task.state.phase() == Phase.INSTALLING || task.state.phase() == Phase.QUEUED) return;
         if (!installQueue.contains(packageName)) installQueue.addLast(packageName);
-        update(task, Phase.QUEUED, "排队等待安装" + versionSuffix(task), "", 100, true);
+        update(task, Phase.QUEUED, UiText.get(R.string.copy_queued_for_install_356, "排队等待安装") + versionSuffix(task), "", 100, true);
         pumpInstallQueue();
     }
 
@@ -219,11 +234,11 @@ final class DownloadTasks {
                     persistAsync();
                     changed();
                 } else if (cancelled) {
-                    update(task, Phase.CANCELLED, "安装已取消 · 可重新安装" + versionSuffix(task),
+                    update(task, Phase.CANCELLED, UiText.get(R.string.copy_installation_canceled_can_reinstall_240, "安装已取消 · 可重新安装") + versionSuffix(task),
                             "", 100, task.hasApkFile());
                     persistAsync();
                 } else {
-                    String msg = (result == null || result.isEmpty()) ? "安装失败 · 可重试" : result;
+                    String msg = (result == null || result.isEmpty()) ? UiText.get(R.string.copy_installation_failed_retryable_237, "安装失败 · 可重试") : result;
                     update(task, Phase.FAILED, msg, "", 100, task.hasApkFile());
                     persistAsync();
                 }
@@ -241,14 +256,14 @@ final class DownloadTasks {
             var mode = PrivilegedInstall.mode(store);
             if (!modeReadyForInstall(mode)) {
                 String hint = mode == PrivilegedInstall.Mode.SHIZUKU
-                        ? "已验证 · 请先授权 Shizuku 后点击安装"
-                        : "已验证 · 请先授予未知来源权限后点击安装";
+                        ? UiText.get(R.string.copy_verified_authorize_shizuku_then_tap_insta_298, "已验证 · 请先授权 Shizuku 后点击安装")
+                        : UiText.get(R.string.copy_verified_grant_unknown_sources_permission_297, "已验证 · 请先授予未知来源权限后点击安装");
                 update(task, Phase.READY, hint + versionSuffix(task), "", 100, true);
                 persistAsync();
                 continue;
             }
             activeInstallId = nextId;
-            String label = mode == PrivilegedInstall.Mode.SYSTEM ? "等待系统安装确认…" : "正在自动安装…";
+            String label = mode == PrivilegedInstall.Mode.SYSTEM ? UiText.get(R.string.copy_waiting_for_system_install_confirmation_513, "等待系统安装确认…") : UiText.get(R.string.copy_auto_installing_458, "正在自动安装…");
             update(task, Phase.INSTALLING, label + versionSuffix(task), "", -1, true);
             installer.execute(() -> runInstall(task, mode));
             return;
@@ -257,15 +272,15 @@ final class DownloadTasks {
 
     private void runInstall(Task task, PrivilegedInstall.Mode mode) {
         try {
-            available(task.app);
+            if (!"local-scan".equals(task.app.sourceType())) available(task.app);
             Apks.Prepared prepared = task.prepared;
             if (prepared == null) {
                 File stage = task.stageDir;
                 File apk = stage == null ? null : new File(stage, "base.apk");
-                if (apk == null || !apk.isFile()) throw new IOException("本地安装包文件不存在，请重新下载");
+                if (apk == null || !apk.isFile()) throw new IOException(UiText.get(R.string.copy_local_package_file_does_not_exist_please_409, "本地安装包文件不存在，请重新下载"));
                 Apks.Part part = Apks.inspect(store.context, apk);
-                if (!part.packageName().equals(task.app.packageName())) throw new IOException("本地安装包与包名不符");
-                if (!Apks.matchesChannel(task.app.certificates(), part)) throw new IOException("本地安装包签名校验失败");
+                if (!part.packageName().equals(task.app.packageName())) throw new IOException(UiText.get(R.string.copy_local_package_does_not_match_package_name_408, "本地安装包与包名不符"));
+                if (!Apks.matchesChannel(task.app.certificates(), part)) throw new IOException(UiText.get(R.string.copy_local_package_signature_verification_fail_410, "本地安装包签名校验失败"));
                 prepared = new Apks.Prepared(stage, List.of(part), "", part.versionName());
                 task.prepared = prepared;
             }
@@ -299,12 +314,33 @@ final class DownloadTasks {
         try {
             Files.createDirectories(downloadsDir.toPath());
             var selected = available(task.app);
-            prepared = Apks.download(store.context, StoreRepository.withVersionFloor(selected, store.probe(selected)),
-                    task.transfer, downloadsDir, () -> main.post(() ->
-                            update(task, Phase.VERIFYING, "正在核对包名与签名…", "", -1, false)));
+            var alternate = abiAlternates.find(store.context, selected);
+            var device = LocalFiles.device(store.context);
+            var downloadSource = AbiAlternates.preferKnownCompatible(selected, alternate, device.abis()) ? alternate : selected;
+            Runnable verifying = () -> main.post(() ->
+                    update(task, Phase.VERIFYING, UiText.get(R.string.copy_verifying_package_name_and_signature_455, "正在核对包名与签名…"), "", -1, false));
+            try {
+                prepared = Apks.download(store.context, StoreRepository.withVersionFloor(downloadSource, store.probe(downloadSource)),
+                        task.transfer, downloadsDir, verifying);
+            } catch (SplitSelector.IncompatibleAbi incompatible) {
+                if (alternate == null || downloadSource == alternate) throw incompatible;
+                task.transfer.ensureActive();
+                main.post(() -> update(task, Phase.TRANSFERRING, UiText.get(R.string.copy_trying_a_compatible_source_with_the_same_642, "正在尝试同签名的备用来源…"), "", -1, false));
+                try {
+                    prepared = Apks.download(store.context, StoreRepository.withVersionFloor(alternate, store.probe(alternate)),
+                            task.transfer, downloadsDir, verifying);
+                    downloadSource = alternate;
+                } catch (IOException unavailable) {
+                    task.transfer.ensureActive();
+                    incompatible.addSuppressed(unavailable);
+                    throw new IOException(incompatible.getMessage() + "\n"
+                            + UiText.get(R.string.copy_alternate_incompatible, "备用来源也无法提供兼容安装包"), incompatible);
+                }
+            }
             task.transfer.ensureActive();
-            store.verified(selected, prepared, started);
-            String version = prepared.base().versionName() + "（" + prepared.base().versionCode() + "）";
+            store.verified(downloadSource, prepared, started);
+            String version = prepared.base().versionName() + "（" + prepared.base().versionCode() + "）"
+                    + (downloadSource == selected ? "" : " · " + downloadSource.sourceType());
             var result = prepared;
             main.post(() -> {
                 if (tasks.get(task.id) != task || task.transferCancelled()) {
@@ -313,7 +349,7 @@ final class DownloadTasks {
                     task.prepared = result;
                     task.stageDir = result.stage();
                     task.versionLabel = version;
-                    update(task, Phase.READY, "已验证 · " + version, "", 100, true);
+                    update(task, Phase.READY, UiText.get(R.string.copy_verified_295, "已验证 · ") + version, "", 100, true);
                     persistAsync();
                     if (autoInstallEnabled() && modeReadyForInstall(PrivilegedInstall.mode(store))) {
                         enqueueInstall(task.id);
@@ -321,7 +357,7 @@ final class DownloadTasks {
                 } else {
                     disk.execute(() -> Apks.discard(result.stage()));
                     task.versionLabel = version;
-                    update(task, Phase.CHECKED, "已验证 · " + version, "", 100, false);
+                    update(task, Phase.CHECKED, UiText.get(R.string.copy_verified_295, "已验证 · ") + version, "", 100, false);
                 }
             });
         } catch (Exception error) {
@@ -360,7 +396,7 @@ final class DownloadTasks {
                 } catch (RuntimeException ignored) { }
                 String ver = entry.versionLabel() == null ? "" : entry.versionLabel();
                 String summary = (entry.summary() == null || entry.summary().isEmpty())
-                        ? (phase == Phase.CANCELLED ? "安装已取消 · 可重新安装" : "已验证 · 待安装") + (ver.isEmpty() ? "" : " · " + ver)
+                        ? (phase == Phase.CANCELLED ? UiText.get(R.string.copy_installation_canceled_can_reinstall_240, "安装已取消 · 可重新安装") : UiText.get(R.string.copy_verified_pending_install_296, "已验证 · 待安装")) + (ver.isEmpty() ? "" : " · " + ver)
                         : entry.summary();
                 Task t = new Task(entry.app(), true, phase, summary);
                 t.stageDir = stage;
@@ -396,7 +432,7 @@ final class DownloadTasks {
                     || p == Phase.INSTALLING || (p == Phase.FAILED && t.hasApkFile())) {
                 Phase savedPhase = (p == Phase.QUEUED || p == Phase.INSTALLING) ? Phase.READY : p;
                 String savedSummary = (p == Phase.QUEUED || p == Phase.INSTALLING)
-                        ? "已验证 · 待安装" + versionSuffix(t)
+                        ? UiText.get(R.string.copy_verified_pending_install_296, "已验证 · 待安装") + versionSuffix(t)
                         : t.state.summary();
                 snapshot.add(new PersistedEntry(t.app, t.stageDir.getName(), t.versionLabel,
                         savedPhase.name(), savedSummary));
@@ -425,7 +461,7 @@ final class DownloadTasks {
                 && Signatures.matches(selected.certificates(), app.certificates());
         if (selected == null || (!sameKey && !sameTrustedSigner)
                 || imported != null && imported.trackOnly) {
-            throw new IOException("目录来源已更改，请从目录重新打开");
+            throw new IOException(UiText.get(R.string.copy_catalog_source_changed_please_reopen_from_495, "目录来源已更改，请从目录重新打开"));
         }
         return selected;
     }

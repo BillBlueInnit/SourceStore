@@ -107,19 +107,19 @@ public final class Updates {
         try {
             var old = store.probe(app);
             long known = Math.max(old.versionCode, app.versionCode());
-            if (!app.trusted()) throw new IOException("缺少渠道指纹，无法验证 APK 版本");
+            if (!app.trusted()) throw new IOException(UiText.get(R.string.copy_missing_channel_fingerprint_unable_to_ver_543, "缺少渠道指纹，无法验证 APK 版本"));
             if (!force && (app.sourceType().equals("tencent") || app.sourceType().equals("vivo"))) {
                 var metadata = app.sourceType().equals("tencent")
                         ? Sources.tencentMetadata(app, transfer)
                         : Sources.vivoMetadata(app, transfer);
-                if (metadata.versionCode() < known) throw new IOException("来源元数据返回了低于已验证版本的版本号");
+                if (metadata.versionCode() < known) throw new IOException(UiText.get(R.string.copy_source_metadata_returned_a_version_number_419, "来源元数据返回了低于已验证版本的版本号"));
                 var installed = Apks.installed(store.context, app.packageName(), 0);
                 boolean pendingAuto = installed != null && known > Apks.code(installed) && background
                         && store.preferences.getBoolean(StoreRepository.AUTO_ENABLED, false)
                         && store.selected(app) && store.wifiAllowed();
                 if (metadata.versionCode() == known && !pendingAuto) {
                     store.checked(app, started, "");
-                    return "当前已是已验证版本 " + known;
+                    return UiText.get(R.string.copy_already_on_verified_version_327, "当前已是已验证版本 ") + known;
                 }
             }
             prepared = Apks.download(store.context, StoreRepository.withVersionFloor(app, old), transfer);
@@ -128,14 +128,14 @@ public final class Updates {
                 transfer.ensureActive();
                 var mode = PrivilegedInstall.mode(store);
                 if (mode == PrivilegedInstall.Mode.SHIZUKU && !PrivilegedInstall.shizukuGranted()) {
-                    throw new IOException("Shizuku 授权不可用，后台安装暂停，可切回系统安装");
+                    throw new IOException(UiText.get(R.string.copy_shizuku_authorization_unavailable_backgro_80, "Shizuku 授权不可用，后台安装暂停，可切回系统安装"));
                 }
                 if (mode != PrivilegedInstall.Mode.SYSTEM) {
                     InstallEngine.submit(store, prepared, mode, null);
                     handedOff = true;
                 }
             }
-            return "已验证 APK " + prepared.base().versionName() + "（" + prepared.base().versionCode() + "）";
+            return UiText.get(R.string.copy_verified_apk_294, "已验证 APK ") + prepared.base().versionName() + "（" + prepared.base().versionCode() + "）";
         } catch (Exception error) {
             if (!transfer.cancelled()) store.checked(app, started, MainActivity.message(error));
             throw error;

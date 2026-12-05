@@ -9,6 +9,10 @@ import android.view.animation.PathInterpolator;
 
 /** Material Design 3 motion curves, device corner detection, and predictive back geometry. */
 final class Motion {
+    static final int SHARED_ENTER_MS = 300;
+    static final int SHARED_EXIT_MS = 250;
+    static final int SETTLE_MS = 230;
+    static final Interpolator SETTLE = new android.view.animation.OvershootInterpolator(0.55f);
     static final Interpolator EMPHASIZED_DECELERATE = new PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f);
     static final Interpolator EMPHASIZED_ACCELERATE = new PathInterpolator(0.3f, 0.0f, 0.8f, 0.15f);
     static final Interpolator PREDICTIVE_BACK = new PathInterpolator(0.1f, 0.1f, 0.0f, 1.0f);
@@ -23,6 +27,24 @@ final class Motion {
 
     static float progress(float raw) {
         return PREDICTIVE_BACK.getInterpolation(Math.max(0f, Math.min(1f, raw)));
+    }
+
+    static float mix(float from, float to, float progress) { return from + (to - from) * progress; }
+
+    static boolean enabled(android.content.Context context) {
+        return StoreRepository.preferences(context).getBoolean(Management.MOTION, true)
+                && android.animation.ValueAnimator.areAnimatorsEnabled();
+    }
+
+    static void spatialSpring(boolean entering, java.util.function.Consumer<Float> frame, Runnable finish) {
+        var value = new androidx.dynamicanimation.animation.FloatValueHolder(0f);
+        var spring = new androidx.dynamicanimation.animation.SpringAnimation(value);
+        spring.setSpring(new androidx.dynamicanimation.animation.SpringForce(1f)
+                .setStiffness(entering ? 380f : 520f).setDampingRatio(entering ? 0.94f : 0.88f));
+        spring.setMinimumVisibleChange(0.002f);
+        spring.addUpdateListener((animation, position, velocity) -> frame.accept(position));
+        spring.addEndListener((animation, cancelled, position, velocity) -> finish.run());
+        spring.start();
     }
 
     /** Returns the device's physical rounded screen corner radius in pixels, or 0 if unavailable/square. */

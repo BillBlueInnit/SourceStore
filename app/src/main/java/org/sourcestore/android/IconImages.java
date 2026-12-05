@@ -68,6 +68,7 @@ final class IconImages {
     }
 
     static void applyRoundedShape(View view) {
+        if (view instanceof RoundedArtworkView) return;
         if (view.getOutlineProvider() != ROUNDED_ICON) view.setOutlineProvider(ROUNDED_ICON);
         if (!view.getClipToOutline()) view.setClipToOutline(true);
     }
@@ -183,13 +184,13 @@ final class IconImages {
     static String attribution(Context context, Catalog.App app, boolean remote) {
         var installed = Apks.installed(context, app.packageName(), 0);
         if (installed != null && installed.applicationInfo != null && installed.applicationInfo.icon != 0) {
-            return "本机已安装应用";
+            return UiText.get(R.string.copy_installed_apps_on_device_413, "本机已安装应用");
         }
-        if (archiveIcon(context, app).isFile()) return "本机已验证安装包";
+        if (archiveIcon(context, app).isFile()) return UiText.get(R.string.copy_verified_packages_on_device_414, "本机已验证安装包");
         if (remote && app.icon() != null) return app.icon().attribution() + " · " + app.icon().license();
-        if (remote && "tencent".equals(app.sourceType())) return "应用宝公开详情";
-        if (remote && "vivo".equals(app.sourceType())) return "vivo 应用商店公开详情";
-        return "默认名称图标";
+        if (remote && "tencent".equals(app.sourceType())) return UiText.get(R.string.copy_tencent_app_store_public_details_302, "应用宝公开详情");
+        if (remote && "vivo".equals(app.sourceType())) return UiText.get(R.string.copy_vivo_app_store_public_details_127, "vivo 应用商店公开详情");
+        return UiText.get(R.string.copy_default_name_icon_610, "默认名称图标");
     }
 
     // Save identification artwork only after the source APK passes all checks.
@@ -340,7 +341,7 @@ final class IconImages {
             bounds.inJustDecodeBounds = true;
             android.graphics.BitmapFactory.decodeByteArray(image, 0, image.length, bounds);
             if (bounds.outWidth < 1 || bounds.outHeight < 1 || bounds.outWidth > 2048 || bounds.outHeight > 2048) {
-                throw new IOException("来源图标图片格式不受支持");
+                throw new IOException(UiText.get(R.string.copy_source_icon_image_format_is_not_supported_422, "来源图标图片格式不受支持"));
             }
             return image;
         }

@@ -4,7 +4,7 @@
     android:clickable="true" android:focusable="true" app:cardCornerRadius="@dimen/corner_card" app:strokeWidth="0dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
         android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="15dp" android:paddingBottom="7dp">
-        <ImageView android:id="@+id/icon" android:layout_width="54dp" android:layout_height="54dp"
+        <org.sourcestore.android.RoundedArtworkView android:id="@+id/icon" android:layout_width="54dp" android:layout_height="54dp"
             android:background="@drawable/bg_app_icon"
             android:importantForAccessibility="no" android:scaleType="centerCrop"/>
         <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"

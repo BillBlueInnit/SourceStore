@@ -8,7 +8,7 @@
         android:orientation="vertical" android:padding="14dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal">
-            <ImageView android:id="@+id/icon" android:layout_width="48dp" android:layout_height="48dp"
+            <org.sourcestore.android.RoundedArtworkView android:id="@+id/icon" android:layout_width="48dp" android:layout_height="48dp"
                 android:background="@drawable/bg_app_icon" android:scaleType="centerCrop"
                 android:importantForAccessibility="no"/>
             <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
@@ -31,6 +31,7 @@
         <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" app:trackThickness="4dp" app:trackCornerRadius="2dp"
+            app:trackStopIndicatorSize="0dp"
             android:visibility="gone"/>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

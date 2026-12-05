@@ -51,12 +51,12 @@ final class StoreRelease {
             var data = Catalog.JSON.fromJson(new String(body, StandardCharsets.UTF_8), JsonObject.class);
             boolean stable = data != null && data.has("draft") && !data.get("draft").getAsBoolean()
                     && data.has("prerelease") && !data.get("prerelease").getAsBoolean();
-            if (!stable) throw new IllegalArgumentException("收到的发布不是正式版本");
+            if (!stable) throw new IllegalArgumentException(UiText.get(R.string.copy_received_release_is_not_a_stable_release_363, "收到的发布不是正式版本"));
             String tag = Catalog.string(data, "tag_name");
             String link = Catalog.string(data, "html_url");
             var address = Network.https(link);
             if (!address.host().equals("github.com") || !link.startsWith(RELEASES + "/tag/")) {
-                throw new IllegalArgumentException("GitHub 返回的版本链接无法确认");
+                throw new IllegalArgumentException(UiText.get(R.string.copy_cannot_verify_release_url_returned_by_git_66, "GitHub 返回的版本链接无法确认"));
             }
             String notes = data.has("body") && data.get("body").isJsonPrimitive() ? data.get("body").getAsString().trim() : "";
             String apkUrl = "";
@@ -83,14 +83,14 @@ final class StoreRelease {
             }
             return new Release(tag, link, notes, apkUrl, apkName, apkSize, compare(tag, installed) > 0);
         } catch (RuntimeException error) {
-            throw new IOException("无法读取 SourceStore 的 GitHub 发布版本", error);
+            throw new IOException(UiText.get(R.string.copy_unable_to_read_sourcestore_github_release_386, "无法读取 SourceStore 的 GitHub 发布版本"), error);
         }
     }
 
     private static Release checkViaHtml(String installed, Network.Transfer transfer) throws IOException {
         String redirected = Network.redirect(RELEASES + "/latest", transfer);
         Matcher tagMatch = TAG_FROM_URL.matcher(redirected);
-        if (!tagMatch.find()) throw new IOException("无法解析最新 GitHub 版本标签");
+        if (!tagMatch.find()) throw new IOException(UiText.get(R.string.copy_unable_to_parse_latest_github_release_tag_383, "无法解析最新 GitHub 版本标签"));
         String tag = tagMatch.group(1);
         String page = RELEASES + "/tag/" + tag;
         String apkUrl = "";
@@ -115,7 +115,7 @@ final class StoreRelease {
 
     static Apks.Prepared downloadAndPrepare(Context context, Release release, Network.Transfer transfer) throws Exception {
         if (release == null || release.apkUrl().isEmpty()) {
-            throw new IOException("该发布版本未附带可直接下载的 APK 文件");
+            throw new IOException(UiText.get(R.string.copy_this_release_does_not_include_a_directly_566, "该发布版本未附带可直接下载的 APK 文件"));
         }
         File stage = Apks.newStage(context);
         try {
@@ -123,13 +123,13 @@ final class StoreRelease {
             try (var response = Network.open(release.apkUrl(), StoreRelease::allowedDownloadHost, transfer, "SourceStore/0.6.0");
                  var output = Files.newOutputStream(file.toPath())) {
                 var body = response.body();
-                if (body == null || body.contentLength() > Network.MAX_APK) throw new IOException("更新安装包大小不受支持");
+                if (body == null || body.contentLength() > Network.MAX_APK) throw new IOException(UiText.get(R.string.copy_update_package_size_is_not_supported_396, "更新安装包大小不受支持"));
                 Network.copy(body.byteStream(), output, Network.MAX_APK, transfer, body.contentLength());
             }
             transfer.ensureActive();
             Apks.Part part = Apks.inspect(context, file);
             if (!part.packageName().equals(context.getPackageName())) {
-                throw new IOException("更新包名与当前应用不一致：" + part.packageName());
+                throw new IOException(UiText.get(R.string.copy_update_package_name_does_not_match_curren_395, "更新包名与当前应用不一致：") + part.packageName());
             }
             PackageInfo installed = Apks.installed(context, context.getPackageName(),
                     android.os.Build.VERSION.SDK_INT >= 28
@@ -137,14 +137,14 @@ final class StoreRelease {
                             : android.content.pm.PackageManager.GET_SIGNATURES);
             if (installed != null) {
                 if (part.versionCode() < Apks.code(installed)) {
-                    throw new IOException("下载版本低于当前已安装版本，已拒绝降级");
+                    throw new IOException(UiText.get(R.string.copy_downloaded_version_is_lower_than_installe_138, "下载版本低于当前已安装版本，已拒绝降级"));
                 }
                 List<String> pins = Apks.installedSigners(installed);
                 boolean certMatches = Signatures.matches(pins, part.certificates())
                         || (android.os.Build.VERSION.SDK_INT >= 28 && pins.size() == 1 && part.certificates().size() == 1
                         && part.previousSigners().contains(pins.get(0)));
                 if (!certMatches) {
-                    throw new SignatureConflictException("新版本签名证书与当前已安装的 SourceStore 不一致，系统不允许直接覆盖安装。请前往发布页手动处理或卸载后安装。");
+                    throw new SignatureConflictException(UiText.get(R.string.copy_the_new_version_s_signing_certificate_doe_373, "新版本签名证书与当前已安装的 SourceStore 不一致，系统不允许直接覆盖安装。请前往发布页手动处理或卸载后安装。"));
                 }
             }
             return new Apks.Prepared(stage, List.of(part), "", release.version());
@@ -174,7 +174,7 @@ final class StoreRelease {
 
     private static List<Integer> parts(String value) {
         var version = STABLE.matcher(value);
-        if (!version.matches()) throw new IllegalArgumentException("版本标签须采用 v主版本.次版本.修订号");
+        if (!version.matches()) throw new IllegalArgumentException(UiText.get(R.string.copy_version_tag_must_use_vmajor_minor_patch_485, "版本标签须采用 v主版本.次版本.修订号"));
         return List.of(Integer.parseInt(version.group(1)), Integer.parseInt(version.group(2)), Integer.parseInt(version.group(3)));
     }
 }

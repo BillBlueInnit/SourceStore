@@ -11,17 +11,17 @@ final class Signatures {
     private Signatures() {}
 
     static String fingerprint(String value) {
-        if (value == null) throw new IllegalArgumentException("证书指纹为空");
+        if (value == null) throw new IllegalArgumentException(UiText.get(R.string.copy_certificate_fingerprint_is_empty_562, "证书指纹为空"));
         String normalized = value.trim().toLowerCase(Locale.ROOT);
         if (!normalized.matches("[a-f0-9]{64}|(?:[a-f0-9]{2}:){31}[a-f0-9]{2}")) {
-            throw new IllegalArgumentException("SHA-256 指纹无效");
+            throw new IllegalArgumentException(UiText.get(R.string.copy_invalid_sha_256_fingerprint_76, "SHA-256 指纹无效"));
         }
         return normalized.replace(":", "");
     }
 
     static List<String> normalize(Collection<String> values) {
         if (values == null || values.isEmpty() || values.size() > 16) {
-            throw new IllegalArgumentException("缺少签名证据");
+            throw new IllegalArgumentException(UiText.get(R.string.copy_missing_signature_evidence_545, "缺少签名证据"));
         }
         TreeSet<String> sorted = new TreeSet<>();
         for (String value : values) sorted.add(fingerprint(value));

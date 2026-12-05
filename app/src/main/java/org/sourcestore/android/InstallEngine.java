@@ -17,13 +17,13 @@ final class InstallEngine {
         var row = new StoreDb.InstallLog();
         row.id = installId;
         row.packageName = prepared.base().packageName();
-        row.mode = mode.label;
-        row.result = mode == PrivilegedInstall.Mode.SYSTEM ? "等待系统安装确认" : "正在安装";
+        row.mode = mode.label();
+        row.result = mode == PrivilegedInstall.Mode.SYSTEM ? UiText.get(R.string.copy_waiting_for_system_install_confirmation_512, "等待系统安装确认") : UiText.get(R.string.copy_installing_449, "正在安装");
         row.startedAt = System.currentTimeMillis();
         row.pending = true;
         store.db.runInTransaction(() -> {
             if (store.dao.pendingInstall(row.packageName, row.startedAt - DAY) != null) {
-                throw new IllegalStateException("该应用已有安装会话，请在系统安装器中完成或取消后重试");
+                throw new IllegalStateException(UiText.get(R.string.copy_an_install_session_already_exists_for_thi_567, "该应用已有安装会话，请在系统安装器中完成或取消后重试"));
             }
             store.dao.startInstall(row);
         });
@@ -33,10 +33,10 @@ final class InstallEngine {
                 return;
             }
             PrivilegedInstall.install(store.context, prepared, mode);
-            finish(store, row.id, prepared.stage().getAbsolutePath(), true, false, "安装成功", prepared.note(), obb);
+            finish(store, row.id, prepared.stage().getAbsolutePath(), true, false, UiText.get(R.string.copy_installation_succeeded_241, "安装成功"), prepared.note(), obb);
         } catch (Exception error) {
-            String result = "安装失败 · " + MainActivity.message(error);
-            if (mode != PrivilegedInstall.Mode.SYSTEM) result += "\n可在设置中切回系统安装";
+            String result = UiText.get(R.string.copy_installation_failed_236, "安装失败 · ") + MainActivity.message(error);
+            if (mode != PrivilegedInstall.Mode.SYSTEM) result += UiText.get(R.string.copy_you_can_switch_back_to_system_installer_i_96, "\n可在设置中切回系统安装");
             store.dao.endInstall(row.id, result, false);
             throw new IOException(result, error);
         }

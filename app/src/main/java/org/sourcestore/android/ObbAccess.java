@@ -32,21 +32,21 @@ final class ObbAccess {
             var children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id);
             var existing = new java.util.HashSet<String>();
             try (var cursor = resolver.query(children, new String[]{"_display_name"}, null, null, null)) {
-                if (cursor == null) throw new IOException("无法检查目标目录");
+                if (cursor == null) throw new IOException(UiText.get(R.string.copy_unable_to_check_target_directory_382, "无法检查目标目录"));
                 while (cursor.moveToNext()) existing.add(cursor.getString(0));
             }
             for (File obb : obbs) {
-                if (existing.contains(obb.getName())) throw new IOException("目标已有同名 OBB，保留原文件");
+                if (existing.contains(obb.getName())) throw new IOException(UiText.get(R.string.copy_obb_with_the_same_name_already_exists_at_498, "目标已有同名 OBB，保留原文件"));
                 var dest = DocumentsContract.createDocument(resolver, dir, "application/octet-stream", obb.getName());
-                if (dest == null) throw new IOException("文件提供方拒绝创建 OBB");
+                if (dest == null) throw new IOException(UiText.get(R.string.copy_file_provider_refused_to_create_obb_369, "文件提供方拒绝创建 OBB"));
                 created.add(dest);
-                if (!obb.getName().equals(LocalFiles.name(context, dest))) throw new IOException("文件提供方更改了 OBB 文件名");
+                if (!obb.getName().equals(LocalFiles.name(context, dest))) throw new IOException(UiText.get(R.string.copy_file_provider_changed_the_obb_filename_370, "文件提供方更改了 OBB 文件名"));
                 try (var input = Files.newInputStream(obb.toPath());
                      var out = Objects.requireNonNull(resolver.openOutputStream(dest, "w"))) {
                     Network.copy(input, out, ZipGuard.MAX_EXPANDED, new Network.Transfer(null), obb.length());
                 }
             }
-            return "OBB 已写入 Android/obb/" + packageName + "/";
+            return UiText.get(R.string.copy_obb_written_to_android_obb_67, "OBB 已写入 Android/obb/") + packageName + "/";
         } catch (Exception error) {
             for (Uri file : created) {
                 try {
@@ -55,7 +55,7 @@ final class ObbAccess {
                     // Provider may have revoked write access during the operation.
                 }
             }
-            return note + "\n写入失败 · " + MainActivity.message(error);
+            return note + UiText.get(R.string.copy_write_failed_93, "\n写入失败 · ") + MainActivity.message(error);
         }
     }
 }

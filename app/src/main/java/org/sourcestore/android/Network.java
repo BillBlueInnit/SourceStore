@@ -70,7 +70,7 @@ final class Network {
         }
 
         void ensureActive() throws InterruptedIOException {
-            if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedIOException("操作已取消");
+            if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedIOException(UiText.get(R.string.copy_operation_canceled_359, "操作已取消"));
         }
 
         boolean cancelled() { return cancelled; }
@@ -96,7 +96,7 @@ final class Network {
                 || value.indexOf('\\') >= 0 || value.chars().anyMatch(c -> c <= 32 || c == 127)
                 || value.indexOf('@', "https://".length()) >= 0 && value.substring("https://".length()).split("/", 2)[0].contains("@")
                 || parsed.host().endsWith(".localhost") || parsed.host().endsWith(".local")) {
-            throw new IllegalArgumentException("需要无凭据的公开 HTTPS 地址");
+            throw new IllegalArgumentException(UiText.get(R.string.copy_requires_a_public_https_url_without_crede_600, "需要无凭据的公开 HTTPS 地址"));
         }
         return parsed;
     }
@@ -112,7 +112,7 @@ final class Network {
                     : (first & 0xe0) != 0x20;
             if (special || ip.isAnyLocalAddress() || ip.isLoopbackAddress() || ip.isLinkLocalAddress()
                     || ip.isSiteLocalAddress() || ip.isMulticastAddress()) {
-                throw new UnknownHostException("来源解析到非公网地址");
+                throw new UnknownHostException(UiText.get(R.string.copy_source_resolved_to_a_non_public_address_425, "来源解析到非公网地址"));
             }
         }
         return addresses;
@@ -121,7 +121,7 @@ final class Network {
     private static Response once(HttpUrl url, Transfer transfer, String userAgent) throws IOException {
         // Reject IP literals because OkHttp may skip a DNS callback for them.
         if (url.host().matches("[0-9.]+") || url.host().contains(":")) {
-            throw new IOException("来源需使用公开域名");
+            throw new IOException(UiText.get(R.string.copy_source_must_use_a_public_domain_430, "来源需使用公开域名"));
         }
         var request = new Request.Builder().url(url)
                 .header("User-Agent", userAgent).header("Accept-Encoding", "identity").build();
@@ -135,10 +135,10 @@ final class Network {
         try (Response response = once(url, transfer, "SourceStore/0.1")) {
             String location = response.header("Location");
             if (!REDIRECT.contains(response.code()) || location == null) {
-                throw new IOException("vivo 下载接口未返回有效跳转，HTTP " + response.code());
+                throw new IOException(UiText.get(R.string.copy_vivo_download_api_did_not_return_a_valid_120, "vivo 下载接口未返回有效跳转，HTTP ") + response.code());
             }
             HttpUrl next = url.resolve(location);
-            if (next == null) throw new IOException("vivo 下载跳转格式无效");
+            if (next == null) throw new IOException(UiText.get(R.string.copy_invalid_vivo_download_redirect_format_121, "vivo 下载跳转格式无效"));
             return next.toString();
         }
     }
@@ -146,20 +146,20 @@ final class Network {
     static Response open(String value, Predicate<String> allowed, Transfer transfer, String userAgent) throws IOException {
         HttpUrl url = https(value);
         for (int i = 0; i <= 6; i++) {
-            if (!allowed.test(url.host())) throw new IOException("跳转超出来源允许范围");
+            if (!allowed.test(url.host())) throw new IOException(UiText.get(R.string.copy_redirect_exceeds_allowed_source_scope_585, "跳转超出来源允许范围"));
             Response response = once(url, transfer, userAgent);
             if (response.code() == 200) return response;
             try (response) {
                 String location = response.header("Location");
                 if (!REDIRECT.contains(response.code()) || location == null) {
-                    throw new IOException("来源返回 HTTP " + response.code());
+                    throw new IOException(UiText.get(R.string.copy_source_returned_http_428, "来源返回 HTTP ") + response.code());
                 }
                 var next = url.resolve(location);
-                if (next == null) throw new IOException("来源跳转地址无效");
+                if (next == null) throw new IOException(UiText.get(R.string.copy_invalid_source_redirect_url_426, "来源跳转地址无效"));
                 url = https(next.toString(), true);
             }
         }
-        throw new IOException("来源跳转次数过多");
+        throw new IOException(UiText.get(R.string.copy_too_many_source_redirects_427, "来源跳转次数过多"));
     }
 
     static byte[] bytes(String url, Predicate<String> allowed, Transfer transfer, String agent, int limit)
@@ -167,7 +167,7 @@ final class Network {
         try (Response response = open(url, allowed, transfer, agent);
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             var body = response.body();
-            if (body == null || body.contentLength() > limit) throw new IOException("响应过大或为空");
+            if (body == null || body.contentLength() > limit) throw new IOException(UiText.get(R.string.copy_response_too_large_or_empty_218, "响应过大或为空"));
             copy(body.byteStream(), output, limit, transfer, -1, false);
             return output.toByteArray();
         }
@@ -176,9 +176,9 @@ final class Network {
     static byte[] postJson(String value, String payload, Predicate<String> allowed, Transfer transfer, String agent,
                            int limit) throws IOException {
         HttpUrl url = https(value);
-        if (!allowed.test(url.host())) throw new IOException("请求超出来源允许范围");
+        if (!allowed.test(url.host())) throw new IOException(UiText.get(R.string.copy_request_exceeds_allowed_source_scope_577, "请求超出来源允许范围"));
         if (url.host().matches("[0-9.]+") || url.host().contains(":")) {
-            throw new IOException("来源需使用公开域名");
+            throw new IOException(UiText.get(R.string.copy_source_must_use_a_public_domain_430, "来源需使用公开域名"));
         }
         var request = new Request.Builder().url(url)
                 .header("User-Agent", agent).header("Accept-Encoding", "identity")
@@ -186,9 +186,9 @@ final class Network {
         var call = HTTP.newCall(request);
         transfer.start(call);
         try (Response response = call.execute(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            if (response.code() != 200) throw new IOException("来源返回 HTTP " + response.code());
+            if (response.code() != 200) throw new IOException(UiText.get(R.string.copy_source_returned_http_428, "来源返回 HTTP ") + response.code());
             var body = response.body();
-            if (body == null || body.contentLength() > limit) throw new IOException("响应过大或为空");
+            if (body == null || body.contentLength() > limit) throw new IOException(UiText.get(R.string.copy_response_too_large_or_empty_218, "响应过大或为空"));
             copy(body.byteStream(), output, limit, transfer, -1, false);
             return output.toByteArray();
         }
@@ -206,7 +206,7 @@ final class Network {
         for (int read; (read = in.read(buffer)) != -1;) {
             transfer.ensureActive();
             total += read;
-            if (total > limit) throw new IOException("文件超过大小限制");
+            if (total > limit) throw new IOException(UiText.get(R.string.copy_file_exceeds_size_limit_372, "文件超过大小限制"));
             out.write(buffer, 0, read);
             long now = android.os.SystemClock.elapsedRealtime();
             if (reportProgress && transfer.progress != null && (now - reported >= 180 || total == length)) {
@@ -215,7 +215,7 @@ final class Network {
             }
         }
         transfer.ensureActive();
-        if (length >= 0 && total != length) throw new IOException("下载文件不完整");
+        if (length >= 0 && total != length) throw new IOException(UiText.get(R.string.copy_downloaded_file_is_incomplete_137, "下载文件不完整"));
         return total;
     }
 }

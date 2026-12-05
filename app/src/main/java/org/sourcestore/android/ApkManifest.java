@@ -21,7 +21,7 @@ final class ApkManifest {
         try (var zip = new ZipFile(file)) {
             var manifest = zip.getEntry("AndroidManifest.xml");
             if (manifest == null || manifest.getSize() < 1 || manifest.getSize() > Catalog.LIMIT) {
-                throw new IOException("APK 缺少有效 AndroidManifest.xml");
+                throw new IOException(UiText.get(R.string.copy_apk_is_missing_a_valid_androidmanifest_xm_38, "APK 缺少有效 AndroidManifest.xml"));
             }
             try (var input = zip.getInputStream(manifest); var output = new ByteArrayOutputStream()) {
                 Network.copy(input, output, Catalog.LIMIT, new Network.Transfer(null), manifest.getSize());
@@ -30,10 +30,8 @@ final class ApkManifest {
             var entries = zip.entries();
             while (entries.hasMoreElements()) {
                 String path = entries.nextElement().getName();
-                if (path.startsWith("lib/") && path.endsWith(".so")) {
-                    int slash = path.indexOf('/', 4);
-                    if (slash > 4) abis.add(path.substring(4, slash));
-                }
+                String abi = nativeAbi(path);
+                if (abi != null) abis.add(abi);
             }
         }
 
@@ -76,11 +74,20 @@ final class ApkManifest {
         }
         if (!Catalog.packageName(packageName) || version <= 0 || !split.matches("[A-Za-z0-9_.]*")
                 || !owner.matches("[A-Za-z0-9_.]*") || split.equals(owner) && !split.isEmpty()) {
-            throw new IOException("APK 的包名、版本或 split 清单无效");
+            throw new IOException(UiText.get(R.string.copy_invalid_apk_package_name_version_or_split_37, "APK 的包名、版本或 split 清单无效"));
         }
         return new Identity(packageName, version, name, new SplitSelector.Manifest(split, owner, feature,
                 requiresSplits, Set.copyOf(dependencies), Set.copyOf(requiredTypes), Set.copyOf(providedTypes),
                 Set.copyOf(abis), sdk));
+    }
+
+    static String nativeAbi(String entry) {
+        if (!entry.startsWith("lib/") || !entry.endsWith(".so")) return null;
+        int separator = entry.indexOf('/', 4);
+        if (separator < 5 || entry.indexOf('/', separator + 1) >= 0) return null;
+        String abi = entry.substring(4, separator);
+        String name = entry.substring(separator + 1);
+        return SplitSelector.ABIS.contains(abi) && name.startsWith("lib") && name.length() > 6 ? abi : null;
     }
 
     private static void addTypes(Set<String> output, String value) {

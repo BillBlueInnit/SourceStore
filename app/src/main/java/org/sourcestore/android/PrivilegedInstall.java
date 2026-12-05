@@ -19,9 +19,15 @@ import rikka.shizuku.Shizuku;
 
 final class PrivilegedInstall {
     enum Mode {
-        SYSTEM("系统"), SHIZUKU("Shizuku"), ROOT("Root");
-        final String label;
-        Mode(String label) { this.label = label; }
+        SYSTEM, SHIZUKU, ROOT;
+
+        String label() {
+            return switch (this) {
+                case SYSTEM -> UiText.get(R.string.copy_system_519, "系统");
+                case SHIZUKU -> "Shizuku";
+                case ROOT -> "Root";
+            };
+        }
     }
 
     private static final Object SHIZUKU_LOCK = new Object();
@@ -57,7 +63,7 @@ final class PrivilegedInstall {
             }
             return;
         }
-        if (!shizukuGranted()) throw new IOException("Shizuku 权限不可用，请重新授权或切换系统安装");
+        if (!shizukuGranted()) throw new IOException(UiText.get(R.string.copy_shizuku_permission_unavailable_re_authori_84, "Shizuku 权限不可用，请重新授权或切换系统安装"));
         synchronized (SHIZUKU_LOCK) {
             shizuku(context, prepared, sizes);
         }
@@ -82,15 +88,15 @@ final class PrivilegedInstall {
         try {
             Shizuku.bindUserService(args, connection);
             if (!connected.await(20, TimeUnit.SECONDS) || binder.get() == null) {
-                throw new IOException("Shizuku 安装服务未就绪，请切换系统安装后重试");
+                throw new IOException(UiText.get(R.string.copy_shizuku_install_service_not_ready_switch_78, "Shizuku 安装服务未就绪，请切换系统安装后重试"));
             }
             for (var part : prepared.parts()) {
                 descriptors.add(ParcelFileDescriptor.open(part.file(), ParcelFileDescriptor.MODE_READ_ONLY));
             }
             String error = IPrivilegedInstaller.Stub.asInterface(binder.get()).install(descriptors, sizes);
-            if (error == null || !error.isEmpty()) throw new IOException(error == null ? "Shizuku 安装无结果" : error);
+            if (error == null || !error.isEmpty()) throw new IOException(error == null ? UiText.get(R.string.copy_shizuku_install_returned_no_result_77, "Shizuku 安装无结果") : error);
         } catch (android.os.RemoteException | IllegalStateException | SecurityException error) {
-            throw new IOException("Shizuku 服务或授权失效，请重新授权或切换系统安装", error);
+            throw new IOException(UiText.get(R.string.copy_shizuku_service_or_authorization_expired_81, "Shizuku 服务或授权失效，请重新授权或切换系统安装"), error);
         } finally {
             for (var fd : descriptors) try { fd.close(); } catch (IOException ignored) {}
             try {

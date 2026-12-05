@@ -56,7 +56,7 @@ final class RootFiles {
     static void clearRootCache() { rootAvailable = null; }
 
     static String uninstallPackage(String packageName, boolean systemApp, Network.Transfer transfer) throws Exception {
-        if (!Catalog.packageName(packageName)) throw new IOException("包名无效");
+        if (!Catalog.packageName(packageName)) throw new IOException(UiText.get(R.string.copy_invalid_package_name_188, "包名无效"));
         String cmd = systemApp
                 ? "/system/bin/pm uninstall --user 0 " + quote(packageName)
                 : "/system/bin/pm uninstall " + quote(packageName);
@@ -66,7 +66,7 @@ final class RootFiles {
             return new String(buf.toByteArray(), StandardCharsets.UTF_8).trim();
         });
         if (!out.contains("Success")) {
-            throw new IOException(out.isEmpty() ? "Root 卸载失败" : out);
+            throw new IOException(out.isEmpty() ? UiText.get(R.string.copy_root_uninstall_failed_72, "Root 卸载失败") : out);
         }
         return out;
     }
@@ -75,14 +75,14 @@ final class RootFiles {
         directory = directory.replaceAll("/+$", "");
         if (!(directory.equals("/sdcard") || directory.startsWith("/sdcard/") || isStorage(directory)) || directory.length() > 1_024
                 || !safePath(directory)) {
-            throw new IOException("请输入共享存储中的绝对目录，如 /sdcard");
+            throw new IOException(UiText.get(R.string.copy_enter_an_absolute_directory_in_shared_sto_579, "请输入共享存储中的绝对目录，如 /sdcard"));
         }
         String canonical = run("/system/bin/readlink -f " + quote(directory), transfer, 20, stream -> {
             var output = new ByteArrayOutputStream();
             Network.copy(stream, output, 1_024, transfer, -1);
             return new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
         });
-        if (!isStorage(canonical) || !safePath(canonical)) throw new IOException("该路径不在共享存储内");
+        if (!isStorage(canonical) || !safePath(canonical)) throw new IOException(UiText.get(R.string.copy_this_path_is_not_within_shared_storage_570, "该路径不在共享存储内"));
         String find = "/system/bin/find " + quote(canonical)
                 + " -maxdepth 10 -type f \\( -iname '*.apk' -o -iname '*.apks' -o -iname '*.xapk' -o -iname '*.apkm' \\) -print0";
         return run(find, transfer, 60, stream -> {
@@ -93,7 +93,7 @@ final class RootFiles {
             try (var buffered = new BufferedInputStream(stream)) {
                 for (int value; (value = buffered.read()) != -1;) {
                     transfer.ensureActive();
-                    if (++count > MAX_LIST) throw new IOException("扫描列表超过大小上限，请选择较小的目录");
+                    if (++count > MAX_LIST) throw new IOException(UiText.get(R.string.copy_scan_list_exceeded_size_limit_please_choo_338, "扫描列表超过大小上限，请选择较小的目录"));
                     if (value != 0) {
                         path.write(value);
                         continue;
@@ -117,15 +117,22 @@ final class RootFiles {
     }
 
     static <T> T read(FileEntry entry, Network.Transfer transfer, RootReader<T> reader) throws Exception {
+        return run(selectedFile(entry) + "exec /system/bin/cat \"$p\"", transfer, 180, reader);
+    }
+
+    static void delete(FileEntry entry, Network.Transfer transfer) throws Exception {
+        run(selectedFile(entry) + "exec /system/bin/rm -- \"$p\"", transfer, 20, stream -> null);
+    }
+
+    private static String selectedFile(FileEntry entry) throws IOException {
         if (!isStorage(entry.root()) || !safePath(entry.root()) || !safePath(entry.path())
                 || !under(entry.root(), entry.path()) || !TYPES.contains(LocalFiles.extension(entry.name()))) {
-            throw new IOException("文件已超出本次扫描授权范围");
+            throw new IOException(UiText.get(R.string.copy_file_is_outside_the_authorized_scope_of_t_368, "文件已超出本次扫描授权范围"));
         }
         // Resolve again after selection, and require a regular file beneath the chosen directory.
-        String guard = "p=$(/system/bin/readlink -f " + quote(entry.path()) + ") || exit 65; "
+        return "[ ! -L " + quote(entry.path()) + " ] || exit 65; p=$(/system/bin/readlink -f " + quote(entry.path()) + ") || exit 65; "
                 + "case \"$p\" in " + quote(entry.root() + "/") + "*) ;; *) exit 65;; esac; "
-                + "[ -f \"$p\" ] || exit 65; exec /system/bin/cat \"$p\"";
-        return run(guard, transfer, 180, reader);
+                + "[ -f \"$p\" ] || exit 65; ";
     }
 
     private static boolean isStorage(String path) {
@@ -148,7 +155,7 @@ final class RootFiles {
             process = new ProcessBuilder("su", "-c", "[ \"$(/system/bin/id -u)\" = 0 ] || exit 64; " + command)
                     .redirectError(new File("/dev/null")).start();
         } catch (IOException error) {
-            throw new IOException("设备未提供 Root，仍可使用系统文件选择器授权目录", error);
+            throw new IOException(UiText.get(R.string.copy_root_is_not_available_on_this_device_you_560, "设备未提供 Root，仍可使用系统文件选择器授权目录"), error);
         }
         var monitor = Executors.newSingleThreadScheduledExecutor();
         var expired = new AtomicBoolean();
@@ -167,9 +174,9 @@ final class RootFiles {
             }
             int status = process.waitFor();
             transfer.ensureActive();
-            if (expired.get()) throw new IOException("Root 读取超时，请检查授权或选择较小的目录");
-            if (status == 64 || status == 1) throw new IOException("Root 未授权或目录不可读取");
-            if (status != 0) throw new IOException("路径已移动、不可读取或超出授权目录");
+            if (expired.get()) throw new IOException(UiText.get(R.string.copy_root_read_timed_out_check_authorization_o_75, "Root 读取超时，请检查授权或选择较小的目录"));
+            if (status == 64 || status == 1) throw new IOException(UiText.get(R.string.copy_root_not_authorized_or_directory_unreadab_74, "Root 未授权或目录不可读取"));
+            if (status != 0) throw new IOException(UiText.get(R.string.copy_path_moved_unreadable_or_outside_the_auth_584, "路径已移动、不可读取或超出授权目录"));
             return result;
         } finally {
             monitor.shutdownNow();

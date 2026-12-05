@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="76dp"
+    android:paddingHorizontal="@dimen/section_gutter" android:paddingVertical="8dp"
+    android:gravity="center_vertical" android:background="?attr/selectableItemBackground">
+    <org.sourcestore.android.RoundedArtworkView android:id="@+id/icon" android:layout_width="52dp"
+        android:layout_height="52dp" android:scaleType="centerCrop" android:background="@drawable/bg_app_icon"
+        android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical" android:layout_marginStart="12dp">
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceTitleMedium"/>
+        <TextView android:id="@+id/summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceBodySmall" android:textColor="?attr/colorOnSurfaceVariant"/>
+    </LinearLayout>
+    <ImageButton android:id="@+id/action" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+        android:src="@drawable/ic_history" app:tint="?attr/colorOnSurfaceVariant" android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/copy_view_install_history_630"/>
+</LinearLayout>

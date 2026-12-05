@@ -25,7 +25,7 @@ TENCENT_API = "https://upage.html5.qq.com/wechat-apkinfo"
 TENCENT_DETAIL = re.compile(r"https://sj\.qq\.com/appdetail/([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)/?")
 TENCENT_ENTRY = re.compile(r"[a-z0-9-]+\.dd\.qq\.com")
 TENCENT_CDN_SUFFIXES = (".dd.qq.com", ".tcdnos.com", ".tfogc.com", ".myapp.com", ".myqcloud.com", ".qcloudcdn.com", ".qq.com")
-SOURCE_PRIORITY = {"tencent": 3, "direct": 2, "github": 2, "vivo": 1, "vivo-website": 1}
+SOURCE_PRIORITY = {"vivo": 4, "vivo-website": 3, "direct": 2, "github": 2, "tencent": 1}
 VIVO_SITE = "https://www.vivo.com.cn/floating/downLoad"
 VIVO_DETAIL = re.compile(r"https://detail-browser\.vivo\.com\.cn/v115/index\.html\?appId=([1-9][0-9]*)")
 VIVO_CDN = re.compile(r"apkwificdn[0-9]+(?:-v6dl)?\.vivo\.com\.cn")
@@ -521,6 +521,7 @@ def build(args):
                 eligible,
                 key=lambda item: (
                     item[0],
+                    item[1]["versionCode"],
                     SOURCE_PRIORITY.get(item[1]["sourceType"], 0),
                     item[1]["verifiedAt"],
                     item[1]["sourceUrl"],
@@ -601,7 +602,9 @@ def sync_from_upstream(checkout, output, report):
                     "validUntil": valid_until,
                 }
             prev = apps_by_pkg.get(package)
-            if prev is None or SOURCE_PRIORITY.get(entry["sourceType"], 0) > SOURCE_PRIORITY.get(prev["sourceType"], 0):
+            if prev is None or (entry["certificates"] == prev["certificates"] and (
+                    entry["versionCode"], SOURCE_PRIORITY.get(entry["sourceType"], 0)
+            ) > (prev["versionCode"], SOURCE_PRIORITY.get(prev["sourceType"], 0))):
                 apps_by_pkg[package] = entry
             checks.append({"packageName": package, "sourceType": kind, "sourceUrl": url,
                            "latestCheck": {"status": "verified", "checkedAt": entry["verifiedAt"]}})

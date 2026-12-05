@@ -67,7 +67,7 @@ final class BackPreview {
         if (transitioning) flushPending();
         int width = current.getWidth(), height = current.getHeight();
         if (width <= 0 || height <= 0) return;
-        float scale = Math.min(1f, Math.min(1080f / width, 2400f / height));
+        float scale = Math.min(1f, Math.min(720f / width, 1440f / height));
         int bmpW = Math.max(1, Math.round(width * scale));
         int bmpH = Math.max(1, Math.round(height * scale));
         Bitmap image = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);

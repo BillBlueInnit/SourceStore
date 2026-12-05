@@ -15,7 +15,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -82,15 +81,15 @@ public final class MainActivity extends AppCompatActivity {
     private enum InstalledFilter { ALL, USER, SYSTEM }
 
     private static final int NO_ANIMATION = Integer.MIN_VALUE;
-    private static final Map<String, String> CATEGORIES = Map.ofEntries(
-            Map.entry("social", "社交通讯"), Map.entry("shopping", "购物与支付"),
-            Map.entry("video", "视频"), Map.entry("music", "音乐"),
-            Map.entry("travel", "地图与出行"), Map.entry("tools", "浏览器与工具"),
-            Map.entry("news", "新闻与阅读"), Map.entry("system", "系统与智能设备"),
-            Map.entry("finance", "金融银行"), Map.entry("productivity", "办公效率"),
-            Map.entry("lifestyle", "生活服务"), Map.entry("education", "学习教育"),
-            Map.entry("health", "健康医疗"), Map.entry("photo", "拍摄与设计"),
-            Map.entry("gov", "政务民生"), Map.entry("games", "游戏与社区"));
+    private static final Map<String, Integer> CATEGORIES = Map.ofEntries(
+            Map.entry("social", R.string.copy_social_messaging_503), Map.entry("shopping", R.string.copy_shopping_payments_582),
+            Map.entry("video", R.string.copy_video_548), Map.entry("music", R.string.copy_music_603),
+            Map.entry("travel", R.string.copy_maps_navigation_222), Map.entry("tools", R.string.copy_browsers_tools_475),
+            Map.entry("news", R.string.copy_news_reading_374), Map.entry("system", R.string.copy_system_smart_devices_522),
+            Map.entry("finance", R.string.copy_finance_banking_595), Map.entry("productivity", R.string.copy_office_productivity_186),
+            Map.entry("lifestyle", R.string.copy_lifestyle_487), Map.entry("education", R.string.copy_education_226),
+            Map.entry("health", R.string.copy_health_medical_159), Map.entry("photo", R.string.copy_photography_design_349),
+            Map.entry("gov", R.string.copy_government_public_services_367), Map.entry("games", R.string.copy_games_community_482));
     private static final List<String> FEATURED = List.of("com.tencent.mm", "tv.danmaku.bili",
             "com.autonavi.minimap", "com.netease.cloudmusic", "cn.wps.moffice_eng", "com.eg.android.AlipayGphone");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -115,7 +114,6 @@ public final class MainActivity extends AppCompatActivity {
     private Page page = Page.BROWSE;
     private InstalledFilter installedFilter = InstalledFilter.USER;
     private final ArrayList<Page> trail = new ArrayList<>();
-    private final Map<String, Parcelable> scrollStates = new HashMap<>();
     private final Map<String, Integer> shelfOffsets = new HashMap<>();
     private int categoryOrigin = R.id.nav_categories;
     private boolean selectingCategory;
@@ -133,7 +131,10 @@ public final class MainActivity extends AppCompatActivity {
     private TextView title;
     private View backButton;
     private View settingsButton;
-    private ImageView brand;
+    private int safeBottom;
+    private boolean keyboardVisible;
+    private int originalListBottom;
+    private int originalNavBottom;
     private TextView network;
     private RecyclerView list;
     private GridLayoutManager gridLayout;
@@ -141,6 +142,7 @@ public final class MainActivity extends AppCompatActivity {
     private Network.Transfer active;
     private DownloadTasks downloads;
     private final Runnable downloadListener = this::onDownloadChanged;
+    private Map<String, DownloadTasks.State> visibleDownloads = Map.of();
     private View downloadWrap;
     private View downloadButton;
     private TextView downloadBadge;
@@ -195,7 +197,6 @@ public final class MainActivity extends AppCompatActivity {
         if (!trail.isEmpty()) {
             setPage(trail.remove(trail.size() - 1), direction);
         } else if (!category.isEmpty()) {
-            rememberScroll();
             category = "";
             if (categoryOrigin != tab) selectCategoryTab(categoryOrigin);
             showPage(direction);
@@ -212,9 +213,9 @@ public final class MainActivity extends AppCompatActivity {
         @Override public void onReceive(Context context, Intent event) {
             String message = event.getStringExtra("message");
             if (message != null) {
-                if (message.contains("OBB 未就绪") && resumed) {
-                    new MaterialAlertDialogBuilder(MainActivity.this).setTitle("安装结果").setMessage(message)
-                            .setPositiveButton("关闭", null).show();
+                if (message.contains(UiText.get(R.string.copy_obb_not_ready_68, "OBB 未就绪")) && resumed) {
+                    new MaterialAlertDialogBuilder(MainActivity.this).setTitle(UiText.get(R.string.copy_install_result_250, "安装结果")).setMessage(message)
+                            .setPositiveButton(UiText.get(R.string.copy_close_167, "关闭"), null).show();
                 } else toast(message);
             }
             showSystemConfirmation();
@@ -225,8 +226,27 @@ public final class MainActivity extends AppCompatActivity {
         }
     };
 
+    @Override protected void attachBaseContext(Context base) {
+        String language = StoreRepository.preferences(base).getString(Management.LANGUAGE, "");
+        if (!language.isEmpty()) {
+            var config = new Configuration(base.getResources().getConfiguration());
+            config.setLocales(android.os.LocaleList.forLanguageTags(language));
+            base = base.createConfigurationContext(config);
+        }
+        super.attachBaseContext(base);
+    }
+
     @Override protected void onCreate(Bundle state) {
+        var theme = StoreRepository.preferences(this);
+        switch (theme.getString(Management.COLOR_MODE, "monet")) {
+            case "monet" -> com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(this);
+            case "custom" -> com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(this,
+                    new com.google.android.material.color.DynamicColorsOptions.Builder()
+                            .setContentBasedSource(theme.getInt(Management.COLOR_SEED, 0xff526783)).build());
+            default -> { }
+        }
         super.onCreate(state);
+        UiText.configure(this);
         store = new StoreRepository(this);
         downloads = ((StoreApplication) getApplication()).downloads();
         management = new Management(this);
@@ -245,16 +265,16 @@ public final class MainActivity extends AppCompatActivity {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
             int bottom = Math.max(bars.bottom, ime.bottom);
-            browseLayer.setPadding(bars.left, bars.top, bars.right, bottom);
+            safeBottom = bars.bottom;
+            keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            browseLayer.setPadding(bars.left, bars.top, bars.right, keyboardVisible ? bottom : 0);
             detailLayer.setPadding(bars.left, bars.top, bars.right, bottom);
+            applyNavigationInsets();
             return WindowInsetsCompat.CONSUMED;
         });
 
         network = findViewById(R.id.network);
         title = findViewById(R.id.title);
-        brand = findViewById(R.id.toolbar_brand);
-        brand.setImageDrawable(IconImages.launcherTile(this));
-        IconImages.applyRoundedShape(brand);
         backPreview = new BackPreview(findViewById(R.id.back_preview), findViewById(R.id.back_scrim), browseLayer);
         details = new DetailMotion(findViewById(R.id.detail_layer), findViewById(R.id.detail_scrim), browseLayer,
                 this::animated, () -> {
@@ -266,6 +286,7 @@ public final class MainActivity extends AppCompatActivity {
                             renderDeferred = false;
                             render();
                         }
+                        resetPosition();
                     }
                     updateBack();
                 });
@@ -326,6 +347,8 @@ public final class MainActivity extends AppCompatActivity {
 
         nav = findViewById(R.id.navigation);
         if (nav == null) nav = findViewById(R.id.nav_rail);
+        originalNavBottom = nav.getPaddingBottom();
+        originalListBottom = list.getPaddingBottom();
         nav.setOnItemSelectedListener(item -> {
             if (selectingCategory) {
                 tab = item.getItemId();
@@ -333,7 +356,6 @@ public final class MainActivity extends AppCompatActivity {
             }
             backPreview.flushPending();
             if (details.showing()) details.dismiss(false);
-            rememberScroll();
             tab = item.getItemId();
             category = "";
             closeKeyboard();
@@ -343,12 +365,9 @@ public final class MainActivity extends AppCompatActivity {
         nav.setOnItemReselectedListener(item -> {
             backPreview.flushPending();
             if (!category.isEmpty()) {
-                rememberScroll();
                 category = "";
                 showPage(-1);
-            } else if (list != null && rows.getItemCount() > 0) {
-                list.smoothScrollToPosition(0);
-            }
+            } else showPage(0);
         });
 
         if (state != null) {
@@ -418,7 +437,7 @@ public final class MainActivity extends AppCompatActivity {
             uri = intent.getClipData().getItemAt(0).getUri();
         }
         if (uri != null && "content".equals(uri.getScheme())) management.open(uri);
-        else toast("分享未包含可读取的安装包");
+        else toast(UiText.get(R.string.copy_shared_content_contains_no_readable_packa_172, "分享未包含可读取的安装包"));
     }
 
     void loadCatalog() {
@@ -505,12 +524,15 @@ public final class MainActivity extends AppCompatActivity {
             try {
                 startActivity(next);
             } catch (RuntimeException error) {
-                toast("系统安装确认无法打开，请从安装记录检查结果");
+                toast(UiText.get(R.string.copy_unable_to_open_system_install_confirmatio_524, "系统安装确认无法打开，请从安装记录检查结果"));
             }
         }
     }
 
-    static String categoryName(String value) { return CATEGORIES.getOrDefault(value, value); }
+    static String categoryName(String value) {
+        Integer resource = CATEGORIES.get(value);
+        return resource == null ? value : UiText.get(resource, value);
+    }
 
     private void closeKeyboard() {
         var imm = getSystemService(InputMethodManager.class);
@@ -542,7 +564,7 @@ public final class MainActivity extends AppCompatActivity {
 
     private void setPage(Page next, int direction) {
         closeKeyboard();
-        rememberScroll();
+        if (page == Page.SCAN && next != page) management.clearScanSelection();
         page = next;
         showPage(direction);
     }
@@ -576,18 +598,33 @@ public final class MainActivity extends AppCompatActivity {
     private String scrollKey() { return scrollKey(page, tab, category); }
     private static String scrollKey(Page page, int tab, String category) { return page + "|" + tab + "|" + category; }
 
-    private void rememberScroll() {
-        if (list != null && list.getLayoutManager() != null) {
-            scrollStates.put(scrollKey(), list.getLayoutManager().onSaveInstanceState());
-        }
+    private void showPage(int direction) {
+        if (page == Page.BROWSE && tab == R.id.nav_home && !search.isEmpty()) input.setText("");
+        resetPosition();
+        render();
+        animatePage(direction);
     }
 
-    private void showPage(int direction) {
-        render();
-        Parcelable position = scrollStates.get(scrollKey());
-        if (position != null) list.getLayoutManager().onRestoreInstanceState(position);
-        else if (rows.getItemCount() > 0) list.scrollToPosition(0);
-        animatePage(direction);
+    private void resetPosition() {
+        shelfOffsets.clear();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            if (list.getChildAt(i) instanceof HorizontalScrollView scroll) scroll.scrollTo(0, 0);
+        }
+        if (rows.getItemCount() > 0) list.scrollToPosition(0);
+    }
+
+    private void applyNavigationInsets() {
+        if (nav == null || list == null) return;
+        int system = keyboardVisible ? 0 : safeBottom;
+        boolean bottomNav = nav.getId() == R.id.navigation && nav.getVisibility() == View.VISIBLE;
+        int listBottom = originalListBottom + (bottomNav ? 0 : system);
+        int navBottom = originalNavBottom + system;
+        if (list.getPaddingBottom() != listBottom) {
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), listBottom);
+        }
+        if (nav.getPaddingBottom() != navBottom) {
+            nav.setPadding(nav.getPaddingLeft(), nav.getPaddingTop(), nav.getPaddingRight(), navBottom);
+        }
     }
 
     boolean animated() {
@@ -637,24 +674,24 @@ public final class MainActivity extends AppCompatActivity {
         boolean home = browsing && tab == R.id.nav_home;
         boolean back = !browsing || !category.isEmpty();
         boolean offline = !Network.online(this);
-        network.setText("离线浏览");
+        network.setText(UiText.get(R.string.copy_offline_browsing_504, "离线浏览"));
         network.setVisibility(home && offline ? View.VISIBLE : View.GONE);
         searchBox.setVisibility(home ? View.VISIBLE : View.GONE);
         nav.setVisibility(browsing ? View.VISIBLE : View.GONE);
         settingsButton.setVisibility(browsing ? View.VISIBLE : View.GONE);
-        brand.setVisibility(home ? View.VISIBLE : View.GONE);
+        applyNavigationInsets();
         backButton.setVisibility(back ? View.VISIBLE : View.GONE);
         updateBack();
         title.setText(switch (page) {
             case SETTINGS -> getString(R.string.settings);
-            case SOURCES -> "订阅与导入";
-            case ABOUT -> "关于";
-            case UPDATES -> "应用更新";
-            case INSTALLED -> "已安装应用";
-            case SCAN -> "扫描结果";
-            case DOWNLOADS -> "下载与安装";
+            case SOURCES -> UiText.get(R.string.copy_subscriptions_imports_551, "订阅与导入");
+            case ABOUT -> UiText.get(R.string.copy_about_165, "关于");
+            case UPDATES -> UiText.get(R.string.copy_app_updates_315, "应用更新");
+            case INSTALLED -> UiText.get(R.string.copy_installed_apps_281, "已安装应用");
+            case SCAN -> UiText.get(R.string.copy_scan_results_343, "扫描结果");
+            case DOWNLOADS -> UiText.get(R.string.copy_download_install_134, "下载与安装");
             case BROWSE -> home ? getString(R.string.app_name)
-                    : tab == R.id.nav_manage ? "管理" : category.isEmpty() ? "分类" : categoryName(category);
+                    : tab == R.id.nav_manage ? UiText.get(R.string.copy_manage_517, "管理") : category.isEmpty() ? UiText.get(R.string.copy_categories_173, "分类") : categoryName(category);
         });
         if (page == Page.SETTINGS) {
             management.settingsRows(items);
@@ -673,9 +710,9 @@ public final class MainActivity extends AppCompatActivity {
         } else if (tab == R.id.nav_manage) {
             management.rows(items);
         } else if (!catalogError.isEmpty()) {
-            items.add(Row.hero("目录加载失败", catalogError));
+            items.add(Row.hero(UiText.get(R.string.copy_failed_to_load_catalog_492, "目录加载失败"), catalogError));
         } else if (!catalogLoaded) {
-            items.add(Row.hero("正在读取目录…", ""));
+            items.add(Row.hero(UiText.get(R.string.copy_reading_catalog_463, "正在读取目录…"), ""));
         } else if (tab == R.id.nav_categories) {
             categoryRows(items);
         } else if (!search.isEmpty()) {
@@ -699,9 +736,9 @@ public final class MainActivity extends AppCompatActivity {
         }
         matched.sort(Comparator.comparingInt(Ranked::score).reversed()
                 .thenComparing(r -> r.app().name(), java.text.Collator.getInstance()));
-        items.add(Row.heading("搜索结果（" + matched.size() + "）"));
+        items.add(Row.heading(UiText.get(R.string.copy_search_results_358, "搜索结果（") + matched.size() + "）"));
         if (matched.isEmpty()) {
-            items.add(Row.hero("未找到匹配的应用", "试试中文名、拼音全拼、首字母缩写（如 wx / zfb）或包名"));
+            items.add(Row.hero(UiText.get(R.string.copy_no_matching_apps_found_400, "未找到匹配的应用"), UiText.get(R.string.copy_try_chinese_name_full_pinyin_initials_e_g_565, "试试中文名、拼音全拼、首字母缩写（如 wx / zfb）或包名")));
         } else {
             for (var r : matched) items.add(Row.app(r.app()));
         }
@@ -710,9 +747,9 @@ public final class MainActivity extends AppCompatActivity {
     private void homeRows(List<Row> items) {
         int total = snapshot.apps().size();
         if (total == 0) {
-            String hint = snapshot.builtInEnabled() ? "可在订阅与导入中添加来源"
-                    : "可重新开启内置订阅，或添加自定义订阅";
-            items.add(Row.hero("暂无可浏览的应用", hint, R.drawable.ic_source, this::openSources));
+            String hint = snapshot.builtInEnabled() ? UiText.get(R.string.copy_you_can_add_sources_in_subscriptions_impo_202, "可在订阅与导入中添加来源")
+                    : UiText.get(R.string.copy_you_can_re_enable_the_built_in_subscripti_206, "可重新开启内置订阅，或添加自定义订阅");
+            items.add(Row.hero(UiText.get(R.string.copy_no_apps_to_browse_391, "暂无可浏览的应用"), hint, R.drawable.ic_source, this::openSources));
             return;
         }
         var selections = new ArrayList<Catalog.App>();
@@ -721,20 +758,20 @@ public final class MainActivity extends AppCompatActivity {
             if (app != null && app.trusted()) selections.add(app);
         }
         if (!selections.isEmpty()) {
-            items.add(Row.heading("编辑精选"));
+            items.add(Row.heading(UiText.get(R.string.copy_editor_s_picks_538, "编辑精选")));
             items.add(Row.group(R.layout.row_shelf, selections.stream()
                     .map(Row::app).collect(java.util.stream.Collectors.toList())));
         }
-        items.add(Row.heading("分类推荐"));
+        items.add(Row.heading(UiText.get(R.string.copy_category_picks_174, "分类推荐")));
         var suggested = categories().stream().sorted(Comparator.<String>comparingLong(this::categoryCount).reversed()
                         .thenComparing(Comparator.naturalOrder())).limit(6)
                 .map(this::categoryTile).collect(java.util.stream.Collectors.toList());
         items.add(Row.group(R.layout.row_shelf, suggested));
-        items.add(Row.heading("全部应用"));
+        items.add(Row.heading(UiText.get(R.string.copy_all_apps_163, "全部应用")));
         if (snapshot.builtInEnabled()) {
-            String mode = snapshot.builtInFromRemote() ? "GitHub 实时同步" : "本地内置目录";
-            items.add(Row.caption(mode + " · " + snapshot.builtInCount() + " 款"
-                    + (total > snapshot.builtInCount() ? " · 当前共 " + total + " 款" : "")));
+            String mode = snapshot.builtInFromRemote() ? UiText.get(R.string.copy_github_live_sync_64, "GitHub 实时同步") : UiText.get(R.string.copy_built_in_local_catalog_406, "本地内置目录");
+            items.add(Row.caption(mode + " · " + snapshot.builtInCount() + UiText.get(R.string.copy_apps_23, " 款")
+                    + (total > snapshot.builtInCount() ? UiText.get(R.string.copy_currently_9, " · 当前共 ") + total + UiText.get(R.string.copy_apps_23, " 款") : "")));
         }
         snapshot.apps().values().stream().sorted(Comparator.comparing(this::verification).reversed()
                         .thenComparing(Catalog.App::name, java.text.Collator.getInstance()))
@@ -797,7 +834,6 @@ public final class MainActivity extends AppCompatActivity {
             prepareSnapshot();
             backPreview.remember(prevKey);
         }
-        rememberScroll();
         categoryOrigin = tab;
         if (tab != R.id.nav_categories) selectCategoryTab(R.id.nav_categories);
         category = value;
@@ -823,12 +859,12 @@ public final class MainActivity extends AppCompatActivity {
             case "health" -> R.drawable.ic_check;
             default -> R.drawable.ic_apps;
         };
-        return Row.action(categoryName(category), categoryCount(category) + " 款应用", icon, () -> openCategory(category));
+        return Row.action(categoryName(category), categoryCount(category) + UiText.get(R.string.copy_apps_24, " 款应用"), icon, () -> openCategory(category));
     }
 
     private void categoryRows(List<Row> items) {
         if (!category.isEmpty()) {
-            items.add(Row.caption(categoryCount(category) + " 款应用"));
+            items.add(Row.caption(categoryCount(category) + UiText.get(R.string.copy_apps_24, " 款应用")));
             snapshot.apps().values().stream().filter(app -> app.category().equals(category))
                     .sorted(Comparator.comparing(Catalog.App::name, java.text.Collator.getInstance()))
                     .forEach(app -> items.add(Row.app(app)));
@@ -843,12 +879,12 @@ public final class MainActivity extends AppCompatActivity {
             }
             items.add(Row.group(R.layout.row_pair, List.copyOf(group)));
         }
-        if (items.isEmpty()) items.add(Row.hero("暂无分类", "目录更新后会显示可浏览分类"));
+        if (items.isEmpty()) items.add(Row.hero(UiText.get(R.string.copy_no_categories_390, "暂无分类"), UiText.get(R.string.copy_browsable_categories_will_appear_after_ca_493, "目录更新后会显示可浏览分类")));
     }
 
     private void installedRows(List<Row> items) {
         if (deviceRows == null) {
-            items.add(Row.caption("正在读取已安装应用…"));
+            items.add(Row.caption(UiText.get(R.string.copy_reading_installed_apps_459, "正在读取已安装应用…")));
             return;
         }
         int userCount = 0, sysCount = 0;
@@ -857,15 +893,15 @@ public final class MainActivity extends AppCompatActivity {
             else userCount++;
         }
         var filterChips = List.of(
-                Row.chip("用户应用 (" + userCount + ")", installedFilter == InstalledFilter.USER, () -> {
+                Row.chip(UiText.get(R.string.copy_user_apps_488, "用户应用 (") + userCount + ")", installedFilter == InstalledFilter.USER, () -> {
                     installedFilter = InstalledFilter.USER;
                     render();
                 }),
-                Row.chip("系统应用 (" + sysCount + ")", installedFilter == InstalledFilter.SYSTEM, () -> {
+                Row.chip(UiText.get(R.string.copy_system_app_526, "系统应用 (") + sysCount + ")", installedFilter == InstalledFilter.SYSTEM, () -> {
                     installedFilter = InstalledFilter.SYSTEM;
                     render();
                 }),
-                Row.chip("全部 (" + deviceRows.size() + ")", installedFilter == InstalledFilter.ALL, () -> {
+                Row.chip(UiText.get(R.string.copy_all_161, "全部 (") + deviceRows.size() + ")", installedFilter == InstalledFilter.ALL, () -> {
                     installedFilter = InstalledFilter.ALL;
                     render();
                 })
@@ -873,8 +909,8 @@ public final class MainActivity extends AppCompatActivity {
         items.add(Row.group(R.layout.row_chips, filterChips));
         if (installedFilter == InstalledFilter.SYSTEM) {
             items.add(Row.caption(management.hasRoot()
-                    ? "已检测到 Root：卸载系统应用前每次均会进行风险提醒"
-                    : "未检测到 Root：仅支持查看系统应用，不可卸载"));
+                    ? UiText.get(R.string.copy_root_detected_a_risk_warning_will_be_show_290, "已检测到 Root：卸载系统应用前每次均会进行风险提醒")
+                    : UiText.get(R.string.copy_root_not_detected_system_apps_can_only_be_401, "未检测到 Root：仅支持查看系统应用，不可卸载")));
         }
         int added = 0;
         for (Row r : deviceRows) {
@@ -884,7 +920,7 @@ public final class MainActivity extends AppCompatActivity {
             items.add(r);
             added++;
         }
-        if (added == 0) items.add(Row.caption("当前筛选下暂无应用"));
+        if (added == 0) items.add(Row.caption(UiText.get(R.string.copy_no_apps_match_the_current_filter_332, "当前筛选下暂无应用")));
     }
 
     private static boolean isSystemPackage(PackageInfo info) {
@@ -900,7 +936,7 @@ public final class MainActivity extends AppCompatActivity {
                 if (info.applicationInfo == null) continue;
                 boolean sys = isSystemPackage(info);
                 String label = info.applicationInfo.loadLabel(pm).toString();
-                String summary = (sys ? "系统应用 · " : "") + info.packageName
+                String summary = (sys ? UiText.get(R.string.copy_system_app_527, "系统应用 · ") : "") + info.packageName
                         + (info.versionName == null ? "" : " · " + info.versionName);
                 installed.add(Row.device(label, summary, info, pm.getLaunchIntentForPackage(info.packageName), sys));
             }
@@ -916,7 +952,7 @@ public final class MainActivity extends AppCompatActivity {
         try {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + info.packageName)));
         } catch (RuntimeException error) {
-            toast("系统未提供此应用的详情页");
+            toast(UiText.get(R.string.copy_system_does_not_provide_a_details_page_fo_533, "系统未提供此应用的详情页"));
         }
     }
 
@@ -925,55 +961,55 @@ public final class MainActivity extends AppCompatActivity {
         var options = new ArrayList<String>();
         var actions = new ArrayList<Runnable>();
         if (dev.launch() != null) {
-            options.add("打开应用");
+            options.add(UiText.get(R.string.copy_open_app_337, "打开应用"));
             actions.add(() -> {
                 try { startActivity(dev.launch()); }
-                catch (RuntimeException error) { toast("应用暂时无法打开"); }
+                catch (RuntimeException error) { toast(UiText.get(R.string.copy_unable_to_open_app_right_now_314, "应用暂时无法打开")); }
             });
         }
         var inCatalog = snapshot.apps().get(dev.info().packageName);
         if (inCatalog != null) {
-            options.add("在商店中查看详情");
+            options.add(UiText.get(R.string.copy_view_details_in_store_220, "在商店中查看详情"));
             actions.add(() -> detail(inCatalog, null, null));
         }
         boolean canUninstall = !dev.system() || management.hasRoot();
         if (canUninstall) {
-            options.add(dev.system() ? "卸载系统应用（Root）" : "卸载应用");
+            options.add(dev.system() ? UiText.get(R.string.copy_uninstall_system_app_root_194, "卸载系统应用（Root）") : UiText.get(R.string.copy_uninstall_app_192, "卸载应用"));
             actions.add(() -> management.uninstallApp(dev.info().packageName, row.title(), dev.system(), () -> {
                 loadInstalled();
                 refreshOpenDetail();
                 render();
             }));
         }
-        options.add("系统应用信息");
+        options.add(UiText.get(R.string.copy_system_app_info_529, "系统应用信息"));
         actions.add(() -> openDeviceInfo(dev.info()));
         new MaterialAlertDialogBuilder(this)
                 .setTitle(row.title())
                 .setItems(options.toArray(new String[0]), (d, which) -> actions.get(which).run())
-                .setNegativeButton("关闭", null).show();
+                .setNegativeButton(UiText.get(R.string.copy_close_167, "关闭"), null).show();
     }
 
     void unknownSources() {
         try {
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
         } catch (RuntimeException error) {
-            toast("系统未提供安装来源授权页面");
+            toast(UiText.get(R.string.copy_system_does_not_provide_an_install_source_531, "系统未提供安装来源授权页面"));
         }
     }
 
     boolean authorizeInstall(Runnable beforeSettings) {
         var mode = PrivilegedInstall.mode(store);
         if (mode == PrivilegedInstall.Mode.SHIZUKU && !PrivilegedInstall.shizukuGranted()) {
-            new MaterialAlertDialogBuilder(this).setTitle("Shizuku 授权不可用")
-                    .setMessage("请启动 Shizuku 并授予 SourceStore 权限，或切回系统安装。")
-                    .setNegativeButton("关闭", null).setNeutralButton("请求授权", (d, w) -> management.requestShizuku())
-                    .setPositiveButton("切回系统安装", (d, w) -> management.choose(PrivilegedInstall.Mode.SYSTEM)).show();
+            new MaterialAlertDialogBuilder(this).setTitle(UiText.get(R.string.copy_shizuku_authorization_unavailable_79, "Shizuku 授权不可用"))
+                    .setMessage(UiText.get(R.string.copy_start_shizuku_and_grant_permission_to_sou_574, "请启动 Shizuku 并授予 SourceStore 权限，或切回系统安装。"))
+                    .setNegativeButton(UiText.get(R.string.copy_close_167, "关闭"), null).setNeutralButton(UiText.get(R.string.copy_request_permission_576, "请求授权"), (d, w) -> management.requestShizuku())
+                    .setPositiveButton(UiText.get(R.string.copy_switch_back_to_system_installer_175, "切回系统安装"), (d, w) -> management.choose(PrivilegedInstall.Mode.SYSTEM)).show();
             return false;
         }
         if (mode != PrivilegedInstall.Mode.SYSTEM || getPackageManager().canRequestPackageInstalls()) return true;
-        new MaterialAlertDialogBuilder(this).setTitle("需要安装来源授权")
-                .setMessage("请在系统设置中允许 SourceStore 安装未知应用，返回后即可继续。")
-                .setNegativeButton("取消", null).setPositiveButton("前往设置", (d, w) -> {
+        new MaterialAlertDialogBuilder(this).setTitle(UiText.get(R.string.copy_install_source_permission_required_598, "需要安装来源授权"))
+                .setMessage(UiText.get(R.string.copy_allow_sourcestore_to_install_unknown_apps_575, "请在系统设置中允许 SourceStore 安装未知应用，返回后即可继续。"))
+                .setNegativeButton(UiText.get(R.string.copy_cancel_199, "取消"), null).setPositiveButton(UiText.get(R.string.copy_go_to_settings_185, "前往设置"), (d, w) -> {
                     if (beforeSettings != null) beforeSettings.run();
                     unknownSources();
                 }).show();
@@ -993,12 +1029,12 @@ public final class MainActivity extends AppCompatActivity {
         var task = downloads.of(app.packageName());
         if (task != null) {
             return switch (task.phase()) {
-                case TRANSFERRING -> task.progress() >= 0 ? task.progress() + "%" : "下载中";
-                case VERIFYING -> "验签中";
-                case QUEUED -> "排队中";
-                case READY, CANCELLED -> "待安装";
-                case INSTALLING -> "安装中";
-                case FAILED -> task.hasLocalApk() ? "待安装" : "重试";
+                case TRANSFERRING -> task.progress() >= 0 ? task.progress() + "%" : UiText.get(R.string.copy_downloading_135, "下载中");
+                case VERIFYING -> UiText.get(R.string.copy_verifying_signature_606, "验签中");
+                case QUEUED -> UiText.get(R.string.copy_queued_354, "排队中");
+                case READY, CANCELLED -> UiText.get(R.string.copy_pending_install_334, "待安装");
+                case INSTALLING -> UiText.get(R.string.copy_installing_229, "安装中");
+                case FAILED -> task.hasLocalApk() ? UiText.get(R.string.copy_pending_install_334, "待安装") : UiText.get(R.string.copy_retry_594, "重试");
                 default -> fallbackState(app, info);
             };
         }
@@ -1007,11 +1043,11 @@ public final class MainActivity extends AppCompatActivity {
 
     private String fallbackState(Catalog.App app, PackageInfo info) {
         var effective = StoreRepository.withVersionFloor(app, snapshot.probe(app));
-        if (info != null && Apks.code(info) < effective.versionCode() && effective.trusted() && !tracked(app)) return "更新";
-        if (info != null && getPackageManager().getLaunchIntentForPackage(app.packageName()) != null) return "打开";
-        if (tracked(app)) return "查看";
-        if (!app.trusted()) return "核对";
-        return info == null ? "安装" : "检查";
+        if (info != null && Apks.code(info) < effective.versionCode() && effective.trusted() && !tracked(app)) return UiText.get(R.string.copy_update_393, "更新");
+        if (info != null && getPackageManager().getLaunchIntentForPackage(app.packageName()) != null) return UiText.get(R.string.copy_open_336, "打开");
+        if (tracked(app)) return UiText.get(R.string.copy_view_432, "查看");
+        if (!app.trusted()) return UiText.get(R.string.copy_verify_436, "核对");
+        return info == null ? UiText.get(R.string.copy_install_227, "安装") : UiText.get(R.string.copy_check_439, "检查");
     }
 
     private void primary(Catalog.App app, View originCard, View originIcon) {
@@ -1027,12 +1063,12 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
         String action = state(app);
-        if ("打开".equals(action)) {
+        if (UiText.get(R.string.copy_open_336, "打开").equals(action)) {
             Intent launch = getPackageManager().getLaunchIntentForPackage(app.packageName());
             if (launch != null) {
-                try { startActivity(launch); } catch (RuntimeException error) { toast("应用暂时无法打开"); }
+                try { startActivity(launch); } catch (RuntimeException error) { toast(UiText.get(R.string.copy_unable_to_open_app_right_now_314, "应用暂时无法打开")); }
             }
-        } else if (!app.trusted() || tracked(app) || "检查".equals(action)) {
+        } else if (!app.trusted() || tracked(app) || UiText.get(R.string.copy_check_439, "检查").equals(action)) {
             detail(app, originCard, originIcon);
         } else {
             startDownload(app);
@@ -1093,28 +1129,28 @@ public final class MainActivity extends AppCompatActivity {
                 && Apks.code(packageInfo) < current.versionCode();
         var task = downloads.of(app.packageName());
 
-        String installedText = !installed ? "未安装"
-                : (sysApp ? "系统应用 · 已安装 " : "已安装 ")
+        String installedText = !installed ? UiText.get(R.string.copy_not_installed_399, "未安装")
+                : (sysApp ? UiText.get(R.string.copy_system_app_installed_528, "系统应用 · 已安装 ") : UiText.get(R.string.copy_installed_280, "已安装 "))
                 + (packageInfo.versionName == null ? "" : packageInfo.versionName + "（" + Apks.code(packageInfo) + "）");
         Instant verified = verification(app);
-        String version = current.versionCode() == 0 ? "待验证" : current.versionName() + "（" + current.versionCode() + "）";
+        String version = current.versionCode() == 0 ? UiText.get(R.string.copy_pending_verification_335, "待验证") : current.versionName() + "（" + current.versionCode() + "）";
         String text = categoryName(app.category()) + "  ·  " + sourceName(app.sourceType())
-                + "\n目录版本  " + version
-                + "\n最近验证  " + (verified.equals(Instant.EPOCH) ? "暂无" : when(verified.toEpochMilli()))
-                + "\n本机状态  " + installedText;
+                + UiText.get(R.string.copy_catalog_version_112, "\n目录版本  ") + version
+                + UiText.get(R.string.copy_last_verified_106, "\n最近验证  ") + (verified.equals(Instant.EPOCH) ? UiText.get(R.string.copy_none_389, "暂无") : when(verified.toEpochMilli()))
+                + UiText.get(R.string.copy_local_status_107, "\n本机状态  ") + installedText;
         if (probe != null && probe.checkedAt != 0) {
-            text += "\n最近检查  " + when(probe.checkedAt);
-            if (!probe.releaseLabel.isEmpty() && app.sourceType().equals("github")) text += "\n发布标签  " + probe.releaseLabel;
-            if (!probe.error.isEmpty()) text += "\n来源暂不可用，已保留可用版本 · " + probe.error;
+            text += UiText.get(R.string.copy_last_checked_105, "\n最近检查  ") + when(probe.checkedAt);
+            if (!probe.releaseLabel.isEmpty() && app.sourceType().equals("github")) text += UiText.get(R.string.copy_release_tag_95, "\n发布标签  ") + probe.releaseLabel;
+            if (!probe.error.isEmpty()) text += UiText.get(R.string.copy_source_temporarily_unavailable_kept_avail_110, "\n来源暂不可用，已保留可用版本 · ") + probe.error;
         }
-        if (tracked(app)) text += "\n更新策略  仅跟踪版本";
+        if (tracked(app)) text += UiText.get(R.string.copy_update_policy_track_version_only_100, "\n更新策略  仅跟踪版本");
         ((TextView) view.findViewById(R.id.detail_meta)).setText(text);
 
         TextView evidence = view.findViewById(R.id.detail_evidence_text);
-        String evidenceText = "包名  " + app.packageName() + "\n来源地址  " + app.sourceUrl()
-                + "\n图标来源  " + IconImages.attribution(this, app, remoteIcons());
-        if (!app.validUntil().isEmpty()) evidenceText += "\n证据有效至  " + when(Instant.parse(app.validUntil()).toEpochMilli());
-        evidenceText += app.trusted() ? "\n签名证书 SHA-256\n" + String.join("\n", app.certificates()) : "\n尚未配置签名证书 SHA-256";
+        String evidenceText = UiText.get(R.string.copy_package_name_187, "包名  ") + app.packageName() + UiText.get(R.string.copy_source_url_109, "\n来源地址  ") + app.sourceUrl()
+                + UiText.get(R.string.copy_icon_source_97, "\n图标来源  ") + IconImages.attribution(this, app, remoteIcons());
+        if (!app.validUntil().isEmpty()) evidenceText += UiText.get(R.string.copy_evidence_valid_until_115, "\n证据有效至  ") + when(Instant.parse(app.validUntil()).toEpochMilli());
+        evidenceText += app.trusted() ? UiText.get(R.string.copy_signing_certificate_sha_256_114, "\n签名证书 SHA-256\n") + String.join("\n", app.certificates()) : UiText.get(R.string.copy_signing_certificate_sha_256_not_configure_99, "\n尚未配置签名证书 SHA-256");
         evidence.setText(evidenceText);
 
         ViewGroup detailContent = view.findViewById(R.id.detail_content);
@@ -1128,7 +1164,7 @@ public final class MainActivity extends AppCompatActivity {
             }
             boolean expand = evidence.getVisibility() != View.VISIBLE;
             evidence.setVisibility(expand ? View.VISIBLE : View.GONE);
-            toggleEvidence.setText(expand ? "收起来源与签名" : getString(R.string.source_evidence));
+            toggleEvidence.setText(expand ? UiText.get(R.string.copy_collapse_source_signature_365, "收起来源与签名") : getString(R.string.source_evidence));
         });
 
         MaterialSwitch auto = view.findViewById(R.id.auto_app);
@@ -1145,45 +1181,45 @@ public final class MainActivity extends AppCompatActivity {
         if (tracked(app)) {
             secondary.setVisibility(View.GONE);
             topCheck.setVisibility(View.GONE);
-            primary.setText("检查来源");
+            primary.setText(UiText.get(R.string.copy_check_source_443, "检查来源"));
             primary.setOnClickListener(v -> checkSource(app));
         } else if (!app.trusted()) {
             secondary.setVisibility(View.GONE);
             topCheck.setVisibility(View.GONE);
-            primary.setText("核对渠道指纹");
+            primary.setText(UiText.get(R.string.copy_verify_channel_fingerprint_438, "核对渠道指纹"));
             primary.setOnClickListener(v -> management.pin(app));
         } else if (task != null && (task.running() || task.canInstallNow()
                 || task.phase() == DownloadTasks.Phase.QUEUED || task.phase() == DownloadTasks.Phase.INSTALLING)) {
             topCheck.setVisibility(View.GONE);
             if (task.canInstallNow()) {
                 secondary.setVisibility(View.VISIBLE);
-                secondary.setText("删除安装包");
+                secondary.setText(UiText.get(R.string.copy_delete_package_177, "删除安装包"));
                 secondary.setOnClickListener(v -> downloads.cancel(app.packageName()));
-                primary.setText(task.phase() == DownloadTasks.Phase.CANCELLED ? "重新安装" : "立即安装");
+                primary.setText(task.phase() == DownloadTasks.Phase.CANCELLED ? UiText.get(R.string.copy_reinstall_592, "重新安装") : UiText.get(R.string.copy_install_now_510, "立即安装"));
                 primary.setOnClickListener(v -> {
                     if (authorizeInstall(null)) downloads.enqueueInstall(app.packageName());
                 });
             } else if (task.phase() == DownloadTasks.Phase.QUEUED) {
                 secondary.setVisibility(View.VISIBLE);
-                secondary.setText("取消");
+                secondary.setText(UiText.get(R.string.copy_cancel_199, "取消"));
                 secondary.setOnClickListener(v -> downloads.cancel(app.packageName()));
-                primary.setText("排队安装中…");
+                primary.setText(UiText.get(R.string.copy_queued_for_install_355, "排队安装中…"));
                 primary.setOnClickListener(v -> {
                     details.dismiss(false);
                     openDownloads();
                 });
             } else if (task.phase() == DownloadTasks.Phase.INSTALLING) {
                 secondary.setVisibility(View.GONE);
-                primary.setText("正在安装…");
+                primary.setText(UiText.get(R.string.copy_installing_450, "正在安装…"));
                 primary.setOnClickListener(null);
             } else {
                 secondary.setVisibility(View.VISIBLE);
-                secondary.setText("取消下载");
+                secondary.setText(UiText.get(R.string.copy_cancel_download_200, "取消下载"));
                 secondary.setOnClickListener(v -> downloads.cancel(app.packageName()));
                 String pct = task.progress() >= 0 ? " " + task.progress() + "%" : "";
                 String spd = task.speed().isEmpty() ? "" : " · " + task.speed();
-                primary.setText(task.phase() == DownloadTasks.Phase.VERIFYING ? "验签中…"
-                        : "下载中" + pct + spd);
+                primary.setText(task.phase() == DownloadTasks.Phase.VERIFYING ? UiText.get(R.string.copy_verifying_signature_607, "验签中…")
+                        : UiText.get(R.string.copy_downloading_135, "下载中") + pct + spd);
                 primary.setOnClickListener(v -> {
                     details.dismiss(false);
                     openDownloads();
@@ -1193,48 +1229,46 @@ public final class MainActivity extends AppCompatActivity {
             boolean canUninstall = !sysApp || management.hasRoot();
             if (canUninstall) {
                 secondary.setVisibility(View.VISIBLE);
-                secondary.setText(sysApp ? "卸载（Root）" : "卸载");
+                secondary.setText(sysApp ? UiText.get(R.string.copy_uninstall_root_195, "卸载（Root）") : UiText.get(R.string.copy_uninstall_190, "卸载"));
                 secondary.setOnClickListener(v -> management.uninstallApp(app.packageName(), app.name(), sysApp, () -> {
                     refreshOpenDetail();
                     render();
                 }));
             } else {
                 secondary.setVisibility(View.VISIBLE);
-                secondary.setText("检查更新");
+                secondary.setText(UiText.get(R.string.copy_check_for_updates_442, "检查更新"));
                 secondary.setOnClickListener(v -> checkSource(app));
             }
 
             Intent launch = getPackageManager().getLaunchIntentForPackage(app.packageName());
             if (hasUpdate) {
-                primary.setText("更新");
+                primary.setText(UiText.get(R.string.copy_update_393, "更新"));
                 primary.setOnClickListener(v -> startDownload(app));
                 topCheck.setVisibility(launch != null ? View.VISIBLE : View.GONE);
                 if (launch != null) {
-                    topCheck.setText("打开");
+                    topCheck.setText(UiText.get(R.string.copy_open_336, "打开"));
                     topCheck.setOnClickListener(v -> {
-                        try { startActivity(launch); } catch (RuntimeException error) { toast("应用暂时无法打开"); }
+                        try { startActivity(launch); } catch (RuntimeException error) { toast(UiText.get(R.string.copy_unable_to_open_app_right_now_314, "应用暂时无法打开")); }
                     });
                 }
             } else {
                 topCheck.setVisibility(canUninstall ? View.VISIBLE : View.GONE);
-                topCheck.setText("检查更新");
+                topCheck.setText(UiText.get(R.string.copy_check_for_updates_442, "检查更新"));
                 topCheck.setOnClickListener(v -> checkSource(app));
                 if (launch != null) {
-                    primary.setText("打开");
+                    primary.setText(UiText.get(R.string.copy_open_336, "打开"));
                     primary.setOnClickListener(v -> {
-                        try { startActivity(launch); } catch (RuntimeException error) { toast("应用暂时无法打开"); }
+                        try { startActivity(launch); } catch (RuntimeException error) { toast(UiText.get(R.string.copy_unable_to_open_app_right_now_314, "应用暂时无法打开")); }
                     });
                 } else {
-                    primary.setText("重新安装");
+                    primary.setText(UiText.get(R.string.copy_reinstall_592, "重新安装"));
                     primary.setOnClickListener(v -> startDownload(app));
                 }
             }
         } else {
             topCheck.setVisibility(View.GONE);
-            secondary.setVisibility(View.VISIBLE);
-            secondary.setText("检查更新");
-            secondary.setOnClickListener(v -> checkSource(app));
-            primary.setText("安装");
+            secondary.setVisibility(View.GONE);
+            primary.setText(UiText.get(R.string.copy_install_227, "安装"));
             primary.setOnClickListener(v -> startDownload(app));
         }
     }
@@ -1299,8 +1333,9 @@ public final class MainActivity extends AppCompatActivity {
                 img.setBackgroundColor(MaterialColors.getColor(img, com.google.android.material.R.attr.colorSurfaceContainerHigh));
                 img.setOutlineProvider(shotOutline);
                 img.setClipToOutline(true);
-                img.setContentDescription("应用截图 " + (i + 1));
-                img.setOnClickListener(v -> ScreenshotViewer.show(this, fullUrls, shotIndex, isTablet()));
+                img.setContentDescription(UiText.get(R.string.copy_app_screenshots_312, "应用截图 ") + (i + 1));
+                img.setOnClickListener(v -> ScreenshotViewer.show(this, fullUrls, shotIndex, isTablet(),
+                        position -> strip.getChildAt(position) instanceof ImageView shot ? shot : null));
                 Glide.with(img).load(thumbUrl).disallowHardwareConfig().into(img);
                 strip.addView(img);
             }
@@ -1322,27 +1357,27 @@ public final class MainActivity extends AppCompatActivity {
                 if (animated()) TransitionManager.beginDelayedTransition(content, new AutoTransition().setDuration(200));
                 boolean collapsed = descView.getMaxLines() <= 4;
                 descView.setMaxLines(collapsed ? Integer.MAX_VALUE : 4);
-                descToggle.setText(collapsed ? "收起简介" : "展开全部");
+                descToggle.setText(collapsed ? UiText.get(R.string.copy_collapse_description_366, "收起简介") : UiText.get(R.string.copy_expand_all_267, "展开全部"));
             });
         }
     }
 
     private static String sourceName(String source) {
         return switch (source) {
-            case "tencent" -> "应用宝";
-            case "vivo" -> "vivo 应用商店";
-            case "vivo-website" -> "vivo 官网";
+            case "tencent" -> UiText.get(R.string.copy_tencent_app_store_300, "应用宝");
+            case "vivo" -> UiText.get(R.string.copy_vivo_app_store_126, "vivo 应用商店");
+            case "vivo-website" -> UiText.get(R.string.copy_vivo_official_website_124, "vivo 官网");
             case "github" -> "GitHub Releases";
-            default -> "官方直链";
+            default -> UiText.get(R.string.copy_official_direct_link_254, "官方直链");
         };
     }
 
     private void checkSource(Catalog.App app) {
         if (tracked(app)) {
             if (!requireOnline(() -> checkSource(app))) return;
-            transfer(app.name(), "正在检查来源", token -> Sources.resolve(app, token), resolved -> {
-                String label = resolved.label().isEmpty() ? "链接已解析" : resolved.label();
-                toast("来源可用 · " + label);
+            transfer(app.name(), UiText.get(R.string.copy_checking_source_457, "正在检查来源"), token -> Sources.resolve(app, token), resolved -> {
+                String label = resolved.label().isEmpty() ? UiText.get(R.string.copy_link_resolved_596, "链接已解析") : resolved.label();
+                toast(UiText.get(R.string.copy_source_available_421, "来源可用 · ") + label);
             }, null, () -> checkSource(app), true);
         } else {
             enqueueDownload(app, false);
@@ -1362,13 +1397,19 @@ public final class MainActivity extends AppCompatActivity {
         }
         if (!downloads.start(app, install)) {
             openDownloads();
-            toast(app.name() + " 已在下载与安装列表中");
+            toast(app.name() + UiText.get(R.string.copy_is_already_in_the_download_and_install_li_19, " 已在下载与安装列表中"));
         }
     }
 
     private void onDownloadChanged() {
         renderDownloadBadge();
         refreshOpenDetail();
+        var present = new HashMap<String, DownloadTasks.State>();
+        for (var task : downloads.all()) present.put(task.app().packageName(), task);
+        var changed = new java.util.HashSet<>(visibleDownloads.keySet());
+        changed.addAll(present.keySet());
+        changed.removeIf(key -> java.util.Objects.equals(visibleDownloads.get(key), present.get(key)));
+        visibleDownloads = present;
         if (page == Page.DOWNLOADS) {
             int count = downloads.count();
             if (count != lastDownloadTaskCount) {
@@ -1377,16 +1418,28 @@ public final class MainActivity extends AppCompatActivity {
                 render();
             } else {
                 // Smooth in-place progress/speed update without resetting scroll or interrupting clicks.
-                rows.notifyItemRangeChanged(0, rows.getItemCount(), "download");
+                refreshVisibleDownloads(changed);
             }
         } else if (!details.showing() && page == Page.BROWSE && tab != R.id.nav_manage) {
-            rows.notifyItemRangeChanged(0, rows.getItemCount(), "download");
+            refreshVisibleDownloads(changed);
         } else if (!details.showing() && page == Page.BROWSE && tab == R.id.nav_manage) {
             int count = downloads.count();
             if (count != lastDownloadTaskCount) {
                 lastDownloadTaskCount = count;
                 render();
             }
+        }
+    }
+
+    private void refreshVisibleDownloads(java.util.Set<String> changed) {
+        if (changed.isEmpty()) return;
+        for (int index = 0; index < list.getChildCount(); index++) {
+            int position = list.getChildAdapterPosition(list.getChildAt(index));
+            Row row = rows.itemAt(position);
+            if (row == null) continue;
+            boolean affected = row.app() != null && changed.contains(row.app().packageName())
+                    || row.children().stream().anyMatch(item -> item.app() != null && changed.contains(item.app().packageName()));
+            if (affected) rows.notifyItemChanged(position, "download");
         }
     }
 
@@ -1419,28 +1472,28 @@ public final class MainActivity extends AppCompatActivity {
     private void downloadRows(List<Row> items) {
         var all = downloads.all();
         lastDownloadTaskCount = all.size();
-        items.add(Row.heading("正在下载 / 待安装"));
+        items.add(Row.heading(UiText.get(R.string.copy_downloading_pending_install_445, "正在下载 / 待安装")));
         if (all.isEmpty()) {
-            items.add(Row.caption("当前暂无进行中或待安装的任务"));
+            items.add(Row.caption(UiText.get(R.string.copy_no_active_or_pending_install_tasks_330, "当前暂无进行中或待安装的任务")));
         } else {
             if (all.size() > 1) {
-                items.add(Row.action("全部取消 / 删除待装包", "当前共 " + all.size() + " 个任务",
+                items.add(Row.action(UiText.get(R.string.copy_cancel_all_delete_pending_packages_162, "全部取消 / 删除待装包"), UiText.get(R.string.copy_total_326, "当前共 ") + all.size() + UiText.get(R.string.copy_tasks_15, " 个任务"),
                         R.drawable.ic_download, downloads::cancelAll));
             }
             for (var task : all) items.add(Row.download(task));
         }
-        items.add(Row.heading("已完成"));
+        items.add(Row.heading(UiText.get(R.string.copy_completed_282, "已完成")));
         management.historyRows(items);
     }
 
     private static String downloadActionName(DownloadTasks.State task) {
         return switch (task.phase()) {
-            case READY -> "安装";
-            case CANCELLED -> "重新安装";
-            case FAILED -> task.hasLocalApk() ? "重新安装" : "重试";
-            case CHECKED -> "完成";
-            case INSTALLING -> "安装中";
-            default -> "取消";
+            case READY -> UiText.get(R.string.copy_install_227, "安装");
+            case CANCELLED -> UiText.get(R.string.copy_reinstall_592, "重新安装");
+            case FAILED -> task.hasLocalApk() ? UiText.get(R.string.copy_reinstall_592, "重新安装") : UiText.get(R.string.copy_retry_594, "重试");
+            case CHECKED -> UiText.get(R.string.copy_done_253, "完成");
+            case INSTALLING -> UiText.get(R.string.copy_installing_229, "安装中");
+            default -> UiText.get(R.string.copy_cancel_199, "取消");
         };
     }
 
@@ -1465,9 +1518,9 @@ public final class MainActivity extends AppCompatActivity {
 
     boolean requireOnline(Runnable retry) {
         if (Network.online(this)) return true;
-        new MaterialAlertDialogBuilder(this).setTitle("此操作需要联网")
-                .setMessage("可继续离线浏览本地缓存目录。联网后重试。")
-                .setNegativeButton("关闭", null).setPositiveButton("重试", (d, w) -> retry.run()).show();
+        new MaterialAlertDialogBuilder(this).setTitle(UiText.get(R.string.copy_this_action_requires_an_internet_connecti_469, "此操作需要联网"))
+                .setMessage(UiText.get(R.string.copy_you_can_continue_browsing_the_locally_cac_205, "可继续离线浏览本地缓存目录。联网后重试。"))
+                .setNegativeButton(UiText.get(R.string.copy_close_167, "关闭"), null).setPositiveButton(UiText.get(R.string.copy_retry_594, "重试"), (d, w) -> retry.run()).show();
         return false;
     }
 
@@ -1482,7 +1535,7 @@ public final class MainActivity extends AppCompatActivity {
 
     <T> void transfer(String title, String initial, Task<T> task, Consumer<T> complete, Consumer<T> discard,
                       Runnable retry, boolean cancellable, java.util.function.Predicate<Exception> customError) {
-        if (active != null) { toast("已有本地检查或提交任务正在进行"); return; }
+        if (active != null) { toast(UiText.get(R.string.copy_a_local_check_or_submission_task_is_alrea_289, "已有本地检查或提交任务正在进行")); return; }
         View view = getLayoutInflater().inflate(R.layout.download_progress, null);
         LinearProgressIndicator bar = view.findViewById(R.id.progress);
         TextView status = view.findViewById(R.id.progress_text);
@@ -1507,18 +1560,18 @@ public final class MainActivity extends AppCompatActivity {
                 bar.setIndeterminate(total <= 0);
                 if (total > 0) bar.setProgressCompat((int) (100 * done / total), true);
                 if (total > 0 && done == total) {
-                    status.setText("正在验证安装包…");
+                    status.setText(UiText.get(R.string.copy_verifying_package_467, "正在验证安装包…"));
                 } else {
                     String size = total > 0
                             ? String.format(Locale.getDefault(), "%.1f / %.1f MB", done / 1048576.0, total / 1048576.0)
-                            : String.format(Locale.getDefault(), "已读取 %.1f MB", done / 1048576.0);
+                            : String.format(Locale.getDefault(), UiText.get(R.string.copy_read_1f_mb_292, "已读取 %.1f MB"), done / 1048576.0);
                     status.setText(spd.isEmpty() ? size : spd + " · " + size);
                 }
             });
         });
         active = token;
         var dialog = new MaterialAlertDialogBuilder(this).setTitle(title).setView(view).setCancelable(false);
-        if (cancellable) dialog.setNegativeButton("取消", null);
+        if (cancellable) dialog.setNegativeButton(UiText.get(R.string.copy_cancel_199, "取消"), null);
         var shown = dialog.show();
         if (cancellable) shown.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener(button -> {
             if (token.cancel()) {
@@ -1526,7 +1579,7 @@ public final class MainActivity extends AppCompatActivity {
                 shown.dismiss();
             } else {
                 button.setEnabled(false);
-                status.setText("正在提交系统安装服务，可在系统确认界面取消");
+                status.setText(UiText.get(R.string.copy_submitting_to_system_installer_you_can_ca_453, "正在提交系统安装服务，可在系统确认界面取消"));
             }
         });
         operations.execute(() -> {
@@ -1556,13 +1609,13 @@ public final class MainActivity extends AppCompatActivity {
     void showError(String title, Exception error, Runnable retry) {
         if (isDestroyed()) return;
         var builder = new MaterialAlertDialogBuilder(this).setTitle(title).setMessage(message(error));
-        if (retry == null) builder.setPositiveButton("关闭", null);
-        else builder.setNegativeButton("关闭", null).setPositiveButton("重试", (d, w) -> retry.run());
+        if (retry == null) builder.setPositiveButton(UiText.get(R.string.copy_close_167, "关闭"), null);
+        else builder.setNegativeButton(UiText.get(R.string.copy_close_167, "关闭"), null).setPositiveButton(UiText.get(R.string.copy_retry_594, "重试"), (d, w) -> retry.run());
         builder.show();
     }
 
     void showList(String title, List<String> content, String empty) {
-        var builder = new MaterialAlertDialogBuilder(this).setTitle(title).setPositiveButton("关闭", null);
+        var builder = new MaterialAlertDialogBuilder(this).setTitle(title).setPositiveButton(UiText.get(R.string.copy_close_167, "关闭"), null);
         if (content.isEmpty()) builder.setMessage(empty); else builder.setItems(content.toArray(new String[0]), null);
         builder.show();
     }
@@ -1611,11 +1664,45 @@ public final class MainActivity extends AppCompatActivity {
         static Row download(DownloadTasks.State state) {
             return new Row(R.layout.row_download, state.app().name(), state.summary(), 0, null, state.app(), List.of(), null, null, state, false);
         }
+        static Row scanProgress(String title) {
+            return new Row(R.layout.row_scan_progress, title, "", 0, null, null, List.of(), null, null, null, false);
+        }
+        static Row scanItem(String title, String summary, boolean selected, Consumer<Boolean> toggle, Runnable open) {
+            return new Row(R.layout.row_action, title, summary, R.drawable.ic_download, open, null, List.of(),
+                    new Toggle(selected, toggle), null, null, false);
+        }
+        static Row history(String name, String summary, Catalog.App app, int icon, Runnable open) {
+            return new Row(R.layout.row_history, name, summary, icon, open, app, List.of(), null, null, null, false);
+        }
     }
 
     private final class Rows extends RecyclerView.Adapter<RowHolder> {
         private List<Row> content = List.of();
-        void show(List<Row> items) { content = items; notifyDataSetChanged(); }
+        private String pageKey;
+        void show(List<Row> items) {
+            String key = scrollKey() + "|" + search;
+            if (!key.equals(pageKey) || content.isEmpty() || items.isEmpty()) {
+                pageKey = key;
+                content = items;
+                notifyDataSetChanged();
+                return;
+            }
+            var previous = content;
+            var result = androidx.recyclerview.widget.DiffUtil.calculateDiff(new androidx.recyclerview.widget.DiffUtil.Callback() {
+                @Override public int getOldListSize() { return previous.size(); }
+                @Override public int getNewListSize() { return items.size(); }
+                @Override public boolean areItemsTheSame(int old, int now) {
+                    var a = previous.get(old);
+                    var b = items.get(now);
+                    if (a.layout() != b.layout()) return false;
+                    if (a.app() != null && b.app() != null) return a.app().packageName().equals(b.app().packageName());
+                    return a.title().equals(b.title());
+                }
+                @Override public boolean areContentsTheSame(int old, int now) { return previous.get(old).equals(items.get(now)); }
+            }, false);
+            content = items;
+            result.dispatchUpdatesTo(this);
+        }
         Row itemAt(int position) { return position >= 0 && position < content.size() ? content.get(position) : null; }
         @Override public int getItemCount() { return content.size(); }
         @Override public int getItemViewType(int position) { return content.get(position).layout(); }
@@ -1678,6 +1765,8 @@ public final class MainActivity extends AppCompatActivity {
                 case R.layout.row_download -> bindDownload(row, item);
                 case R.layout.row_chips -> bindFilterChips(row, item);
                 case R.layout.row_action -> bindAction(row, item);
+                case R.layout.row_scan_progress -> ((TextView) item.findViewById(R.id.summary)).setText(row.title());
+                case R.layout.row_history -> bindHistory(row, item);
                 case R.layout.row_shelf, R.layout.row_pair -> bindGroup(row, item);
                 case R.layout.row_section -> {
                     ((TextView) item).setText(row.title());
@@ -1730,7 +1819,7 @@ public final class MainActivity extends AppCompatActivity {
 
             if (task.canInstallNow() || task.phase() == DownloadTasks.Phase.FAILED) {
                 secondary.setVisibility(View.VISIBLE);
-                secondary.setText("删除");
+                secondary.setText(UiText.get(R.string.copy_delete_176, "删除"));
                 secondary.setOnClickListener(v -> downloads.cancel(app.packageName()));
             } else {
                 secondary.setVisibility(View.GONE);
@@ -1748,6 +1837,9 @@ public final class MainActivity extends AppCompatActivity {
                     && strip.getChildAt(0) instanceof MaterialCardView) {
                 for (int index = 0; index < group.children().size(); index++) {
                     bindApp(group.children().get(index), strip.getChildAt(index), true);
+                }
+                if (view instanceof HorizontalScrollView scroll) {
+                    scroll.scrollTo(shelfOffsets.getOrDefault(scrollKey() + "|featured", 0), 0);
                 }
                 return;
             }
@@ -1815,7 +1907,7 @@ public final class MainActivity extends AppCompatActivity {
             };
             tile.setCardBackgroundColor(MaterialColors.layer(
                     MaterialColors.getColor(tile, com.google.android.material.R.attr.colorSurface),
-                    MaterialColors.getColor(tile, background), 0.78f));
+                    MaterialColors.getColor(tile, background), 0.37f));
             int ink = MaterialColors.getColor(tile, foreground);
             ((TextView) tile.findViewById(R.id.name)).setTextColor(ink);
             ((TextView) tile.findViewById(R.id.summary)).setTextColor(ink);
@@ -1836,9 +1928,9 @@ public final class MainActivity extends AppCompatActivity {
                         || task.phase() == DownloadTasks.Phase.CANCELLED)) {
                     summary += " · " + task.summary();
                 } else if (packageInfo != null && Apks.code(packageInfo) < effective.versionCode() && effective.trusted() && !tracked(app)) {
-                    summary += " · 可更新至 " + effective.versionName();
+                    summary += UiText.get(R.string.copy_updatable_to_2, " · 可更新至 ") + effective.versionName();
                 } else if (packageInfo != null) {
-                    summary += " · 已安装";
+                    summary += UiText.get(R.string.copy_installed_6, " · 已安装");
                 } else if (!effective.versionName().isEmpty()) {
                     summary += " · " + effective.versionName();
                 } else {
@@ -1847,6 +1939,11 @@ public final class MainActivity extends AppCompatActivity {
             }
             setSummary(item.findViewById(R.id.summary), summary);
             MaterialButton button = item.findViewById(R.id.action);
+            if (featured) {
+                button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(
+                        button, com.google.android.material.R.attr.colorPrimary)));
+                button.setTextColor(MaterialColors.getColor(button, com.google.android.material.R.attr.colorOnPrimary));
+            }
             String action = state(app, packageInfo);
             button.setText(action);
             button.setContentDescription(action + " " + app.name());
@@ -1854,6 +1951,32 @@ public final class MainActivity extends AppCompatActivity {
             button.setOnClickListener(view -> primary(app, item, image));
             item.setOnClickListener(view -> detail(app, item, image));
             IconImages.show(image, app, packageInfo, remoteIcons(), null);
+        }
+
+        private void bindHistory(Row row, View item) {
+            ((TextView) item.findViewById(R.id.name)).setText(row.title());
+            setSummary(item.findViewById(R.id.summary), row.text());
+            ImageView image = item.findViewById(R.id.icon);
+            image.setImageTintList(null);
+            item.findViewById(R.id.action).setOnClickListener(view -> row.action().run());
+            if (row.app() != null) {
+                var app = row.app();
+                IconImages.show(image, app, Apks.installed(MainActivity.this, app.packageName(), 0), remoteIcons(), null);
+                item.setOnClickListener(view -> detail(app, image, item));
+            } else {
+                com.bumptech.glide.Glide.with(image).clear(image);
+                image.setTag(R.id.artwork_binding, null);
+                var installed = Apks.installed(MainActivity.this, row.title(), 0);
+                if (installed != null && installed.applicationInfo != null) {
+                    image.setImageDrawable(IconImages.installedIcon(MainActivity.this, installed));
+                    item.setOnClickListener(view -> openDeviceInfo(installed));
+                } else {
+                    image.setImageResource(row.icon());
+                    image.setImageTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(
+                            image, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+                    item.setOnClickListener(view -> row.action().run());
+                }
+            }
         }
 
         private void bindDevice(Row row, View item) {
@@ -1871,7 +1994,7 @@ public final class MainActivity extends AppCompatActivity {
             }
             MaterialButton button = item.findViewById(R.id.action);
             boolean canUninstall = !device.system() || management.hasRoot();
-            String action = canUninstall ? "卸载" : (device.launch() == null ? "详情" : "打开");
+            String action = canUninstall ? UiText.get(R.string.copy_uninstall_190, "卸载") : (device.launch() == null ? UiText.get(R.string.copy_details_571, "详情") : UiText.get(R.string.copy_open_336, "打开"));
             button.setText(action);
             button.setContentDescription(action + " " + row.title());
             item.setOnClickListener(view -> showInstalledActions(row));
@@ -1886,7 +2009,7 @@ public final class MainActivity extends AppCompatActivity {
                     openDeviceInfo(device.info());
                 } else {
                     try { startActivity(device.launch()); }
-                    catch (RuntimeException error) { toast("应用暂时无法打开"); }
+                    catch (RuntimeException error) { toast(UiText.get(R.string.copy_unable_to_open_app_right_now_314, "应用暂时无法打开")); }
                 }
             });
         }
@@ -1898,11 +2021,20 @@ public final class MainActivity extends AppCompatActivity {
             rowIcon.setImageResource(row.icon());
             IconImages.applyRoundedShape(rowIcon);
             MaterialSwitch toggle = item.findViewById(R.id.row_switch);
+            com.google.android.material.checkbox.MaterialCheckBox check = item.findViewById(R.id.row_checkbox);
             toggle.setOnCheckedChangeListener(null);
+            check.setOnCheckedChangeListener(null);
             boolean hasToggle = row.toggle() != null;
-            toggle.setVisibility(hasToggle ? View.VISIBLE : View.GONE);
+            boolean scanItem = hasToggle && row.action() != null;
+            check.setVisibility(scanItem ? View.VISIBLE : View.GONE);
+            toggle.setVisibility(hasToggle && !scanItem ? View.VISIBLE : View.GONE);
             item.findViewById(R.id.row_arrow).setVisibility(hasToggle ? View.GONE : View.VISIBLE);
-            if (hasToggle) {
+            if (scanItem) {
+                check.setContentDescription(row.title());
+                check.setChecked(row.toggle().value());
+                check.setOnCheckedChangeListener((button, selected) -> row.toggle().change().accept(selected));
+                item.setOnClickListener(view -> row.action().run());
+            } else if (hasToggle) {
                 toggle.setContentDescription(row.title());
                 toggle.setChecked(row.toggle().value());
                 toggle.setOnCheckedChangeListener((button, value) -> row.toggle().change().accept(value));

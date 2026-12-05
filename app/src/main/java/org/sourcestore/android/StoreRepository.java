@@ -110,24 +110,24 @@ final class StoreRepository {
             try {
                 var parsed = Catalog.parse(feed.json);
                 if (!sourceIds.add(parsed.sourceId())) {
-                    conflicts.add(feed.url + " · 来源 ID 重复 " + parsed.sourceId());
+                    conflicts.add(feed.url + UiText.get(R.string.copy_duplicate_source_id_11, " · 来源 ID 重复 ") + parsed.sourceId());
                     continue;
                 }
                 for (var app : parsed.apps()) {
                     var occupied = apps.putIfAbsent(app.packageName(), app);
                     if (occupied != null && !key(occupied).equals(key(app))) conflicts.add(app.name()
                             + (Signatures.matches(occupied.certificates(), app.certificates())
-                            ? " · 同包名，保留优先来源" : " · 同包名签名冲突，保留优先来源"));
+                            ? UiText.get(R.string.copy_same_package_name_kept_preferred_source_4, " · 同包名，保留优先来源") : UiText.get(R.string.copy_package_signature_conflict_kept_preferred_3, " · 同包名签名冲突，保留优先来源")));
                 }
             } catch (RuntimeException error) {
-                conflicts.add(feed.url + " · 缓存格式无效");
+                conflicts.add(feed.url + UiText.get(R.string.copy_invalid_cache_format_13, " · 缓存格式无效"));
             }
         }
         var imported = new HashMap<String, StoreDb.Imported>();
         for (var row : dao.imports()) {
             var item = Catalog.JSON.fromJson(row.json, Catalog.App.class);
             if (apps.putIfAbsent(item.packageName(), item) == null) imported.put(row.packageName, row);
-            else conflicts.add(item.name() + " · 已有目录来源，Obtainium 记录暂未采用");
+            else conflicts.add(item.name() + UiText.get(R.string.copy_catalog_source_exists_obtainium_entry_ski_7, " · 已有目录来源，Obtainium 记录暂未采用"));
         }
         var probes = new HashMap<String, StoreDb.Probe>();
         for (var probe : dao.probes()) probes.put(probe.channel, probe);
@@ -136,8 +136,9 @@ final class StoreRepository {
                 preferences.getString(BUILT_IN_SYNC_ERROR, ""), conflicts);
     }
 
-    private static Catalog.App mergeBuiltInApp(Catalog.App local, Catalog.App remote) {
+    static Catalog.App mergeBuiltInApp(Catalog.App local, Catalog.App remote) {
         if (local == null) return remote;
+        if (local.trusted() && !Signatures.matches(local.certificates(), remote.certificates())) return local;
         boolean sameChannel = local.sourceType().equals(remote.sourceType())
                 && local.sourceUrl().equals(remote.sourceUrl())
                 && Signatures.matches(local.certificates(), remote.certificates());
@@ -147,13 +148,19 @@ final class StoreRepository {
                     remote.certificates(), local.verifiedAt(), local.validUntil(), local.artifact(),
                     remote.icon() != null ? remote.icon() : local.icon());
         }
-        // Do not let an unverified Obtainium remote entry (versionCode <= 1) clobber a locally verified
-        // higher-priority channel (e.g. bundled verified tencent entry) with identical signing certs.
-        if (remote.versionCode() <= 1 && local.versionCode() > 1 && local.trusted()
-                && Signatures.matches(local.certificates(), remote.certificates())) {
-            return local;
-        }
+        if (remote.versionCode() < local.versionCode()) return local;
+        if (remote.versionCode() == local.versionCode()
+                && sourcePriority(local.sourceType()) > sourcePriority(remote.sourceType())) return local;
         return remote;
+    }
+
+    private static int sourcePriority(String source) {
+        return switch (source) {
+            case "vivo" -> 4;
+            case "vivo-website" -> 3;
+            case "direct", "github" -> 2;
+            default -> 1;
+        };
     }
 
     boolean shouldAutoSyncBuiltIn() {
@@ -196,7 +203,7 @@ final class StoreRepository {
                             app.certificates(), local.verifiedAt(), local.validUntil(), local.artifact(), local.icon()));
                 } else {
                     syncedApps.add(new Catalog.App(app.packageName(), app.name(), app.category(), app.publisher(),
-                            app.sourceType(), app.sourceUrl(), "最新版", 1,
+                            app.sourceType(), app.sourceUrl(), UiText.get(R.string.copy_latest_version_397, "最新版"), 1,
                             app.certificates(), stamp, "", null, null));
                 }
             }
@@ -206,8 +213,8 @@ final class StoreRepository {
                 count = syncedApps.size();
             }
         } catch (Exception error) {
-            if (transfer.cancelled()) throw new IOException("操作已取消", error);
-            lastError = new IOException("GitHub 实时同步失败 · " + MainActivity.message(error), error);
+            if (transfer.cancelled()) throw new IOException(UiText.get(R.string.copy_operation_canceled_359, "操作已取消"), error);
+            lastError = new IOException(UiText.get(R.string.copy_github_live_sync_failed_65, "GitHub 实时同步失败 · ") + MainActivity.message(error), error);
         }
 
         // 2. Fallback: try SourceStore repo catalog.json
@@ -222,13 +229,13 @@ final class StoreRepository {
                     count = parsed.apps().size();
                 }
             } catch (Exception error) {
-                if (transfer.cancelled()) throw new IOException("操作已取消", error);
-                if (lastError == null) lastError = new IOException("GitHub 实时同步失败 · " + MainActivity.message(error), error);
+                if (transfer.cancelled()) throw new IOException(UiText.get(R.string.copy_operation_canceled_359, "操作已取消"), error);
+                if (lastError == null) lastError = new IOException(UiText.get(R.string.copy_github_live_sync_failed_65, "GitHub 实时同步失败 · ") + MainActivity.message(error), error);
             }
         }
 
         if (serialized == null) {
-            String msg = lastError != null ? MainActivity.message(lastError) : "无法从 GitHub 读取目录";
+            String msg = lastError != null ? MainActivity.message(lastError) : UiText.get(R.string.copy_unable_to_read_catalog_from_github_379, "无法从 GitHub 读取目录");
             preferences.edit().putString(BUILT_IN_SYNC_ERROR, msg).apply();
             throw lastError != null ? lastError : new IOException(msg);
         }
@@ -263,7 +270,7 @@ final class StoreRepository {
             item.addProperty("publisher", app.publisher());
             item.addProperty("sourceType", app.sourceType());
             item.addProperty("sourceUrl", app.sourceUrl());
-            item.addProperty("versionName", app.versionName().isEmpty() ? "最新版" : app.versionName());
+            item.addProperty("versionName", app.versionName().isEmpty() ? UiText.get(R.string.copy_latest_version_397, "最新版") : app.versionName());
             item.addProperty("versionCode", Math.max(1L, app.versionCode()));
             var certs = new JsonArray();
             for (String c : app.certificates()) certs.add(c);
@@ -300,15 +307,15 @@ final class StoreRepository {
             String json = new String(Network.bytes(url, origin.host()::equals, transfer, "SourceStore/0.6.0",
                     Catalog.LIMIT), StandardCharsets.UTF_8);
             var next = Catalog.parse(json);
-            if (next.sourceId().equals("china-apps")) throw new IOException("该来源 ID 已由内置目录使用");
-            if (next.generatedAt().isAfter(Instant.now().plusSeconds(300))) throw new IOException("订阅生成时间无效");
+            if (next.sourceId().equals("china-apps")) throw new IOException(UiText.get(R.string.copy_this_source_id_is_already_used_by_the_bui_568, "该来源 ID 已由内置目录使用"));
+            if (next.generatedAt().isAfter(Instant.now().plusSeconds(300))) throw new IOException(UiText.get(R.string.copy_invalid_subscription_generation_time_554, "订阅生成时间无效"));
             db.runInTransaction(() -> {
                 var current = dao.feed(url);
                 if (current == null || !current.enabled || current.checkedAt > now) return;
                 if (!current.json.isEmpty()) {
                     var old = Catalog.parse(current.json);
                     if (!old.sourceId().equals(next.sourceId()) || old.generatedAt().isAfter(next.generatedAt())) {
-                        throw new IllegalArgumentException("订阅身份变化或返回了较旧目录");
+                        throw new IllegalArgumentException(UiText.get(R.string.copy_subscription_identity_changed_or_an_older_556, "订阅身份变化或返回了较旧目录"));
                     }
                     var byPackage = new HashMap<String, Catalog.App>();
                     for (var app : old.apps()) byPackage.put(app.packageName(), app);
@@ -316,7 +323,7 @@ final class StoreRepository {
                         var original = byPackage.get(newApp.packageName());
                         if (original != null && (!Signatures.matches(original.certificates(), newApp.certificates())
                                 || newApp.versionCode() < original.versionCode())) {
-                            throw new IllegalArgumentException("订阅签名变化或版本回退 " + newApp.packageName());
+                            throw new IllegalArgumentException(UiText.get(R.string.copy_subscription_signature_changed_or_version_555, "订阅签名变化或版本回退 ") + newApp.packageName());
                         }
                     }
                 }
@@ -324,7 +331,7 @@ final class StoreRepository {
             });
         } catch (Exception error) {
             if (!transfer.cancelled()) dao.feedFailure(url, now, MainActivity.message(error));
-            throw new IOException("订阅刷新失败，保留可用缓存 · " + MainActivity.message(error), error);
+            throw new IOException(UiText.get(R.string.copy_subscription_refresh_failed_keeping_avail_552, "订阅刷新失败，保留可用缓存 · ") + MainActivity.message(error), error);
         }
     }
 
@@ -345,7 +352,7 @@ final class StoreRepository {
         var row = dao.imported(id);
         if (row == null) return;
         var app = Catalog.JSON.fromJson(row.json, Catalog.App.class);
-        if (app.trusted()) throw new IllegalArgumentException("如需更换渠道指纹，请删除该导入项并重新添加");
+        if (app.trusted()) throw new IllegalArgumentException(UiText.get(R.string.copy_to_change_the_channel_fingerprint_delete_225, "如需更换渠道指纹，请删除该导入项并重新添加"));
         var updated = new Catalog.App(app.packageName(), app.name(), app.category(), app.publisher(), app.sourceType(),
                 app.sourceUrl(), "", 0, pins, "", "", null, app.icon());
         dao.editImport(id, Catalog.JSON.toJson(updated));

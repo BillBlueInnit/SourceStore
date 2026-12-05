@@ -50,7 +50,7 @@ public final class InstallReceiver extends BroadcastReceiver {
             if (confirmation != null) {
                 waiting.put(id, confirmation);
                 notifyConfirmation(context, id, confirmation);
-                publish(context, "等待系统安装确认");
+                publish(context, UiText.get(R.string.copy_waiting_for_system_install_confirmation_512, "等待系统安装确认"));
                 return;
             }
         }
@@ -60,13 +60,13 @@ public final class InstallReceiver extends BroadcastReceiver {
         boolean success = status == PackageInstaller.STATUS_SUCCESS;
         boolean cancelled = status == PackageInstaller.STATUS_FAILURE_ABORTED;
         String result = switch (status) {
-            case PackageInstaller.STATUS_SUCCESS -> "安装成功";
-            case PackageInstaller.STATUS_FAILURE_ABORTED -> "安装已取消";
-            case PackageInstaller.STATUS_FAILURE_CONFLICT -> "安装冲突，请检查已安装应用签名与版本";
-            case PackageInstaller.STATUS_FAILURE_BLOCKED -> "安装被系统阻止，请检查未知来源权限或系统策略";
-            case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "安装包与设备不兼容";
-            case PackageInstaller.STATUS_FAILURE_STORAGE -> "安装失败，设备存储空间不足";
-            default -> "安装失败";
+            case PackageInstaller.STATUS_SUCCESS -> UiText.get(R.string.copy_installation_succeeded_241, "安装成功");
+            case PackageInstaller.STATUS_FAILURE_ABORTED -> UiText.get(R.string.copy_installation_canceled_239, "安装已取消");
+            case PackageInstaller.STATUS_FAILURE_CONFLICT -> UiText.get(R.string.copy_installation_conflict_check_installed_app_231, "安装冲突，请检查已安装应用签名与版本");
+            case PackageInstaller.STATUS_FAILURE_BLOCKED -> UiText.get(R.string.copy_installation_blocked_by_system_check_unkn_251, "安装被系统阻止，请检查未知来源权限或系统策略");
+            case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> UiText.get(R.string.copy_package_is_incompatible_with_this_device_233, "安装包与设备不兼容");
+            case PackageInstaller.STATUS_FAILURE_STORAGE -> UiText.get(R.string.copy_installation_failed_insufficient_device_s_238, "安装失败，设备存储空间不足");
+            default -> UiText.get(R.string.copy_installation_failed_235, "安装失败");
         };
         if (!success && !cancelled && systemMessage != null && !systemMessage.isEmpty()) {
             result += " · " + systemMessage.substring(0, Math.min(systemMessage.length(), 1_000));
@@ -103,12 +103,12 @@ public final class InstallReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) return;
         var notifications = context.getSystemService(NotificationManager.class);
-        notifications.createNotificationChannel(new NotificationChannel(CHANNEL, "系统安装确认", NotificationManager.IMPORTANCE_DEFAULT));
+        notifications.createNotificationChannel(new NotificationChannel(CHANNEL, UiText.get(R.string.copy_system_install_confirmation_523, "系统安装确认"), NotificationManager.IMPORTANCE_DEFAULT));
         var pending = PendingIntent.getActivity(context, id.hashCode(), confirmation,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         notifications.notify(id, 1, new Notification.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_manage).setContentTitle("等待系统安装确认")
-                .setContentText("点按以继续安装").setContentIntent(pending).setAutoCancel(true).build());
+                .setSmallIcon(R.drawable.ic_manage).setContentTitle(UiText.get(R.string.copy_waiting_for_system_install_confirmation_512, "等待系统安装确认"))
+                .setContentText(UiText.get(R.string.copy_tap_to_continue_installation_483, "点按以继续安装")).setContentIntent(pending).setAutoCancel(true).build());
     }
 
     public static final class Finalize extends Worker {

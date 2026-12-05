@@ -20,9 +20,9 @@ public final class ShizukuInstallerService extends IPrivilegedInstaller.Stub {
         var inputs = new ArrayList<InputStream>();
         try {
             int caller = Binder.getCallingUid();
-            if (caller != ownerUid) throw new SecurityException("安装调用者与授权应用不符");
+            if (caller != ownerUid) throw new SecurityException(UiText.get(R.string.copy_install_caller_does_not_match_authorized_252, "安装调用者与授权应用不符"));
             if (apks == null || sizes == null || apks.size() != sizes.length || apks.size() > 256) {
-                throw new IllegalArgumentException("安装组参数无效");
+                throw new IllegalArgumentException(UiText.get(R.string.copy_invalid_install_group_parameters_248, "安装组参数无效"));
             }
             for (var fd : apks) inputs.add(new ParcelFileDescriptor.AutoCloseInputStream(fd));
             // AOSP uses 100,000 UIDs per Android user/profile.

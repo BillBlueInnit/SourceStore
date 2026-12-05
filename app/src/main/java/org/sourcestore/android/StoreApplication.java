@@ -2,7 +2,6 @@ package org.sourcestore.android;
 
 import android.app.Application;
 import androidx.appcompat.app.AppCompatDelegate;
-import com.google.android.material.color.DynamicColors;
 
 public final class StoreApplication extends Application {
     private DownloadTasks downloads;
@@ -16,10 +15,10 @@ public final class StoreApplication extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        UiText.configure(this);
         downloads = new DownloadTasks(this);
         AppCompatDelegate.setDefaultNightMode(StoreRepository.preferences(this).getInt(
                 Management.APPEARANCE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
-        DynamicColors.applyToActivitiesIfAvailable(this);
         com.bumptech.glide.Glide.init(this, new com.bumptech.glide.GlideBuilder()
                 .setSourceExecutor(com.bumptech.glide.load.engine.executor.GlideExecutor.newSourceBuilder()
                         .setThreadCount(8).setName("icon-source").build()));

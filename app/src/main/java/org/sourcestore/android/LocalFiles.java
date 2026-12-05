@@ -43,7 +43,7 @@ final class LocalFiles {
 
     static StorageScan scanExternalStorage(Network.Transfer transfer) throws IOException {
         File root = Environment.getExternalStorageDirectory();
-        if (root == null || !root.isDirectory()) throw new IOException("无法访问共享存储分区 /sdcard");
+        if (root == null || !root.isDirectory()) throw new IOException(UiText.get(R.string.copy_unable_to_access_shared_storage_sdcard_384, "无法访问共享存储分区 /sdcard"));
         String rootPath = root.getAbsolutePath();
         var results = new ArrayList<StorageFile>();
         var queue = new ArrayDeque<File>();
@@ -65,6 +65,7 @@ final class LocalFiles {
                     break;
                 }
                 String name = child.getName();
+                if (Files.isSymbolicLink(child.toPath())) continue;
                 if (child.isDirectory()) {
                     if (depth >= 8) continue;
                     // Skip thumbnails / unreadable system cache directories to keep full /sdcard scan fast.
@@ -90,14 +91,24 @@ final class LocalFiles {
     }
 
     static Apks.Prepared prepareFile(Context context, File file, Network.Transfer transfer) throws Exception {
-        if (file == null || !file.isFile()) throw new IOException("安装包文件不存在或不可读取");
+        if (file == null || !file.isFile()) throw new IOException(UiText.get(R.string.copy_package_file_does_not_exist_or_is_unreada_234, "安装包文件不存在或不可读取"));
         String ext = extension(file.getName());
-        if (!EXTENSIONS.contains(ext)) throw new IOException("不支持此安装包格式");
+        if (!EXTENSIONS.contains(ext)) throw new IOException(UiText.get(R.string.copy_unsupported_package_format_140, "不支持此安装包格式"));
         return prepareStream(context, ext, transfer, out -> {
             try (var input = Files.newInputStream(file.toPath())) {
                 Network.copy(input, out, ext.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, file.length());
             }
         });
+    }
+
+    static void deleteScannedFile(StorageFile selected) throws IOException {
+        File root = Environment.getExternalStorageDirectory().getCanonicalFile();
+        File path = selected.file();
+        if (Files.isSymbolicLink(path.toPath()) || !path.getCanonicalFile().toPath().startsWith(root.toPath())
+                || !EXTENSIONS.contains(extension(path.getName())) || !path.isFile()) {
+            throw new IOException(UiText.get(R.string.copy_only_scanned_packages_in_shared_storage_c_619, "只能删除扫描选中的共享存储安装包"));
+        }
+        Files.delete(path.toPath());
     }
 
     static String name(Context context, Uri uri) {
@@ -107,7 +118,7 @@ final class LocalFiles {
         } catch (RuntimeException ignored) {
             // Some share providers expose the stream only.
         }
-        return "安装包";
+        return UiText.get(R.string.copy_package_232, "安装包");
     }
 
     static String extension(String name) {
@@ -155,19 +166,19 @@ final class LocalFiles {
     }
 
     static Apks.Prepared prepare(Context context, Uri uri, String name, Network.Transfer transfer) throws Exception {
-        if (!"content".equals(uri.getScheme())) throw new IOException("请用系统文件选择器授权读取安装包");
+        if (!"content".equals(uri.getScheme())) throw new IOException(UiText.get(R.string.copy_grant_permission_to_read_the_installer_pa_578, "请用系统文件选择器授权读取安装包"));
         String extension = extension(name);
         if (!EXTENSIONS.contains(extension)) {
             if ("application/vnd.android.package-archive".equals(context.getContentResolver().getType(uri))) {
                 extension = "apk";
             } else {
-                throw new IOException("不支持此格式。请选择 APK、APKS、XAPK 或普通 ZIP 格式的 APKM");
+                throw new IOException(UiText.get(R.string.copy_unsupported_format_please_select_an_apk_a_143, "不支持此格式。请选择 APK、APKS、XAPK 或普通 ZIP 格式的 APKM"));
             }
         }
         String format = extension;
         return prepareStream(context, format, transfer, out -> {
             try (var input = context.getContentResolver().openInputStream(uri)) {
-                if (input == null) throw new IOException("文件提供方未返回内容");
+                if (input == null) throw new IOException(UiText.get(R.string.copy_file_provider_returned_no_content_371, "文件提供方未返回内容"));
                 Network.copy(input, out, format.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, -1);
             }
         });
@@ -175,7 +186,7 @@ final class LocalFiles {
 
     static Apks.Prepared prepareRoot(Context context, RootFiles.FileEntry file, Network.Transfer transfer) throws Exception {
         String ext = extension(file.name());
-        if (!EXTENSIONS.contains(ext)) throw new IOException("不支持此安装包格式");
+        if (!EXTENSIONS.contains(ext)) throw new IOException(UiText.get(R.string.copy_unsupported_package_format_140, "不支持此安装包格式"));
         return prepareStream(context, ext, transfer, out -> RootFiles.read(file, transfer, input -> {
             Network.copy(input, out, ext.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, -1);
             return null;
@@ -224,11 +235,11 @@ final class LocalFiles {
                 declaredPackage = selection.packageName();
                 for (var item : selection.items()) {
                     var part = extractApk(context, zip, index.get(item.path()), stage, manifests.size(), transfer);
-                    if (!item.splitId().equals(part.manifest().split())) throw new IOException("toc.pb 与签名 APK 的 split ID 不符");
+                    if (!item.splitId().equals(part.manifest().split())) throw new IOException(UiText.get(R.string.copy_toc_pb_does_not_match_signed_apk_split_id_119, "toc.pb 与签名 APK 的 split ID 不符"));
                     manifests.put(part, part.manifest());
                 }
             } else if (kind.equals("apks")) {
-                throw new IOException("APKS 缺少可识别的 toc.pb 制品清单");
+                throw new IOException(UiText.get(R.string.copy_apks_is_missing_a_recognizable_toc_pb_art_57, "APKS 缺少可识别的 toc.pb 制品清单"));
             } else {
                 for (var item : index.entrySet()) {
                     if (!item.getValue().isDirectory() && item.getKey().toLowerCase(Locale.ROOT).endsWith(".apk")) {
@@ -237,16 +248,16 @@ final class LocalFiles {
                     }
                 }
             }
-            if (manifests.isEmpty()) throw new IOException("不支持此格式，归档内没有可读的 APK");
+            if (manifests.isEmpty()) throw new IOException(UiText.get(R.string.copy_unsupported_format_no_readable_apk_in_arc_144, "不支持此格式，归档内没有可读的 APK"));
             var parts = SplitSelector.select(manifests, device, index.containsKey("toc.pb"));
             Apks.Part base = parts.get(0);
             if (!declaredPackage.isEmpty() && !base.packageName().equals(declaredPackage)) {
-                throw new IOException("toc.pb 与签名 APK 包名不符");
+                throw new IOException(UiText.get(R.string.copy_toc_pb_does_not_match_signed_apk_package_118, "toc.pb 与签名 APK 包名不符"));
             }
             for (var part : manifests.keySet()) {
                 if (!base.packageName().equals(part.packageName()) || base.versionCode() != part.versionCode()
                         || !Signatures.matches(base.certificates(), part.certificates())) {
-                    throw new IOException("拆分包的包名、版本或签名不一致");
+                    throw new IOException(UiText.get(R.string.copy_split_package_name_version_or_signature_m_345, "拆分包的包名、版本或签名不一致"));
                 }
                 if (!parts.contains(part)) Files.deleteIfExists(part.file().toPath());
             }
@@ -255,26 +266,26 @@ final class LocalFiles {
             var obbPaths = new ArrayList<String>();
             for (var item : index.entrySet()) {
                 if (item.getValue().isDirectory() || !item.getKey().toLowerCase(Locale.ROOT).endsWith(".obb")) continue;
-                if (obbPaths.size() >= 2) throw new IOException("XAPK 含超过两个 OBB，无法可靠匹配资源");
+                if (obbPaths.size() >= 2) throw new IOException(UiText.get(R.string.copy_xapk_contains_more_than_two_obbs_cannot_r_87, "XAPK 含超过两个 OBB，无法可靠匹配资源"));
                 String folder = "Android/obb/" + base.packageName() + "/";
                 String path = item.getKey();
                 String suffix = path.substring(path.lastIndexOf('/') + 1);
                 if (!path.equals(folder + suffix)
                         || !suffix.matches("(?:main|patch)\\.[0-9]+\\." + Pattern.quote(base.packageName()) + "\\.obb")) {
-                    throw new IOException("OBB 路径不匹配签名 APK 的包名 " + base.packageName());
+                    throw new IOException(UiText.get(R.string.copy_obb_path_does_not_match_signed_apk_packag_70, "OBB 路径不匹配签名 APK 的包名 ") + base.packageName());
                 }
                 File file = ZipGuard.within(stage, "obb/" + suffix);
                 if (Build.VERSION.SDK_INT <= 29) extract(zip, item.getValue(), file, ZipGuard.MAX_EXPANDED, transfer);
                 obbPaths.add(suffix);
             }
-            String note = obbPaths.isEmpty() ? "" : "OBB 未就绪。所需目录 Android/obb/" + base.packageName()
-                    + "/\n缺少 " + String.join("、", obbPaths) + "\n请使用厂商安装器或应用内资源下载。";
+            String note = obbPaths.isEmpty() ? "" : UiText.get(R.string.copy_obb_not_ready_required_directory_android_69, "OBB 未就绪。所需目录 Android/obb/") + base.packageName()
+                    + UiText.get(R.string.copy_missing_29, "/\n缺少 ") + String.join("、", obbPaths) + UiText.get(R.string.copy_please_use_the_vendor_installer_or_downlo_116, "\n请使用厂商安装器或应用内资源下载。");
             return new Apks.Prepared(stage, parts, note, "");
         } catch (ZipException error) {
-            throw new IOException("不支持此格式，归档可能加密、损坏或包含不安全路径", error);
+            throw new IOException(UiText.get(R.string.copy_unsupported_format_archive_may_be_encrypt_145, "不支持此格式，归档可能加密、损坏或包含不安全路径"), error);
         } catch (IOException error) {
-            if (kind.equals("apkm") && error.getMessage() != null && !error.getMessage().startsWith("不支持此格式")) {
-                throw new IOException("不支持此格式 · " + error.getMessage(), error);
+            if (kind.equals("apkm") && error.getMessage() != null && !error.getMessage().startsWith(UiText.get(R.string.copy_unsupported_format_141, "不支持此格式"))) {
+                throw new IOException(UiText.get(R.string.copy_unsupported_format_142, "不支持此格式 · ") + error.getMessage(), error);
             }
             throw error;
         }
@@ -282,14 +293,14 @@ final class LocalFiles {
 
     private static Apks.Part extractApk(Context context, ZipFile zip, ZipEntry entry, File stage, int index,
                                        Network.Transfer transfer) throws Exception {
-        if (entry == null || entry.isDirectory() || index >= 256) throw new IOException("归档制品文件缺失或 APK 数量超限");
+        if (entry == null || entry.isDirectory() || index >= 256) throw new IOException(UiText.get(R.string.copy_missing_archive_artifact_file_or_apk_coun_318, "归档制品文件缺失或 APK 数量超限"));
         File file = ZipGuard.within(stage, "part_" + index + ".apk");
         extract(zip, entry, file, Network.MAX_APK, transfer);
         return Apks.inspect(context, file);
     }
 
     private static void extract(ZipFile zip, ZipEntry entry, File output, long max, Network.Transfer transfer) throws IOException {
-        if (entry.getSize() < 1 || entry.getSize() > max) throw new IOException("归档制品大小无效");
+        if (entry.getSize() < 1 || entry.getSize() > max) throw new IOException(UiText.get(R.string.copy_invalid_archive_artifact_size_317, "归档制品大小无效"));
         Files.createDirectories(output.getParentFile().toPath());
         try (var input = zip.getInputStream(entry); var dest = Files.newOutputStream(output.toPath())) {
             Network.copy(input, dest, max, transfer, entry.getSize());

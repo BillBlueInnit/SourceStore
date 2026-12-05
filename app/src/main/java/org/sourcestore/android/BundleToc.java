@@ -18,7 +18,7 @@ final class BundleToc {
     static Selection select(byte[] toc, SplitSelector.Device device) throws IOException {
         Message result = Message.read(toc);
         if (result.has(3) || result.has(5) || result.has(6) || result.has(9)) {
-            throw new IOException("APKS 含资产包、测试模式或设备组，暂不支持");
+            throw new IOException(UiText.get(R.string.copy_apks_contains_asset_packs_test_mode_or_de_48, "APKS 含资产包、测试模式或设备组，暂不支持"));
         }
         Message best = null;
         long priority = -1;
@@ -29,10 +29,10 @@ final class BundleToc {
                 best = variant;
                 priority = order;
             } else if (order == priority) {
-                throw new IOException("APKS 包含同优先级的多个匹配变体");
+                throw new IOException(UiText.get(R.string.copy_apks_contains_multiple_matching_variants_46, "APKS 包含同优先级的多个匹配变体"));
             }
         }
-        if (best == null) throw new IOException("没有与设备 ABI、SDK 和屏幕匹配的 APKS 变体");
+        if (best == null) throw new IOException(UiText.get(R.string.copy_no_apks_variant_matching_device_abi_sdk_a_473, "没有与设备 ABI、SDK 和屏幕匹配的 APKS 变体"));
 
         var modules = new LinkedHashMap<String, Message>();
         var dependencies = new HashSet<String>();
@@ -41,7 +41,7 @@ final class BundleToc {
             String module = metadata.string(1);
             long delivery = metadata.integer(6);
             if (delivery > 3 || metadata.integer(7) > 1 || metadata.has(8) || metadata.has(9)) {
-                throw new IOException("APKS 模块类型超出支持范围");
+                throw new IOException(UiText.get(R.string.copy_unsupported_apks_module_type_53, "APKS 模块类型超出支持范围"));
             }
             if (metadata.integer(3) != 0 || delivery >= 2 || metadata.integer(2) != 0) continue;
             if (metadata.has(5)) {
@@ -49,11 +49,11 @@ final class BundleToc {
                 target.only(Set.of(1));
                 if (!sdk(target.message(1), device)) continue;
             }
-            if (module.isEmpty() || modules.putIfAbsent(module, set) != null) throw new IOException("APKS 模块名无效或重复");
+            if (module.isEmpty() || modules.putIfAbsent(module, set) != null) throw new IOException(UiText.get(R.string.copy_invalid_or_duplicate_apks_module_name_51, "APKS 模块名无效或重复"));
             dependencies.addAll(metadata.strings(4));
         }
-        if (!modules.containsKey("base")) throw new IOException("APKS 缺少 base 模块");
-        if (!modules.keySet().containsAll(dependencies)) throw new IOException("APKS 缺少安装时模块依赖");
+        if (!modules.containsKey("base")) throw new IOException(UiText.get(R.string.copy_apks_is_missing_base_module_56, "APKS 缺少 base 模块"));
+        if (!modules.keySet().containsAll(dependencies)) throw new IOException(UiText.get(R.string.copy_apks_is_missing_install_time_module_depen_58, "APKS 缺少安装时模块依赖"));
 
         var selection = new ArrayList<Item>();
         var paths = new HashSet<String>();
@@ -63,14 +63,14 @@ final class BundleToc {
             for (Message description : module.getValue().messages(2)) {
                 if (!matches(description.message(1), device, false)) continue;
                 String path = ZipGuard.path(description.string(2));
-                if (!path.endsWith(".apk") || !paths.add(path)) throw new IOException("APKS 制品路径无效或重复");
+                if (!path.endsWith(".apk") || !paths.add(path)) throw new IOException(UiText.get(R.string.copy_invalid_or_duplicate_apks_artifact_path_45, "APKS 制品路径无效或重复"));
                 if (description.has(3) == description.has(4)
                         || description.fields.stream().anyMatch(field -> field.id() >= 5 && field.id() <= 9)) {
-                    throw new IOException("APKS 制品类型不受支持");
+                    throw new IOException(UiText.get(R.string.copy_unsupported_apks_artifact_type_43, "APKS 制品类型不受支持"));
                 }
                 if (description.has(4)) {
                     if (!module.getKey().equals("base") || !description.message(4).string(3).isEmpty()) {
-                        throw new IOException("APKS 独立制品描述有误");
+                        throw new IOException(UiText.get(R.string.copy_invalid_apks_standalone_artifact_descript_55, "APKS 独立制品描述有误"));
                     }
                     standalone = true;
                     masters++;
@@ -82,13 +82,13 @@ final class BundleToc {
                     boolean base = master && module.getKey().equals("base");
                     String splitId = split.string(1);
                     if (base && splitId.equals("base")) splitId = "";
-                    if (base != splitId.isEmpty()) throw new IOException("APKS 制品缺少明确的 split ID");
+                    if (base != splitId.isEmpty()) throw new IOException(UiText.get(R.string.copy_apks_artifact_is_missing_an_explicit_spli_44, "APKS 制品缺少明确的 split ID"));
                     selection.add(new Item(path, splitId, base));
                 }
             }
-            if (masters != 1) throw new IOException("APKS 模块没有唯一匹配的主包 " + module.getKey());
+            if (masters != 1) throw new IOException(UiText.get(R.string.copy_apks_module_has_no_uniquely_matching_base_52, "APKS 模块没有唯一匹配的主包 ") + module.getKey());
         }
-        if (standalone && selection.size() != 1) throw new IOException("APKS 混用独立 APK 和拆分 APK");
+        if (standalone && selection.size() != 1) throw new IOException(UiText.get(R.string.copy_apks_mixes_standalone_and_split_apks_54, "APKS 混用独立 APK 和拆分 APK"));
         selection.sort((left, right) -> Boolean.compare(right.base(), left.base()));
         return new Selection(result.string(4), List.copyOf(selection));
     }
@@ -117,14 +117,14 @@ final class BundleToc {
 
     private static String abi(Message message) throws IOException {
         long index = message.integer(1);
-        if (index < 1 || index > SplitSelector.ABIS.size()) throw new IOException("APKS ABI 编号未知");
+        if (index < 1 || index > SplitSelector.ABIS.size()) throw new IOException(UiText.get(R.string.copy_unknown_apks_abi_code_40, "APKS ABI 编号未知"));
         return SplitSelector.ABIS.get((int) index - 1);
     }
 
     private static Integer dpi(Message message) throws IOException {
         if (message.has(2)) {
             long dpi = message.integer(2);
-            if (dpi < 1 || dpi > 10_000) throw new IOException("APKS 密度无效");
+            if (dpi < 1 || dpi > 10_000) throw new IOException(UiText.get(R.string.copy_invalid_apks_density_49, "APKS 密度无效"));
             return (int) dpi;
         }
         return switch ((int) message.integer(1)) {
@@ -135,7 +135,7 @@ final class BundleToc {
             case 6 -> 320;
             case 7 -> 480;
             case 8 -> 640;
-            default -> throw new IOException("APKS 屏幕密度未定义");
+            default -> throw new IOException(UiText.get(R.string.copy_apks_screen_density_is_undefined_50, "APKS 屏幕密度未定义"));
         };
     }
 
@@ -161,7 +161,7 @@ final class BundleToc {
         Message(List<Field> fields) { this.fields = fields; }
 
         static Message read(byte[] bytes) throws IOException {
-            if (bytes.length > Catalog.LIMIT) throw new IOException("APKS toc.pb 过大");
+            if (bytes.length > Catalog.LIMIT) throw new IOException(UiText.get(R.string.copy_apks_toc_pb_is_too_large_42, "APKS toc.pb 过大"));
             ByteBuffer input = ByteBuffer.wrap(bytes);
             var fields = new ArrayList<Field>();
             while (input.hasRemaining()) {
@@ -203,7 +203,7 @@ final class BundleToc {
 
         void only(Set<Integer> allowed) throws IOException {
             if (fields.stream().anyMatch(field -> !allowed.contains(field.id()))) {
-                throw new IOException("APKS 含无法可靠匹配的目标条件");
+                throw new IOException(UiText.get(R.string.copy_apks_contains_targeting_conditions_that_c_47, "APKS 含无法可靠匹配的目标条件"));
             }
         }
 
@@ -252,6 +252,6 @@ final class BundleToc {
             return found.isEmpty() ? "" : found.get(0);
         }
 
-        private static IOException malformed() { return new IOException("APKS toc.pb 字段格式无效"); }
+        private static IOException malformed() { return new IOException(UiText.get(R.string.copy_invalid_apks_toc_pb_field_format_41, "APKS toc.pb 字段格式无效")); }
     }
 }
