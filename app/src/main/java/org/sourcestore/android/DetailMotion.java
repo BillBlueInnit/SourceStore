@@ -8,10 +8,13 @@ import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
+import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.BackEventCompat;
 import androidx.core.view.OneShotPreDrawListener;
@@ -36,6 +39,7 @@ final class DetailMotion {
     private ImageView icon;
     private Anchor anchor;
     private BitmapDrawable movingIcon;
+    private SharedTitle movingTitle;
     private float originIconAlpha;
     private float detailIconAlpha;
     private float radius;
@@ -104,7 +108,8 @@ final class DetailMotion {
     void previewProgress(BackEventCompat event) {
         if (!previewing || closing) return;
         touchDelta = event.getTouchY() - touchStart;
-        draw(Motion.mix(gestureStart, 0.70f, Motion.progress(event.getProgress())));
+        float previewEnd = Motion.mix(gestureStart, 1f, 0.70f);
+        draw(Motion.mix(gestureStart, previewEnd, Motion.progress(event.getProgress())));
     }
 
     void cancelPreview() {
@@ -131,23 +136,61 @@ final class DetailMotion {
         if (cardBounds == null) return;
         float cardRadius = originCard instanceof com.google.android.material.card.MaterialCardView card
                 ? card.getRadius() : 20f * density;
-        Rect detailIconBounds = visibleBounds(icon);
-        Rect cardIconBounds = visibleBounds(originIcon);
+        Rect detailIconBounds = fullBounds(icon);
+        Rect cardIconBounds = fullBounds(originIcon);
         anchor = new Anchor(cardBounds, cardRadius, detailIconBounds, cardIconBounds);
-        if (detailIconBounds == null || cardIconBounds == null || icon.getWidth() == 0 || icon.getHeight() == 0
-                || detailIconBounds.width() != icon.getWidth() || detailIconBounds.height() != icon.getHeight()
-                || cardIconBounds.width() != originIcon.getWidth() || cardIconBounds.height() != originIcon.getHeight()) return;
+        prepareTitle();
+        if (detailIconBounds == null || cardIconBounds == null) return;
 
         // Use the displayed artwork so neither Glide nor RecyclerView can swap it mid-gesture.
-        Bitmap bitmap = Bitmap.createBitmap(icon.getWidth(), icon.getHeight(), Bitmap.Config.ARGB_8888);
-        icon.draw(new Canvas(bitmap));
-        movingIcon = new BitmapDrawable(panel.getResources(), bitmap);
-        movingIcon.setFilterBitmap(true);
+        movingIcon = snapshot(icon);
         panel.getOverlay().add(movingIcon);
         detailIconAlpha = icon.getAlpha();
         originIconAlpha = originIcon.getAlpha();
         icon.setAlpha(0f);
         originIcon.setAlpha(0f);
+    }
+
+    private void prepareTitle() {
+        TextView title = detailView.findViewById(R.id.detail_name);
+        if (title == null || TextUtils.isEmpty(title.getText())) return;
+        TextView cardTitle = findTitle(originCard, title.getText());
+        Rect from = fullBounds(title);
+        Rect to = fullBounds(cardTitle);
+        if (from == null || to == null) return;
+        var detailText = snapshot(title);
+        var cardText = snapshot(cardTitle);
+        movingTitle = new SharedTitle(title, cardTitle, title.getAlpha(), cardTitle.getAlpha(),
+                detailText, cardText, from, to);
+        panel.getOverlay().add(detailText);
+        panel.getOverlay().add(cardText);
+        title.setAlpha(0f);
+        cardTitle.setAlpha(0f);
+    }
+
+    private static TextView findTitle(View candidate, CharSequence text) {
+        if (candidate instanceof TextView title && TextUtils.equals(title.getText(), text)) return title;
+        if (candidate instanceof ViewGroup container) {
+            for (int i = 0; i < container.getChildCount(); i++) {
+                TextView match = findTitle(container.getChildAt(i), text);
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+
+    private BitmapDrawable snapshot(View view) {
+        Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(bitmap));
+        BitmapDrawable drawable = new BitmapDrawable(panel.getResources(), bitmap);
+        drawable.setFilterBitmap(true);
+        return drawable;
+    }
+
+    private Rect fullBounds(View view) {
+        Rect bounds = visibleBounds(view);
+        return bounds != null && bounds.width() == view.getWidth() && bounds.height() == view.getHeight()
+                ? bounds : null;
     }
 
     private Rect visibleBounds(View view) {
@@ -177,13 +220,17 @@ final class DetailMotion {
             detailContent.setAlpha(1f - segment(position, 0.06f, 0.55f));
             panel.setAlpha(1f - segment(position, 0.70f, 1f));
             if (movingIcon != null) {
-                Rect from = anchor.detailIcon;
-                Rect to = anchor.cardIcon;
-                movingIcon.setBounds(
-                        blend(from.left, to.left, position), blend(from.top, to.top, position),
-                        blend(from.right, to.right, position), blend(from.bottom, to.bottom, position));
+                place(movingIcon, anchor.detailIcon, anchor.cardIcon, position);
                 // Transfer the remaining artwork opacity to the actual destination icon.
                 originIcon.setAlpha(originIconAlpha * segment(position, 0.70f, 1f));
+            }
+            if (movingTitle != null) {
+                place(movingTitle.detailText, movingTitle.from, movingTitle.to, position);
+                place(movingTitle.cardText, movingTitle.from, movingTitle.to, position);
+                float textBlend = segment(position, 0.27f, 0.68f);
+                movingTitle.detailText.setAlpha(Math.round(255 * (1f - textBlend)));
+                movingTitle.cardText.setAlpha(Math.round(255 * textBlend));
+                movingTitle.card.setAlpha(movingTitle.cardAlpha * segment(position, 0.70f, 1f));
             }
         } else {
             clip.set(0, 0, width, height);
@@ -204,6 +251,11 @@ final class DetailMotion {
     }
 
     private static int blend(int from, int to, float t) { return Math.round(Motion.mix(from, to, t)); }
+
+    private static void place(BitmapDrawable artwork, Rect from, Rect to, float t) {
+        artwork.setBounds(blend(from.left, to.left, t), blend(from.top, to.top, t),
+                blend(from.right, to.right, t), blend(from.bottom, to.bottom, t));
+    }
 
     private static float segment(float progress, float start, float end) {
         return Math.max(0f, Math.min(1f, (progress - start) / (end - start)));
@@ -238,6 +290,13 @@ final class DetailMotion {
             icon.setAlpha(detailIconAlpha);
             originIcon.setAlpha(originIconAlpha);
             movingIcon = null;
+        }
+        if (movingTitle != null) {
+            panel.getOverlay().remove(movingTitle.detailText);
+            panel.getOverlay().remove(movingTitle.cardText);
+            movingTitle.detail.setAlpha(movingTitle.detailAlpha);
+            movingTitle.card.setAlpha(movingTitle.cardAlpha);
+            movingTitle = null;
         }
         anchor = null;
         collapse = 0f;
@@ -277,4 +336,6 @@ final class DetailMotion {
     }
 
     private record Anchor(Rect card, float radius, Rect detailIcon, Rect cardIcon) {}
+    private record SharedTitle(TextView detail, TextView card, float detailAlpha, float cardAlpha,
+                               BitmapDrawable detailText, BitmapDrawable cardText, Rect from, Rect to) {}
 }
