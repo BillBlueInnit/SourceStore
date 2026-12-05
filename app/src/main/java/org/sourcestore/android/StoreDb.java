@@ -95,5 +95,7 @@ abstract class StoreDb extends RoomDatabase {
         InstallLog pendingInstall(String pkg, long since);
         @Query("UPDATE install_log SET result = :result, pending = :pending WHERE id = :id AND pending = 1")
         int endInstall(String id, String result, boolean pending);
+        @Query("DELETE FROM install_log WHERE id = :id") void deleteLog(String id);
+        @Query("DELETE FROM install_log") void clearHistory();
     }
 }

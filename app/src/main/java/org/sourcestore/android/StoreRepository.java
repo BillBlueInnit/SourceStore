@@ -5,9 +5,15 @@ import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +28,12 @@ final class StoreRepository {
     static final String AUTO_ENABLED = "auto-enabled";
     static final String INSTALL_MODE = "install-mode";
     static final String BUILT_IN_ENABLED = "built-in-enabled";
+    static final String BUILT_IN_SYNCED_AT = "built-in-synced-at";
+    static final String BUILT_IN_SYNC_ERROR = "built-in-sync-error";
+    static final String BUILT_IN_SYNC_COUNT = "built-in-sync-count";
+    static final String BUILT_IN_GITHUB_OBTAINIUM = "https://raw.githubusercontent.com/BillBlueInnit/China-Obtainium-Apps/main/apps.json";
+    static final String BUILT_IN_GITHUB_CATALOG = "https://raw.githubusercontent.com/BillBlueInnit/SourceStore/main/app/src/main/assets/catalog.json";
+    private static final long AUTO_SYNC_INTERVAL_MS = 6L * 60 * 60 * 1000;
     private static final String AUTO = "auto-channel:";
     final Context context;
     final StoreDb db;
@@ -30,7 +42,8 @@ final class StoreRepository {
 
     record Snapshot(Map<String, Catalog.App> apps, Map<String, StoreDb.Probe> probes,
                     List<StoreDb.Subscription> feeds, Map<String, StoreDb.Imported> imported,
-                    int builtInCount, boolean builtInEnabled, List<String> conflicts) {
+                    int builtInCount, boolean builtInEnabled, boolean builtInFromRemote,
+                    long builtInSyncedAt, String builtInSyncError, List<String> conflicts) {
         StoreDb.Probe probe(Catalog.App app) { return probes.get(key(app)); }
     }
 
@@ -45,18 +58,49 @@ final class StoreRepository {
         return context.getSharedPreferences("store-settings", Context.MODE_PRIVATE);
     }
 
-    Snapshot snapshot() throws IOException {
-        Catalog.Feed local;
+    private File builtInCacheFile() {
+        return new File(context.getFilesDir(), "builtin-catalog-cache.json");
+    }
+
+    private Catalog.Feed readBundled() throws IOException {
         try (var file = context.getAssets().open("catalog.json"); var output = new ByteArrayOutputStream()) {
             Network.copy(file, output, Catalog.LIMIT, new Network.Transfer(null), -1);
-            local = Catalog.parse(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            return Catalog.parse(new String(output.toByteArray(), StandardCharsets.UTF_8));
         }
+    }
+
+    Snapshot snapshot() throws IOException {
+        Catalog.Feed bundled = readBundled();
+        var builtInMap = new LinkedHashMap<String, Catalog.App>();
+        for (var app : bundled.apps()) builtInMap.put(app.packageName(), app);
+
+        boolean fromRemote = false;
+        File cacheFile = builtInCacheFile();
+        if (cacheFile.isFile()) {
+            try {
+                String cachedJson = new String(Files.readAllBytes(cacheFile.toPath()), StandardCharsets.UTF_8);
+                Catalog.Feed cached = Catalog.parse(cachedJson);
+                if (!cached.apps().isEmpty()) {
+                    // Overlay live GitHub apps onto bundled fallback so we always gain new/updated apps
+                    // while keeping bundled fallback intact if remote is older or partial.
+                    for (var remoteApp : cached.apps()) {
+                        var localApp = builtInMap.get(remoteApp.packageName());
+                        builtInMap.put(remoteApp.packageName(), mergeBuiltInApp(localApp, remoteApp));
+                    }
+                    fromRemote = true;
+                }
+            } catch (IOException | RuntimeException ignored) {
+                // Corrupt or unreadable cache safely falls back to bundled catalog.
+            }
+        }
+
         var apps = new LinkedHashMap<String, Catalog.App>();
         var conflicts = new ArrayList<String>();
         boolean enabled = preferences.getBoolean(BUILT_IN_ENABLED, true);
-        if (enabled) for (var app : local.apps()) apps.put(app.packageName(), app);
+        if (enabled) apps.putAll(builtInMap);
+
         var sourceIds = new HashSet<String>();
-        sourceIds.add(local.sourceId());
+        sourceIds.add(bundled.sourceId());
         var feeds = dao.feeds();
         for (var feed : feeds) {
             if (!feed.enabled || feed.json.isEmpty()) continue;
@@ -84,8 +128,150 @@ final class StoreRepository {
         }
         var probes = new HashMap<String, StoreDb.Probe>();
         for (var probe : dao.probes()) probes.put(probe.channel, probe);
-        return new Snapshot(java.util.Collections.unmodifiableMap(apps), probes, feeds, imported, local.apps().size(),
-                enabled, conflicts);
+        return new Snapshot(java.util.Collections.unmodifiableMap(apps), probes, feeds, imported, builtInMap.size(),
+                enabled, fromRemote, preferences.getLong(BUILT_IN_SYNCED_AT, 0),
+                preferences.getString(BUILT_IN_SYNC_ERROR, ""), conflicts);
+    }
+
+    private static Catalog.App mergeBuiltInApp(Catalog.App local, Catalog.App remote) {
+        if (local == null) return remote;
+        boolean sameChannel = local.sourceType().equals(remote.sourceType())
+                && local.sourceUrl().equals(remote.sourceUrl())
+                && Signatures.matches(local.certificates(), remote.certificates());
+        if (sameChannel && remote.versionCode() <= 1 && local.versionCode() > 1) {
+            return new Catalog.App(remote.packageName(), remote.name(), remote.category(), remote.publisher(),
+                    remote.sourceType(), remote.sourceUrl(), local.versionName(), local.versionCode(),
+                    remote.certificates(), local.verifiedAt(), local.validUntil(), local.artifact(),
+                    remote.icon() != null ? remote.icon() : local.icon());
+        }
+        return remote;
+    }
+
+    boolean shouldAutoSyncBuiltIn() {
+        if (!preferences.getBoolean(BUILT_IN_ENABLED, true)) return false;
+        long last = preferences.getLong(BUILT_IN_SYNCED_AT, 0);
+        return System.currentTimeMillis() - last >= AUTO_SYNC_INTERVAL_MS;
+    }
+
+    /**
+     * Fetches the live built-in catalog from GitHub (China-Obtainium-Apps apps.json, falling back to SourceStore catalog.json).
+     * Local bundled catalog always remains intact as offline fallback.
+     */
+    int syncBuiltIn(Network.Transfer transfer) throws IOException {
+        long now = System.currentTimeMillis();
+        Catalog.Feed bundled = readBundled();
+        var bundledByPkg = new HashMap<String, Catalog.App>();
+        for (var app : bundled.apps()) bundledByPkg.put(app.packageName(), app);
+
+        IOException lastError = null;
+        String serialized = null;
+        int count = 0;
+
+        // 1. Try China-Obtainium-Apps live apps.json directly from GitHub
+        try {
+            byte[] raw = Network.bytes(BUILT_IN_GITHUB_OBTAINIUM, "raw.githubusercontent.com"::equals,
+                    transfer, "SourceStore/0.5.0", Catalog.LIMIT);
+            String text = new String(raw, StandardCharsets.UTF_8);
+            var preview = Obtainium.parse(text, Map.of());
+            var syncedApps = new ArrayList<Catalog.App>();
+            String stamp = Instant.ofEpochMilli(now).toString();
+            for (var entry : preview.entries()) {
+                var app = entry.app();
+                if (!app.trusted() || entry.trackOnly()) continue;
+                var local = bundledByPkg.get(app.packageName());
+                if (local != null && local.sourceType().equals(app.sourceType())
+                        && local.sourceUrl().equals(app.sourceUrl())
+                        && Signatures.matches(local.certificates(), app.certificates())) {
+                    syncedApps.add(new Catalog.App(app.packageName(), app.name(), app.category(), app.publisher(),
+                            app.sourceType(), app.sourceUrl(), local.versionName(), local.versionCode(),
+                            app.certificates(), local.verifiedAt(), local.validUntil(), local.artifact(), local.icon()));
+                } else {
+                    syncedApps.add(new Catalog.App(app.packageName(), app.name(), app.category(), app.publisher(),
+                            app.sourceType(), app.sourceUrl(), "最新版", 1,
+                            app.certificates(), stamp, "", null, null));
+                }
+            }
+            if (!syncedApps.isEmpty()) {
+                serialized = toCatalogV1Json("china-apps", stamp, syncedApps);
+                Catalog.parse(serialized);
+                count = syncedApps.size();
+            }
+        } catch (Exception error) {
+            if (transfer.cancelled()) throw new IOException("操作已取消", error);
+            lastError = new IOException("GitHub 实时同步失败 · " + MainActivity.message(error), error);
+        }
+
+        // 2. Fallback: try SourceStore repo catalog.json
+        if (serialized == null) {
+            try {
+                byte[] raw = Network.bytes(BUILT_IN_GITHUB_CATALOG, "raw.githubusercontent.com"::equals,
+                        transfer, "SourceStore/0.5.0", Catalog.LIMIT);
+                String text = new String(raw, StandardCharsets.UTF_8);
+                Catalog.Feed parsed = Catalog.parse(text);
+                if (!parsed.apps().isEmpty()) {
+                    serialized = text;
+                    count = parsed.apps().size();
+                }
+            } catch (Exception error) {
+                if (transfer.cancelled()) throw new IOException("操作已取消", error);
+                if (lastError == null) lastError = new IOException("GitHub 实时同步失败 · " + MainActivity.message(error), error);
+            }
+        }
+
+        if (serialized == null) {
+            String msg = lastError != null ? MainActivity.message(lastError) : "无法从 GitHub 读取目录";
+            preferences.edit().putString(BUILT_IN_SYNC_ERROR, msg).apply();
+            throw lastError != null ? lastError : new IOException(msg);
+        }
+
+        File target = builtInCacheFile();
+        File tmp = File.createTempFile("builtin-catalog-", ".json", target.getParentFile());
+        try {
+            Files.write(tmp.toPath(), serialized.getBytes(StandardCharsets.UTF_8));
+            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            tmp.delete();
+        }
+        preferences.edit()
+                .putLong(BUILT_IN_SYNCED_AT, now)
+                .putInt(BUILT_IN_SYNC_COUNT, count)
+                .putString(BUILT_IN_SYNC_ERROR, "")
+                .apply();
+        return count;
+    }
+
+    private static String toCatalogV1Json(String sourceId, String generatedAt, List<Catalog.App> apps) {
+        var root = new JsonObject();
+        root.addProperty("schemaVersion", 1);
+        root.addProperty("sourceId", sourceId);
+        root.addProperty("generatedAt", generatedAt);
+        var arr = new JsonArray();
+        for (var app : apps) {
+            var item = new JsonObject();
+            item.addProperty("packageName", app.packageName());
+            item.addProperty("name", app.name());
+            item.addProperty("category", app.category());
+            item.addProperty("publisher", app.publisher());
+            item.addProperty("sourceType", app.sourceType());
+            item.addProperty("sourceUrl", app.sourceUrl());
+            item.addProperty("versionName", app.versionName().isEmpty() ? "最新版" : app.versionName());
+            item.addProperty("versionCode", Math.max(1L, app.versionCode()));
+            var certs = new JsonArray();
+            for (String c : app.certificates()) certs.add(c);
+            item.add("certificates", certs);
+            item.addProperty("verifiedAt", app.verifiedAt().isEmpty() ? generatedAt : app.verifiedAt());
+            if (!app.validUntil().isEmpty()) item.addProperty("validUntil", app.validUntil());
+            if (app.artifact() != null) {
+                var art = new JsonObject();
+                art.addProperty("versionCode", app.artifact().versionCode());
+                art.addProperty("sha256", app.artifact().sha256());
+                art.addProperty("sizeBytes", app.artifact().sizeBytes());
+                item.add("artifact", art);
+            }
+            arr.add(item);
+        }
+        root.add("apps", arr);
+        return Catalog.JSON.toJson(root);
     }
 
     String addFeed(String value) {
@@ -102,7 +288,7 @@ final class StoreRepository {
         long now = System.currentTimeMillis();
         try {
             var origin = Network.https(url);
-            String json = new String(Network.bytes(url, origin.host()::equals, transfer, "SourceStore/0.1",
+            String json = new String(Network.bytes(url, origin.host()::equals, transfer, "SourceStore/0.5.0",
                     Catalog.LIMIT), StandardCharsets.UTF_8);
             var next = Catalog.parse(json);
             if (next.sourceId().equals("china-apps")) throw new IOException("该来源 ID 已由内置目录使用");

@@ -25,6 +25,7 @@ final class Sources {
 
     record Resolved(String url, Predicate<String> allowed, String label, long declaredVersion) {}
     record StoreMetadata(String versionName, long versionCode) {}
+    record AppPreview(String description, java.util.List<String> thumbs, java.util.List<String> fullImages) {}
 
     static void validate(String type, String url, String id) {
         Network.https(url);
@@ -147,7 +148,7 @@ final class Sources {
         return parsed.newBuilder().scheme("https").port(443).build().toString();
     }
 
-    private static JsonObject tencentDetail(String sourceUrl, String packageName, Network.Transfer transfer) throws IOException {
+    private static JsonObject tencentRecord(String sourceUrl, String packageName, Network.Transfer transfer) throws IOException {
         var detail = TENCENT.matcher(sourceUrl);
         if (!detail.matches() || !detail.group(1).equals(packageName)) throw new IOException("应用宝应用地址无效");
         var payload = new JsonObject();
@@ -163,7 +164,11 @@ final class Sources {
         if (!records.has(packageName) || !records.get(packageName).isJsonObject()) {
             throw new IOException("应用宝未收录该应用");
         }
-        var record = records.getAsJsonObject(packageName);
+        return records.getAsJsonObject(packageName);
+    }
+
+    private static JsonObject tencentDetail(String sourceUrl, String packageName, Network.Transfer transfer) throws IOException {
+        var record = tencentRecord(sourceUrl, packageName, transfer);
         if (!record.has("apk_all_data") || !record.get("apk_all_data").isJsonObject()) {
             throw new IOException("应用宝未提供该应用的安装包元数据");
         }
@@ -172,6 +177,67 @@ final class Sources {
             throw new IOException("应用宝元数据返回了其他应用");
         }
         return apk;
+    }
+
+    static AppPreview preview(Catalog.App app, Network.Transfer transfer) throws IOException {
+        if ("tencent".equals(app.sourceType())) {
+            var record = tencentRecord(app.sourceUrl(), app.packageName(), transfer);
+            var apk = record.has("apk_all_data") && record.get("apk_all_data").isJsonObject()
+                    ? record.getAsJsonObject("apk_all_data") : new JsonObject();
+            var info = record.has("app_info") && record.get("app_info").isJsonObject()
+                    ? record.getAsJsonObject("app_info") : new JsonObject();
+            String desc = optionalString(info, "desc");
+            if (desc.isEmpty()) desc = optionalString(info, "editor_intro");
+            var thumbs = collectTencentImages(apk, "snapshot_mids");
+            var fulls = collectTencentImages(apk, "snapshot_bigs");
+            if (thumbs.isEmpty()) thumbs = collectTencentImages(apk, "snapshot480s");
+            if (thumbs.isEmpty()) thumbs = fulls;
+            if (fulls.isEmpty()) fulls = thumbs;
+            return new AppPreview(desc, java.util.List.copyOf(thumbs), java.util.List.copyOf(fulls));
+        }
+        if ("vivo".equals(app.sourceType())) {
+            var data = vivoDetail(app.sourceUrl(), app.packageName(), transfer);
+            String rawDesc = optionalString(data, "introduction")
+                    .replaceAll("(?i)<br\\s*/?>", "\n")
+                    .replaceAll("<[^>]+>", "").trim();
+            var shots = new ArrayList<String>();
+            if (data.has("screenshotList") && data.get("screenshotList").isJsonArray()) {
+                for (JsonElement el : data.getAsJsonArray("screenshotList")) {
+                    if (!el.isJsonPrimitive() || !el.getAsJsonPrimitive().isString()) continue;
+                    String u = el.getAsString().trim();
+                    try {
+                        var parsed = Network.https(u);
+                        if (parsed.host().equals("imgwsdl.vivo.com.cn") && parsed.encodedPath().startsWith("/appstore/")) {
+                            shots.add(u);
+                        }
+                    } catch (IllegalArgumentException ignored) {}
+                    if (shots.size() >= 8) break;
+                }
+            }
+            return new AppPreview(rawDesc, java.util.List.copyOf(shots), java.util.List.copyOf(shots));
+        }
+        return new AppPreview("", java.util.List.of(), java.util.List.of());
+    }
+
+    private static String optionalString(JsonObject obj, String key) {
+        if (obj == null || !obj.has(key) || !obj.get(key).isJsonPrimitive()) return "";
+        return obj.get(key).getAsString().trim();
+    }
+
+    private static ArrayList<String> collectTencentImages(JsonObject apk, String key) {
+        var result = new ArrayList<String>();
+        if (!apk.has(key) || !apk.get(key).isJsonArray()) return result;
+        for (JsonElement el : apk.getAsJsonArray(key)) {
+            if (!el.isJsonPrimitive() || !el.getAsJsonPrimitive().isString()) continue;
+            try {
+                String u = upgradeHttps(el.getAsString().trim());
+                var parsed = Network.https(u);
+                String host = parsed.host().toLowerCase(Locale.ROOT);
+                if (host.equals("pp.myapp.com") || host.endsWith(".myapp.com")) result.add(u);
+            } catch (IOException | IllegalArgumentException ignored) {}
+            if (result.size() >= 8) break;
+        }
+        return result;
     }
 
     private static Resolved tencent(Catalog.App app, Network.Transfer transfer) throws IOException {

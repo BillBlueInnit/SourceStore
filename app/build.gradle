@@ -10,8 +10,31 @@ android {
         applicationId 'org.sourcestore.android'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '0.4.0'
+        versionCode 7
+        versionName '0.5.0'
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv('SIGNING_KEYSTORE_PATH') ?: file("${rootDir}/.local/release.jks").absolutePath
+            if (file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword System.getenv('SIGNING_KEYSTORE_PASSWORD') ?: 'sourcestore-release'
+                keyAlias System.getenv('SIGNING_KEY_ALIAS') ?: 'sourcestore'
+                keyPassword System.getenv('SIGNING_KEY_PASSWORD') ?: 'sourcestore-release'
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release.storeFile != null ? signingConfigs.release : signingConfigs.debug
+        }
     }
 
     compileOptions {

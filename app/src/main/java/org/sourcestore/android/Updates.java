@@ -42,6 +42,13 @@ public final class Updates {
             var context = getApplicationContext();
             var store = new StoreRepository(context);
             try {
+                if (store.preferences.getBoolean(StoreRepository.BUILT_IN_ENABLED, true) && !isStopped()) {
+                    try {
+                        store.syncBuiltIn(transfer);
+                    } catch (IOException ignored) {
+                        // Built-in local fallback remains intact when GitHub is unreachable.
+                    }
+                }
                 for (var feed : store.dao.feeds()) {
                     if (!feed.enabled || isStopped()) continue;
                     try {

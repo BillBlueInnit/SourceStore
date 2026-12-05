@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.text.InputType;
 import android.widget.LinearLayout;
 
@@ -18,10 +19,12 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import rikka.shizuku.Shizuku;
@@ -35,14 +38,16 @@ final class Management {
     private final MainActivity activity;
     private final StoreRepository store;
     private final ActivityResultLauncher<String[]> filePicker;
-    private final ActivityResultLauncher<Uri> treePicker;
     private final ActivityResultLauncher<Uri> obbPicker;
     private final ActivityResultLauncher<String[]> importPicker;
     private final ActivityResultLauncher<String> notificationPermission;
+    private final ActivityResultLauncher<String> storagePermission;
     private Apks.Prepared localPending;
     private Uri obbTree;
     private boolean awaitingSystemGrant;
+    private boolean awaitingStorageGrant;
     private boolean localSubmitting;
+    private volatile boolean rootAvailable;
     private List<MainActivity.Row> scanned = List.of();
     private List<StoreDb.InstallLog> latestHistory;
 
@@ -53,7 +58,7 @@ final class Management {
         if (result == PackageManager.PERMISSION_GRANTED && PrivilegedInstall.shizukuGranted()) {
             choose(PrivilegedInstall.Mode.SHIZUKU);
             activity.toast("已启用 Shizuku 安装");
-        } else activity.toast("Shizuku 未授权，安装模式可在管理中切换");
+        } else activity.toast("Shizuku 未授权，安装模式可在设置中切换");
     }
 
     Management(MainActivity activity) {
@@ -61,14 +66,30 @@ final class Management {
         store = activity.store;
         filePicker = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(),
                 uri -> { if (uri != null) open(uri); });
-        treePicker = activity.registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(),
-                tree -> { if (tree != null) scan(tree); });
         obbPicker = activity.registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::acceptObb);
         importPicker = activity.registerForActivityResult(new ActivityResultContracts.OpenDocument(),
                 uri -> { if (uri != null) imported(uri); });
         notificationPermission = activity.registerForActivityResult(new ActivityResultContracts.RequestPermission(),
                 granted -> activity.toast(granted ? "已开启系统安装确认通知" : "返回 SourceStore 前台可继续系统安装确认"));
+        storagePermission = activity.registerForActivityResult(new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (granted) scanExternalStorage();
+                    else activity.toast("未获得存储读取权限，无法扫描 /sdcard 分区");
+                });
         Shizuku.addRequestPermissionResultListener(shizukuPermission);
+        refreshRootState();
+    }
+
+    boolean hasRoot() { return rootAvailable; }
+
+    void refreshRootState() {
+        activity.io.execute(() -> {
+            boolean ok = RootFiles.hasRoot();
+            if (ok != rootAvailable) {
+                rootAvailable = ok;
+                activity.runOnUiThread(activity::render);
+            }
+        });
     }
 
     void rows(List<MainActivity.Row> rows) {
@@ -76,17 +97,25 @@ final class Management {
         rows.add(MainActivity.Row.hero("应用更新", updates == 0 ? "检查订阅目录与已安装应用的最新版本" : updates + " 款应用有可用更新",
                 R.drawable.ic_refresh, activity::openUpdates));
         rows.add(MainActivity.Row.heading("应用"));
-        rows.add(MainActivity.Row.action("下载任务", "查看当前下载、验签与待安装任务", R.drawable.ic_download, activity::openDownloads));
-        rows.add(MainActivity.Row.action("已安装应用", "查看系统允许查询的已安装应用", R.drawable.ic_apps, activity::openInstalled));
-        rows.add(MainActivity.Row.action("安装记录", "查看历史安装结果与状态", R.drawable.ic_history, activity::openHistory));
+        int activeDownloads = activity.activeDownloadCount();
+        String dlSummary = activeDownloads > 0 ? activeDownloads + " 个任务进行中或待处理" : "查看下载进度、验签与待安装任务";
+        rows.add(MainActivity.Row.action("下载任务", dlSummary, R.drawable.ic_download, activity::openDownloads));
+        rows.add(MainActivity.Row.action("已安装应用", "筛选用户/系统应用并支持卸载", R.drawable.ic_apps, activity::openInstalled));
+        rows.add(MainActivity.Row.action("安装记录", "查看或清理历史安装记录", R.drawable.ic_history, activity::openHistory));
         rows.add(MainActivity.Row.heading("本地安装包"));
         if (localPending != null) rows.add(MainActivity.Row.action("继续本地安装", "继续安装上次已验签的安装包", R.drawable.ic_play, this::preview));
         rows.add(MainActivity.Row.action("选择安装包", "支持 APK、APKS、XAPK、APKM", R.drawable.ic_download, this::chooseFile));
-        rows.add(MainActivity.Row.action("扫描目录", "批量扫描文件夹中的本地安装包", R.drawable.ic_folder, this::chooseFolder));
+        boolean canPermScan = LocalFiles.hasAllFilesAccess(activity);
+        String scanSummary = canPermScan
+                ? "扫描整个 /sdcard 分区中的安装包"
+                : rootAvailable
+                ? "授权所有文件访问或使用 Root 扫描整个 /sdcard 分区"
+                : "授权所有文件访问权限以扫描整个 /sdcard 分区";
+        rows.add(MainActivity.Row.action("扫描安装包", scanSummary, R.drawable.ic_folder, this::startStorageScan));
     }
 
     void updateRows(List<MainActivity.Row> rows) {
-        rows.add(MainActivity.Row.hero("检查更新", "核对订阅来源与本机已安装应用版本",
+        rows.add(MainActivity.Row.hero("检查更新", "同步 GitHub 目录并核对本机已安装应用版本",
                 R.drawable.ic_refresh, this::requestUpdate));
         var apps = activity.availableUpdates();
         rows.add(MainActivity.Row.heading("可更新应用"));
@@ -98,8 +127,8 @@ final class Management {
         var mode = PrivilegedInstall.mode(store);
         rows.add(MainActivity.Row.heading("外观"));
         rows.add(MainActivity.Row.action("主题外观", appearanceLabel(), R.drawable.ic_theme, this::chooseAppearance));
-        rows.add(preference("界面动效", "启用页面切换、详情过渡与预测性返回动画", R.drawable.ic_play, MOTION, true));
-        rows.add(preference("联网加载图标", "从目录来源获取并本地缓存应用图标", R.drawable.ic_apps, REMOTE_ICONS, true));
+        rows.add(preference("界面动效", "启用页面切换、详情展开与预测性返回动画", R.drawable.ic_play, MOTION, true));
+        rows.add(preference("联网加载图标与截图", "从目录来源获取并缓存图标与应用截图", R.drawable.ic_apps, REMOTE_ICONS, true));
         rows.add(MainActivity.Row.heading("安装与更新"));
         rows.add(MainActivity.Row.action("安装模式", mode.label, R.drawable.ic_download, this::modes));
         rows.add(preference("安装成功后清理暂存包", "仅清理应用内暂存，保留原文件",
@@ -125,7 +154,7 @@ final class Management {
                     }));
         }
         rows.add(MainActivity.Row.heading("目录与关于"));
-        rows.add(MainActivity.Row.action("订阅与导入", "管理内置目录、HTTPS 订阅与 Obtainium 导入", R.drawable.ic_source, activity::openSources));
+        rows.add(MainActivity.Row.action("订阅与导入", "管理内置 GitHub 实时目录、自定义订阅与导入", R.drawable.ic_source, activity::openSources));
         rows.add(MainActivity.Row.action("关于 SourceStore", "版本 " + version(), R.drawable.ic_info, activity::openAbout));
     }
 
@@ -146,7 +175,7 @@ final class Management {
         int[] values = {AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.MODE_NIGHT_YES};
         int current = AppCompatDelegate.getDefaultNightMode();
         int checked = current == values[1] ? 1 : current == values[2] ? 2 : 0;
-        new MaterialAlertDialogBuilder(activity).setTitle("主题")
+        new MaterialAlertDialogBuilder(activity).setTitle("主题外观")
                 .setSingleChoiceItems(new String[]{"跟随系统", "浅色", "深色"}, checked, (dialog, index) -> {
                     dialog.dismiss();
                     store.preferences.edit().putInt(APPEARANCE, values[index]).apply();
@@ -156,38 +185,58 @@ final class Management {
     }
 
     private void openNotificationSettings() {
-        activity.startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, activity.getPackageName()));
+        activity.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.getPackageName()));
     }
 
     void sourceRows(List<MainActivity.Row> rows) {
-        rows.add(MainActivity.Row.toggle("内置订阅", activity.snapshot.builtInCount() + " 款应用 · 可离线浏览",
+        var snap = activity.snapshot;
+        String syncNote = snap.builtInFromRemote()
+                ? snap.builtInCount() + " 款应用 · GitHub 实时同步（本地兜底可用）"
+                : snap.builtInCount() + " 款应用 · 本地内置兜底（联网可从 GitHub 同步）";
+        rows.add(MainActivity.Row.toggle("内置订阅（China-Obtainium-Apps）", syncNote,
                 R.drawable.ic_apps, store.preferences.getBoolean(StoreRepository.BUILT_IN_ENABLED, true), enabled -> {
                     store.preferences.edit().putBoolean(StoreRepository.BUILT_IN_ENABLED, enabled).apply();
                     activity.loadCatalog();
                 }));
+        String lastSync = snap.builtInSyncedAt() > 0
+                ? "上次同步 " + MainActivity.when(snap.builtInSyncedAt())
+                + (snap.builtInSyncError().isEmpty() ? "" : "\n最近失败：" + snap.builtInSyncError())
+                : snap.builtInSyncError().isEmpty()
+                ? "实时拉取 GitHub 最新清单，无法连接时自动使用本地兜底"
+                : "连接失败（已使用本地兜底）：" + snap.builtInSyncError();
+        rows.add(MainActivity.Row.action("立即同步内置目录", lastSync, R.drawable.ic_refresh, this::syncBuiltInNow));
         rows.add(MainActivity.Row.heading("自定义来源"));
-        rows.add(MainActivity.Row.action("添加 HTTPS 订阅", "", R.drawable.ic_add, this::addFeed));
-        rows.add(MainActivity.Row.action("导入 Obtainium 配置", "", R.drawable.ic_folder,
+        rows.add(MainActivity.Row.action("添加 HTTPS 订阅", "支持 Catalog v1 JSON 地址", R.drawable.ic_add, this::addFeed));
+        rows.add(MainActivity.Row.action("导入 Obtainium 配置", "支持 apps.json、v2 与旧版格式", R.drawable.ic_folder,
                 () -> importPicker.launch(new String[]{"*/*"})));
-        if (!activity.snapshot.imported().isEmpty()) {
-            rows.add(MainActivity.Row.action("已导入的应用", "", R.drawable.ic_apps, this::manageImports));
+        if (!snap.imported().isEmpty()) {
+            rows.add(MainActivity.Row.action("已导入的应用", snap.imported().size() + " 项", R.drawable.ic_apps, this::manageImports));
         }
-        for (var feed : activity.snapshot.feeds()) {
+        for (var feed : snap.feeds()) {
             String name = feed.sourceId.isEmpty() ? Network.https(feed.url).host() : feed.sourceId;
             String subtitle = !feed.enabled ? "停用" : !feed.error.isEmpty() ? "检查失败" : feed.goodAt > 0 ? "已同步" : "待刷新";
             rows.add(MainActivity.Row.action(name, subtitle, R.drawable.ic_source, () -> showFeed(feed)));
         }
-        if (!activity.snapshot.conflicts().isEmpty()) {
-            rows.add(MainActivity.Row.action("查看来源冲突", activity.snapshot.conflicts().size() + " 项",
-                    R.drawable.ic_news, () -> activity.showList("来源冲突", activity.snapshot.conflicts(), "")));
+        if (!snap.conflicts().isEmpty()) {
+            rows.add(MainActivity.Row.action("查看来源冲突", snap.conflicts().size() + " 项",
+                    R.drawable.ic_news, () -> activity.showList("来源冲突", snap.conflicts(), "")));
         }
+    }
+
+    void syncBuiltInNow() {
+        if (!activity.requireOnline(this::syncBuiltInNow)) return;
+        activity.transfer("同步内置目录", "正在从 GitHub 拉取最新 China-Obtainium-Apps 目录…",
+                store::syncBuiltIn, count -> {
+                    activity.loadCatalog();
+                    activity.toast("已从 GitHub 同步 " + count + " 款应用");
+                }, null, this::syncBuiltInNow, true);
     }
 
     private void requestUpdate() {
         if (!activity.requireOnline(this::requestUpdate)) return;
         Updates.request(activity);
-        activity.toast("已安排订阅和更新检查");
+        activity.toast("已安排 GitHub 目录同步与更新检查");
     }
 
     void aboutRows(List<MainActivity.Row> rows) {
@@ -211,7 +260,7 @@ final class Management {
 
     private void showLicenses() {
         new MaterialAlertDialogBuilder(activity).setTitle("来源与许可")
-                .setMessage("内置目录候选清单基于 China-Obtainium-Apps（MIT），优先使用应用宝分发渠道，并辅以 vivo 应用商店与官方直链。SourceStore 在设备端完整核对 APK 包名、版本与签名证书。"
+                .setMessage("内置目录基于 China-Obtainium-Apps（MIT），支持联网从 GitHub 实时更新并保留本地全量兜底，优先使用应用宝分发渠道，辅以 vivo 应用商店与官方直链。SourceStore 在设备端完整核对 APK 包名、版本与签名证书。"
                         + "\n\n第三方组件（Material Components、AndroidX、Glide、OkHttp、AOSP apksig、Shizuku）遵循各自的开源许可协议。")
                 .setNegativeButton("关闭", null).setPositiveButton("查看目录仓库", (d, w) -> {
                     var intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/BillBlueInnit/China-Obtainium-Apps"));
@@ -223,7 +272,7 @@ final class Management {
 
     private void openGitHub(String url) {
         try { activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-        catch (android.content.ActivityNotFoundException error) { activity.toast("设备未提供网页浏览器"); }
+        catch (android.content.ActivityNotFoundException error) { activity.toast("设备未安装网页浏览器"); }
     }
 
     private void checkSelfUpdate() {
@@ -234,7 +283,7 @@ final class Management {
             return StoreRelease.check(installed.versionName, token);
         }, release -> new MaterialAlertDialogBuilder(activity).setTitle("SourceStore 更新")
                 .setMessage("当前版本  " + version() + "\n最新发布  " + release.version() + "\n\n"
-                        + (release.newer() ? "可以查看新版本和安装包。" : "当前版本没有可用更新。"))
+                        + (release.newer() ? "可以查看新版本并下载正式签名安装包。" : "当前已是最新版本。"))
                 .setNegativeButton("关闭", null)
                 .setPositiveButton("查看发布", (dialog, button) -> openGitHub(release.page())).show(),
                 null, this::checkSelfUpdate, true);
@@ -242,48 +291,86 @@ final class Management {
 
     private void chooseFile() { filePicker.launch(new String[]{"*/*"}); }
 
-    private void chooseFolder() {
-        new MaterialAlertDialogBuilder(activity).setTitle("扫描本地安装包")
-                .setItems(new String[]{"授权目录", "使用 Root 扫描目录", "选择单文件"}, (d, index) -> {
-                    switch (index) {
-                        case 0 -> treePicker.launch(null);
-                        case 1 -> chooseRootDirectory();
-                        default -> chooseFile();
+    /**
+     * Scans the entire /sdcard partition.
+     * Uses All Files Access (MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE) when available,
+     * and falls back to Root /sdcard scanning when Root is granted.
+     */
+    void startStorageScan() {
+        if (LocalFiles.hasAllFilesAccess(activity)) {
+            scanExternalStorage();
+            return;
+        }
+        var dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle("扫描整个 /sdcard 分区")
+                .setMessage("授予「所有文件访问权限」后，可直接扫描整个 /sdcard 分区中的 APK、APKS、XAPK 与 APKM 安装包。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("授予文件权限", (d, w) -> requestStoragePermission());
+        if (rootAvailable) {
+            dialog.setNeutralButton("Root 扫描 /sdcard", (d, w) -> scanRootSdcard());
+        }
+        dialog.show();
+    }
+
+    private void requestStoragePermission() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            awaitingStorageGrant = true;
+            try {
+                activity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:" + activity.getPackageName())));
+            } catch (RuntimeException error) {
+                try {
+                    activity.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                } catch (RuntimeException fallback) {
+                    awaitingStorageGrant = false;
+                    if (rootAvailable) {
+                        activity.toast("系统未提供文件管理授权页，改用 Root 扫描 /sdcard");
+                        scanRootSdcard();
+                    } else {
+                        activity.toast("系统不支持所有文件访问授权");
                     }
-                }).setNegativeButton("取消", null).show();
+                }
+            }
+        } else {
+            storagePermission.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
+        }
     }
 
-    private void chooseRootDirectory() {
-        input("选择 Root 扫描目录", "设备须已有 Root，仅扫描指定的共享存储目录", InputType.TYPE_CLASS_TEXT,
-                "/sdcard/Download", this::scanRoot);
-    }
-
-    private void scanRoot(String directory) {
-        activity.transfer("扫描本地安装包", "正在通过 Root 读取指定目录",
-                token -> RootFiles.scan(directory, token), result -> {
+    private void scanExternalStorage() {
+        activity.transfer("扫描 /sdcard 安装包", "正在扫描整个 /sdcard 分区中的 APK、APKS、XAPK 和 APKM…",
+                LocalFiles::scanExternalStorage, result -> {
                     var rows = new ArrayList<MainActivity.Row>();
                     for (var file : result.files()) {
-                        rows.add(MainActivity.Row.action(file.name(), file.path(), R.drawable.ic_download, () -> openRoot(file)));
+                        String subtitle = file.relativePath() + " · " + formatSize(file.sizeBytes());
+                        rows.add(MainActivity.Row.action(file.name(), subtitle, R.drawable.ic_download,
+                                () -> openStorageFile(file)));
                     }
-                    openScan(rows, result.truncated());
-                }, null, this::chooseRootDirectory, true);
+                    openScan(rows, result.truncated(), "/sdcard 分区");
+                }, null, this::scanExternalStorage, true);
     }
 
-    private void scan(Uri tree) {
-        activity.transfer("扫描本地安装包", "正在列出目录中的 APK、APKS、XAPK 和 APKM",
-                token -> LocalFiles.scan(store.context, tree, token), result -> {
+    private void scanRootSdcard() {
+        activity.transfer("Root 扫描 /sdcard", "正在通过 Root 扫描整个 /sdcard 分区…",
+                token -> RootFiles.scan("/sdcard", token), result -> {
                     var rows = new ArrayList<MainActivity.Row>();
                     for (var file : result.files()) {
-                        rows.add(MainActivity.Row.action(file.name(), "", R.drawable.ic_download, () -> open(file.uri())));
+                        rows.add(MainActivity.Row.action(file.name(), file.path(), R.drawable.ic_download,
+                                () -> openRoot(file)));
                     }
-                    openScan(rows, result.truncated());
-                }, null, this::chooseFolder, true);
+                    openScan(rows, result.truncated(), "/sdcard 分区（Root）");
+                }, null, this::scanRootSdcard, true);
     }
 
-    private void openScan(List<MainActivity.Row> rows, boolean truncated) {
+    private static String formatSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format(Locale.getDefault(), "%.1f KB", bytes / 1024.0);
+        return String.format(Locale.getDefault(), "%.1f MB", bytes / 1048576.0);
+    }
+
+    private void openScan(List<MainActivity.Row> rows, boolean truncated, String scope) {
         var result = new ArrayList<MainActivity.Row>();
-        result.add(MainActivity.Row.caption(rows.isEmpty() ? "在所选目录中未找到可读取的安装包"
-                : "找到 " + rows.size() + " 个安装包" + (truncated ? " · 已达到扫描上限" : "")));
+        result.add(MainActivity.Row.caption(rows.isEmpty() ? "在 " + scope + " 中未找到可读取的安装包"
+                : "在 " + scope + " 找到 " + rows.size() + " 个安装包" + (truncated ? " · 已达扫描上限" : "")));
         result.addAll(rows);
         scanned = List.copyOf(result);
         activity.openScanResults();
@@ -291,7 +378,13 @@ final class Management {
 
     void scanRows(List<MainActivity.Row> rows) {
         rows.addAll(scanned);
-        rows.add(MainActivity.Row.action("扫描其他目录", "", R.drawable.ic_folder, this::chooseFolder));
+        rows.add(MainActivity.Row.action("重新扫描 /sdcard", "扫描整个共享存储分区中的安装包", R.drawable.ic_refresh, this::startStorageScan));
+    }
+
+    private void openStorageFile(LocalFiles.StorageFile file) {
+        activity.transfer("本地安装包", "正在读取文件并验证原厂签名",
+                token -> LocalFiles.prepareFile(store.context, file.file(), token), this::previewPrepared,
+                prepared -> Apks.discard(prepared.stage()), () -> openStorageFile(file), true);
     }
 
     private void openRoot(RootFiles.FileEntry file) {
@@ -304,6 +397,55 @@ final class Management {
         activity.transfer("本地安装包", "正在读取文件并验证原厂签名", token -> LocalFiles.prepare(store.context, uri,
                         LocalFiles.name(store.context, uri), token), this::previewPrepared,
                 prepared -> Apks.discard(prepared.stage()), () -> open(uri), true);
+    }
+
+    /** Uninstalls a user app (system/Root) or system app (Root only, with mandatory warning every time). */
+    void uninstallApp(String packageName, String appName, boolean isSystemApp, Runnable onCompleted) {
+        if (isSystemApp) {
+            if (!rootAvailable) {
+                new MaterialAlertDialogBuilder(activity)
+                        .setTitle("无法卸载系统应用")
+                        .setMessage("「" + appName + "」是系统应用，当前设备未检测到可用的 Root 权限，无法卸载。")
+                        .setPositiveButton("知道了", null).show();
+                return;
+            }
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle("警告：即将卸载系统应用")
+                    .setMessage("你正在尝试使用 Root 权限卸载系统应用：\n\n"
+                            + appName + "\n包名：" + packageName
+                            + "\n\n卸载系统应用（pm uninstall --user 0）可能导致系统功能缺失、界面崩溃甚至无法正常启动。每次卸载系统应用前请务必确认该应用可安全移除。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("确认卸载（Root）", (d, w) -> activity.transfer("卸载系统应用",
+                            "正在通过 Root 卸载 " + appName + "…",
+                            token -> RootFiles.uninstallPackage(packageName, true, token),
+                            ignored -> {
+                                activity.toast("已通过 Root 卸载系统应用：" + appName);
+                                if (onCompleted != null) onCompleted.run();
+                            }, null, null, false))
+                    .show();
+            return;
+        }
+        if (PrivilegedInstall.mode(store) == PrivilegedInstall.Mode.ROOT && rootAvailable) {
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle("卸载 " + appName)
+                    .setMessage("将通过 Root 权限卸载 " + appName + "（" + packageName + "）。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("卸载", (d, w) -> activity.transfer("卸载应用",
+                            "正在卸载 " + appName + "…",
+                            token -> RootFiles.uninstallPackage(packageName, false, token),
+                            ignored -> {
+                                activity.toast("已卸载 " + appName);
+                                if (onCompleted != null) onCompleted.run();
+                            }, null, null, false))
+                    .show();
+            return;
+        }
+        try {
+            var intent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + packageName));
+            activity.startActivity(intent);
+        } catch (RuntimeException error) {
+            activity.toast("系统未提供卸载界面");
+        }
     }
 
     private void previewPrepared(Apks.Prepared prepared) {
@@ -344,7 +486,7 @@ final class Management {
     }
 
     private void submitLocal() {
-        if (activity.busy()) { activity.toast("已有下载、安装或检查任务"); return; }
+        if (activity.busy()) { activity.toast("已有本地检查或提交任务正在进行"); return; }
         if (localPending == null || !activity.authorizeInstall(() -> awaitingSystemGrant = true)) {
             activity.render();
             return;
@@ -374,6 +516,13 @@ final class Management {
     }
 
     void onResume() {
+        if (awaitingStorageGrant) {
+            awaitingStorageGrant = false;
+            if (LocalFiles.hasAllFilesAccess(activity)) {
+                scanExternalStorage();
+                return;
+            }
+        }
         if (!awaitingSystemGrant) return;
         awaitingSystemGrant = false;
         if (activity.getPackageManager().canRequestPackageInstalls()) preview();
@@ -491,7 +640,11 @@ final class Management {
                                 case ROOT -> new MaterialAlertDialogBuilder(activity).setTitle("启用设备 Root 安装")
                                         .setMessage("需要设备已有 su。提交安装时由设备上的 Root 管理器授予权限。")
                                         .setNegativeButton("取消", null).setPositiveButton("启用 Root",
-                                                (confirm, button) -> choose(PrivilegedInstall.Mode.ROOT)).show();
+                                                (confirm, button) -> {
+                                                    RootFiles.clearRootCache();
+                                                    refreshRootState();
+                                                    choose(PrivilegedInstall.Mode.ROOT);
+                                                }).show();
                             }
                         }).setNegativeButton("关闭", null).show();
     }
@@ -531,17 +684,44 @@ final class Management {
 
     void historyRows(List<MainActivity.Row> rows) {
         if (latestHistory == null || latestHistory.isEmpty()) {
-            rows.add(MainActivity.Row.caption(latestHistory == null ? "正在读取安装记录" : "还没有安装记录"));
+            rows.add(MainActivity.Row.caption(latestHistory == null ? "正在读取安装记录…" : "暂无安装记录"));
             return;
         }
+        rows.add(MainActivity.Row.action("清空全部安装记录", "共 " + latestHistory.size() + " 条记录",
+                R.drawable.ic_history, this::confirmClearHistory));
         for (var item : latestHistory) {
             String subtitle = MainActivity.when(item.startedAt) + " · " + item.mode + "\n" + item.result;
             int icon = item.pending ? R.drawable.ic_history : item.result.startsWith("安装成功")
                     ? R.drawable.ic_check : R.drawable.ic_info;
             rows.add(MainActivity.Row.action(item.packageName, subtitle, icon, () ->
                     new MaterialAlertDialogBuilder(activity).setTitle(item.packageName).setMessage(subtitle)
+                            .setNegativeButton("删除此记录", (d, w) -> deleteHistoryItem(item.id))
                             .setPositiveButton("关闭", null).show()));
         }
+    }
+
+    private void deleteHistoryItem(String id) {
+        activity.io.execute(() -> {
+            store.dao.deleteLog(id);
+            activity.runOnUiThread(() -> {
+                activity.toast("已删除该安装记录");
+                loadHistory();
+            });
+        });
+    }
+
+    private void confirmClearHistory() {
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle("清空全部安装记录")
+                .setMessage("将删除所有本地安装历史记录，此操作不会影响已安装的应用。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("清空", (d, w) -> activity.io.execute(() -> {
+                    store.dao.clearHistory();
+                    activity.runOnUiThread(() -> {
+                        activity.toast("已清空安装记录");
+                        loadHistory();
+                    });
+                })).show();
     }
 
     private void input(String title, String hint, int type, Consumer<String> action) {

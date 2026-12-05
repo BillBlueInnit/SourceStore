@@ -55,10 +55,16 @@ public class ObtainiumTest {
 
     @Test public void infersTencentAppStoreSource() {
         String entry = """
-                [{"id":"com.tencent.mm","name":"微信","author":"腾讯","url":"https://sj.qq.com/appdetail/com.tencent.mm"}]
-                """;
+                [{"id":"com.tencent.mm","name":"微信","author":"腾讯","url":"https://sj.qq.com/appdetail/com.tencent.mm",
+                  "categories":["社交通讯"],
+                  "additionalSettings":"{\\"allowedSigningCertHashes\\":\\"%s\\"}"}]
+                """.formatted("ab".repeat(32));
         var preview = Obtainium.parse(entry, Map.of());
         assertEquals(1, preview.entries().size());
-        assertEquals("tencent", preview.entries().get(0).app().sourceType());
+        var app = preview.entries().get(0).app();
+        assertEquals("tencent", app.sourceType());
+        assertEquals("social", app.category());
+        assertTrue(app.trusted());
+        assertEquals(List.of("ab".repeat(32)), app.certificates());
     }
 }

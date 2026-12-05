@@ -1,47 +1,887 @@
 {
+  "aihuishou.aihuishouapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/aihuishou.aihuishouapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12197416_1796292134/256"
+  },
+  "air.com.eeadd.cl.zjy": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1365963",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20260209/6pqwbrbh/202602091140319sdpy.png"
+  },
+  "air.tv.douyu.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/air.tv.douyu.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10921913_1796133834/256"
+  },
+  "all.parttimeguidesystem": {
+    "sourceUrl": "https://sj.qq.com/appdetail/all.parttimeguidesystem",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10148360_1782984909/256"
+  },
+  "alook.browser": {
+    "sourceUrl": "https://sj.qq.com/appdetail/alook.browser",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54110685_1796028394/256"
+  },
+  "app.huawei.motor": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=3621308",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20241227/sx7txyb5/202412271108064bmth.webp"
+  },
+  "app.podcast.cosmos": {
+    "sourceUrl": "https://sj.qq.com/appdetail/app.podcast.cosmos",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54020691_1796364106/256"
+  },
+  "bubei.tingshu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/bubei.tingshu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8906_1796259874/256"
+  },
+  "cc.forestapp": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=53514",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/capture/icon/20260920/202609201445251016240666770.webp"
+  },
+  "chuxin.shimo.shimowendang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/chuxin.shimo.shimowendang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12177586_1791872346/256"
+  },
+  "cmb.pb": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cmb.pb",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6504_1796264374/256"
+  },
+  "cmccwm.mobilemusic": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cmccwm.mobilemusic",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1044241_1796279734/256"
+  },
+  "cn.TuHu.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.TuHu.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10558794_1796259984/256"
+  },
+  "cn.android.sia.exitentrypermit": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.android.sia.exitentrypermit",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52893485_1795514514/256"
+  },
+  "cn.canva.editor": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.canva.editor",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52731448_1793607236/256"
+  },
+  "cn.caocaokeji.user": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.caocaokeji.user",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12177919_1795422424/256"
+  },
+  "cn.cdyl.zwxt": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.cdyl.zwxt",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52569471_1789545296/256"
+  },
+  "cn.cj.pe": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.cj.pe",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_4838_1794380160/256"
+  },
+  "cn.cntvnews": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.cntvnews",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10102923_1789544786/256"
+  },
+  "cn.com.chsi.chsiapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.chsi.chsiapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53993483_1796386276/256"
+  },
+  "cn.com.cmbc.newmbank": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.cmbc.newmbank",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12234977_1793601386/256"
+  },
+  "cn.com.langeasy.LangEasyLexis": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.langeasy.LangEasyLexis",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10928685_1794821494/256"
+  },
+  "cn.com.open.mooc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.open.mooc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10374572_1789898566/256"
+  },
+  "cn.com.shbank.mper": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.shbank.mper",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1264638_1796177076/256"
+  },
+  "cn.com.spdb.mobilebank.per": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.spdb.mobilebank.per",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_9677_1796285534/256"
+  },
+  "cn.com.weilaihui3": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.weilaihui3",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42286884_1796104934/256"
+  },
+  "cn.com.yunma.school.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.com.yunma.school.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52701418_1796436034/256"
+  },
+  "cn.cty.hbzw": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.cty.hbzw",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52745272_1794451158/256"
+  },
+  "cn.damai": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.damai",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11677_1796199124/256"
+  },
+  "cn.dxy.android.aspirin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.dxy.android.aspirin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_248289_1795773746/256"
+  },
+  "cn.dxy.medicinehelper": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.dxy.medicinehelper",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6205_1796217206/256"
+  },
+  "cn.eol.kaoyan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.eol.kaoyan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53916662_1793181787/256"
+  },
+  "cn.gov.pbc.dcep": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.gov.pbc.dcep",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54214778_1795418574/256"
+  },
+  "cn.gov.tax.its": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.gov.tax.its",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52774371_1795833194/256"
+  },
+  "cn.guancha.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.guancha.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10928896_1794032846/256"
+  },
+  "cn.hsa.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.hsa.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53950057_1794544184/256"
+  },
+  "cn.jsb.china": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.jsb.china",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10151204_1796004234/256"
+  },
+  "cn.kuwo.player": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.kuwo.player",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11771_1794475624/256"
+  },
+  "cn.missevan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.missevan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11620895_1796089494/256"
+  },
+  "cn.samsclub.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.samsclub.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10568475_1794987065/256"
+  },
+  "cn.soulapp.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.soulapp.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42357646_1796027104/256"
+  },
+  "cn.ticktick.task": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.ticktick.task",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11214121_1796372394/256"
+  },
+  "cn.ulearning.yxy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.ulearning.yxy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52737192_1794895464/256"
+  },
+  "cn.unipus.cloud": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.unipus.cloud",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54401419_1796277836/256"
+  },
+  "cn.vcinema.cinema": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.vcinema.cinema",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10552011_1793842146/256"
+  },
+  "cn.wenyu.bodian": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.wenyu.bodian",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54102527_1796088834/256"
+  },
   "cn.wps.moffice_eng": {
     "sourceUrl": "https://sj.qq.com/appdetail/cn.wps.moffice_eng",
     "url": "https://pp.myapp.com/ma_icon/0/icon_134041_1795162145/256"
+  },
+  "cn.wps.yun": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.wps.yun",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52702400_1787880611/256"
+  },
+  "cn.wsds.gamemaster": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.wsds.gamemaster",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11273145_1796025616/256"
+  },
+  "cn.xuexi.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.xuexi.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52803833_1794290436/256"
+  },
+  "cn.yonghui.hyd": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.yonghui.hyd",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12228393_1796203826/256"
+  },
+  "cn.zsdx.student": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cn.zsdx.student",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53913023_1796011524/256"
+  },
+  "cnki.net.psmc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/cnki.net.psmc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52745078_1796021914/256"
+  },
+  "co.runner.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/co.runner.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10347833_1795942694/256"
+  },
+  "com.Kingdee.Express": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.Kingdee.Express",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7643_1796372154/256"
   },
   "com.MobileTicket": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.MobileTicket",
     "url": "https://pp.myapp.com/ma_icon/0/icon_10331030_1784109807/256"
   },
+  "com.Qunar": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.Qunar",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5091_1796205704/256"
+  },
   "com.UCMobile": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.UCMobile",
     "url": "https://pp.myapp.com/ma_icon/0/icon_10936_1796026344/256"
+  },
+  "com.ZArchiver.chengyuda": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ZArchiver.chengyuda",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53961257_1792566986/256"
+  },
+  "com.able.wisdomtree": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.able.wisdomtree",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10559400_1795743744/256"
+  },
+  "com.achievo.vipshop": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.achievo.vipshop",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8588_1796264964/256"
+  },
+  "com.alibaba.ailabs.tg": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.alibaba.ailabs.tg",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52499725_1794332650/256"
+  },
+  "com.alibaba.aliyun": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.alibaba.aliyun",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42274589_1794981754/256"
   },
   "com.alibaba.android.rimet": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.alibaba.android.rimet",
     "url": "https://pp.myapp.com/ma_icon/0/icon_11648167_1794881244/256"
   },
+  "com.alibaba.wireless": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.alibaba.wireless",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_2904_1796407364/256"
+  },
   "com.alicloud.databox": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.alicloud.databox",
     "url": "https://pp.myapp.com/ma_icon/0/icon_54120208_1795672986/256"
+  },
+  "com.aliyun.tongyi": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.aliyun.tongyi",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54335182_1796292204/256"
+  },
+  "com.android.bankabc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.android.bankabc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_253026_1792991076/256"
+  },
+  "com.android.dazhihui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.android.dazhihui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12101_1794988085/256"
+  },
+  "com.android.icredit": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.android.icredit",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11349681_1795051924/256"
+  },
+  "com.android36kr.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.android36kr.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1296510_1795147725/256"
+  },
+  "com.anjuke.android.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.anjuke.android.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6694_1795061614/256"
+  },
+  "com.antfortune.wealth": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=367962",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20260630/ogbf5l4c/202606302214432jvdm.png"
+  },
+  "com.antutu.ABenchMark": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.antutu.ABenchMark",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8799_1796197814/256"
+  },
+  "com.app.shanghai.metro": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.app.shanghai.metro",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52515152_1795829914/256"
+  },
+  "com.arashivision.insta360akiko": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.arashivision.insta360akiko",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53982847_1796148354/256"
   },
   "com.autonavi.minimap": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.autonavi.minimap",
     "url": "https://pp.myapp.com/ma_icon/0/icon_7678_1795679436/256"
   },
+  "com.babytree.apps.pregnancy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.babytree.apps.pregnancy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_104830_1796259864/256"
+  },
   "com.baidu.BaiduMap": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.BaiduMap",
     "url": "https://pp.myapp.com/ma_icon/0/icon_9997_1796350046/256"
+  },
+  "com.baidu.baidutranslate": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.baidutranslate",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1185038_1796263614/256"
+  },
+  "com.baidu.duer.superapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.duer.superapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52773587_1796231034/256"
+  },
+  "com.baidu.haokan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.haokan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42262294_1796181624/256"
+  },
+  "com.baidu.hi": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.hi",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1101574_1795663084/256"
+  },
+  "com.baidu.homework": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.homework",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10398928_1796278214/256"
+  },
+  "com.baidu.input": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.input",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10607_1796088696/256"
   },
   "com.baidu.netdisk": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.netdisk",
     "url": "https://pp.myapp.com/ma_icon/0/icon_116071_1796289436/256"
   },
+  "com.baidu.newapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.newapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54318686_1795419295/256"
+  },
   "com.baidu.searchbox": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.searchbox",
     "url": "https://pp.myapp.com/ma_icon/0/icon_4859_1796023706/256"
+  },
+  "com.baidu.searchbox.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.searchbox.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52484703_1796107276/256"
+  },
+  "com.baidu.tieba": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.tieba",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_2753_1796372924/256"
+  },
+  "com.baidu.tzeditor": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.tzeditor",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54204863_1796176986/256"
+  },
+  "com.baidu.wenku": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.baidu.wenku",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_2696_1794967064/256"
+  },
+  "com.bankcomm.Bankcomm": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bankcomm.Bankcomm",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42290899_1796349964/256"
+  },
+  "com.bankcomm.maidanba": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bankcomm.maidanba",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12178302_1796112706/256"
+  },
+  "com.bankofbeijing.mobilebanking": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bankofbeijing.mobilebanking",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54059181_1796041214/256"
+  },
+  "com.benqu.wuta": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.benqu.wuta",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42322631_1795770194/256"
+  },
+  "com.bilibili.comic": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bilibili.comic",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52769537_1795764916/256"
+  },
+  "com.bilibili.studio": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bilibili.studio",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54066899_1787621071/256"
+  },
+  "com.bjbdc.jingtong": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bjbdc.jingtong",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54586795_1792756836/256"
+  },
+  "com.blink.academy.nomo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.blink.academy.nomo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52682257_1793174226/256"
+  },
+  "com.boohee.one": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.boohee.one",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1298168_1795244524/256"
+  },
+  "com.bw30.zsch": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bw30.zsch",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10608497_1794562574/256"
+  },
+  "com.by.butter.camera": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.by.butter.camera",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11863268_1793773206/256"
+  },
+  "com.bybfq.player": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.bybfq.player",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54574055_1794996444/256"
+  },
+  "com.byd.aeri.caranywhere": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.byd.aeri.caranywhere",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_190995_1794189636/256"
+  },
+  "com.caing.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.caing.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8923_1788230381/256"
+  },
+  "com.cainiao.wireless": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cainiao.wireless",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11551760_1795673014/256"
+  },
+  "com.campmobile.snowcamera": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.campmobile.snowcamera",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42304554_1796173974/256"
+  },
+  "com.carrot.carrotfantasy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.carrot.carrotfantasy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1168629_1729496672/256"
+  },
+  "com.cat.readall": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cat.readall",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54181951_1793864297/256"
+  },
+  "com.ccb.fintech.app.productions.xianga": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ccb.fintech.app.productions.xianga",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54105196_1796039713/256"
+  },
+  "com.ccb.fintech.app.productions.xybga": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ccb.fintech.app.productions.xybga",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54291872_1794966954/256"
+  },
+  "com.cctv.cctv5ultimate": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cctv.cctv5ultimate",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10641168_1791623087/256"
+  },
+  "com.cctv.yangshipin.app.androidp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cctv.yangshipin.app.androidp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53950706_1796353574/256"
+  },
+  "com.cebbank.mobile.cemb": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cebbank.mobile.cemb",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52604038_1795428514/256"
+  },
+  "com.ceic.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ceic.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1231247_1736867506/256"
+  },
+  "com.cgbchina.xpt": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cgbchina.xpt",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11364565_1796201656/256"
+  },
+  "com.chagee.application.cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chagee.application.cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54568085_1795104035/256"
+  },
+  "com.changba": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.changba",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_206678_1794938554/256"
+  },
+  "com.chaoxing.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chaoxing.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12269313_1796350124/256"
+  },
+  "com.chaozh.iReaderFree": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chaozh.iReaderFree",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11569_1796277734/256"
+  },
+  "com.chehejia.oc.m01": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chehejia.oc.m01",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52838543_1793728946/256"
+  },
+  "com.china3s.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.china3s.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8196_1796175164/256"
+  },
+  "com.chinamobile.mcloud": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chinamobile.mcloud",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_242055_1793672086/256"
+  },
+  "com.chinamworld.bocmbci": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chinamworld.bocmbci",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_263439_1795828544/256"
+  },
+  "com.chinamworld.main": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chinamworld.main",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10647_1795139734/256"
+  },
+  "com.chuangkit": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.chuangkit",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52791731_1796435284/256"
+  },
+  "com.cib.cibmb": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cib.cibmb",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12144334_1792119266/256"
+  },
+  "com.citiccard.mobilebank": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.citiccard.mobilebank",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_161440_1796372544/256"
+  },
+  "com.cloudora.android": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=2847581",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20261204/n1zsf6gw/202612041518003t7qt.png"
+  },
+  "com.cmbchina.ccd.pluto.cmbActivity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cmbchina.ccd.pluto.cmbActivity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1029951_1796347916/256"
+  },
+  "com.cmcc.cmvideo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cmcc.cmvideo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10939789_1795590404/256"
+  },
+  "com.cn21.ecloud": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cn21.ecloud",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_99115_1796114534/256"
+  },
+  "com.cnki.android.cnkimobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cnki.android.cnkimobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42372840_1796354814/256"
+  },
+  "com.codoon.gps": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.codoon.gps",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_3306_1796368034/256"
+  },
+  "com.coolapk.market": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.coolapk.market",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10401327_1794814225/256"
+  },
+  "com.cotticoffee.cotticlient": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cotticoffee.cotticlient",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54288632_1796230946/256"
+  },
+  "com.cqdcg.ykbapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cqdcg.ykbapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54369811_1795749444/256"
+  },
+  "com.cs_credit_bank": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cs_credit_bank",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42256578_1790042446/256"
+  },
+  "com.csair.mbp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.csair.mbp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_3792_1796203834/256"
+  },
+  "com.csg.palmhall": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.csg.palmhall",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52670517_1796357344/256"
+  },
+  "com.cskmz.wholesalesales": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cskmz.wholesalesales",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54584002_1795410194/256"
+  },
+  "com.ct.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ct.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_86073_1792132206/256"
+  },
+  "com.cubic.autohome": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.cubic.autohome",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_4060_1796040104/256"
+  },
+  "com.czbank.mbank": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.czbank.mbank",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1264948_1794823524/256"
+  },
+  "com.dada.mobile.shop.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dada.mobile.shop.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11215225_1794993745/256"
+  },
+  "com.dahua.leapmotor": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dahua.leapmotor",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52688286_1796004034/256"
+  },
+  "com.dailyyoga.cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dailyyoga.cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_208247_1796354054/256"
+  },
+  "com.daimajia.gold": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.daimajia.gold",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12045570_1761036394/256"
+  },
+  "com.dandelion.routine": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dandelion.routine",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52732200_1796209544/256"
+  },
+  "com.dangdang.buy2": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dangdang.buy2",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6423_1794967084/256"
+  },
+  "com.ddsy.songyao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ddsy.songyao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11755545_1789957966/256"
+  },
+  "com.deepseek.chat": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.deepseek.chat",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54449159_1796378566/256"
+  },
+  "com.dejecteenvisag.denot": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dejecteenvisag.denot",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54528182_1752833030/256"
+  },
+  "com.dianping.v1": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dianping.v1",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7960_1796224264/256"
+  },
+  "com.didapinche.booking": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.didapinche.booking",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11248091_1796018704/256"
+  },
+  "com.digitalgd.dgyss": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.digitalgd.dgyss",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54215521_1796013716/256"
+  },
+  "com.dnurse": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dnurse",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10150598_1791879906/256"
+  },
+  "com.douban.book.reader": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.douban.book.reader",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_114742_1796374934/256"
+  },
+  "com.douban.frodo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.douban.frodo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10909968_1796368636/256"
+  },
+  "com.douguo.recipe": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.douguo.recipe",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_9343_1784875879/256"
   },
   "com.dragon.read": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.dragon.read",
     "url": "https://pp.myapp.com/ma_icon/0/icon_53860780_1796088344/256"
   },
+  "com.duifene.dfapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.duifene.dfapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54560462_1792072976/256"
+  },
+  "com.duitang.main": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.duitang.main",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_294395_1796261434/256"
+  },
+  "com.duolingo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.duolingo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1310419_1796197934/256"
+  },
+  "com.duowan.kiwi": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.duowan.kiwi",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10328082_1796087234/256"
+  },
+  "com.duowan.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.duowan.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_9652_1795602114/256"
+  },
+  "com.dw.btime": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dw.btime",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1025728_1795485194/256"
+  },
+  "com.dz.hmjc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.dz.hmjc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54299290_1796351644/256"
+  },
+  "com.eastmoney.android.berlin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.eastmoney.android.berlin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_269677_1794893254/256"
+  },
+  "com.ebank.creditcard": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=171202",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20260317/7rh61gu4/20260317165210123lx.png"
+  },
+  "com.ecitic.bank.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ecitic.bank.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_146845_1795442444/256"
+  },
+  "com.ecommerce.xmnair": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ecommerce.xmnair",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52445837_1794477754/256"
+  },
   "com.eg.android.AlipayGphone": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.eg.android.AlipayGphone",
     "url": "https://pp.myapp.com/ma_icon/0/icon_5294_1796271754/256"
+  },
+  "com.ehai": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ehai",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1757_1796355304/256"
+  },
+  "com.esscard.esscardapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.esscard.esscardapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54174544_1796348934/256"
+  },
+  "com.estrongs.android.pop": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=44066",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20260421/bvqgyoy9/202604211842008x7ah.png"
+  },
+  "com.eusoft.eudic": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.eusoft.eudic",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1059652_1795571064/256"
+  },
+  "com.eusoft.ting.en": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.eusoft.ting.en",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1045781_1796110334/256"
+  },
+  "com.example.gita.gxty": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.example.gita.gxty",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52531315_1795316554/256"
+  },
+  "com.fcbox.hiveconsumer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.fcbox.hiveconsumer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52552108_1796210654/256"
+  },
+  "com.fenbi.android.leo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.fenbi.android.leo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52620762_1795741514/256"
+  },
+  "com.fenbi.android.servant": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.fenbi.android.servant",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1173511_1796089614/256"
+  },
+  "com.fenbi.android.solar": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.fenbi.android.solar",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11217309_1796026564/256"
+  },
+  "com.fenbi.android.zenglish": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.fenbi.android.zenglish",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52548291_1796023734/256"
+  },
+  "com.fenzotech.jimu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.fenzotech.jimu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52536982_1762253176/256"
+  },
+  "com.fifedu.tsdx": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=843926",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20200930/2020093016192520vi7.png"
+  },
+  "com.flomo.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.flomo.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54126609_1796031214/256"
+  },
+  "com.foxit.mobile.pdf.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.foxit.mobile.pdf.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1165175_1795068144/256"
+  },
+  "com.funshion.video.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.funshion.video.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_136869_1796193294/256"
+  },
+  "com.ganji.android.haoche_c": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ganji.android.haoche_c",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12043111_1795762044/256"
+  },
+  "com.gf.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.gf.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11375609_1793952067/256"
+  },
+  "com.glodon.drawingexplorer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.glodon.drawingexplorer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10376076_1794629564/256"
+  },
+  "com.gorgeous.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.gorgeous.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52673670_1786176759/256"
+  },
+  "com.gotokeep.keep": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.gotokeep.keep",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12001445_1796373324/256"
+  },
+  "com.greenline.guahao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.greenline.guahao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1152567_1794644895/256"
+  },
+  "com.greenpoint.android.mc10086.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.greenpoint.android.mc10086.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1105826_1792998806/256"
+  },
+  "com.guotai.dazhihui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.guotai.dazhihui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11882808_1795680896/256"
+  },
+  "com.haidilao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.haidilao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10259564_1795759356/256"
+  },
+  "com.handsgo.jiakao.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.handsgo.jiakao.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5082_1796372064/256"
+  },
+  "com.hanweb.android.jszwfw.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hanweb.android.jszwfw.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52404082_1796292294/256"
+  },
+  "com.hanweb.android.sdzwfw.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hanweb.android.sdzwfw.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12219490_1791773366/256"
+  },
+  "com.hanweb.android.zhejiang.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hanweb.android.zhejiang.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11087658_1796112694/256"
+  },
+  "com.hanweb.ganfutong": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hanweb.ganfutong",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54057044_1790744516/256"
+  },
+  "com.haodf.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.haodf.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10790_1796263854/256"
+  },
+  "com.happyelements.AndroidAnimal": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=51243",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20261112/zw9znvfk/2026111218065752j3z.png"
+  },
+  "com.hexin.plat.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hexin.plat.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6754_1796095024/256"
+  },
+  "com.heyteago": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.heyteago",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54063495_1794968224/256"
+  },
+  "com.hiby.music": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hiby.music",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11323616_1793340726/256"
+  },
+  "com.hicorenational.antifraud": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hicorenational.antifraud",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54132885_1793256166/256"
+  },
+  "com.hihonor.magichome": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hihonor.magichome",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54213754_1796351004/256"
+  },
+  "com.hihonor.vmall": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hihonor.vmall",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54126106_1796148194/256"
+  },
+  "com.hikvision.sentinels": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hikvision.sentinels",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53229186_1794492154/256"
+  },
+  "com.hlg.daydaytobusiness": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hlg.daydaytobusiness",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12190422_1795510904/256"
+  },
+  "com.homelink.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.homelink.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_33563_1796202224/256"
+  },
+  "com.hongen.app.word": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hongen.app.word",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52479683_1794895794/256"
+  },
+  "com.hpbr.bosszhipin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hpbr.bosszhipin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10707074_1796010026/256"
+  },
+  "com.huaban.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huaban.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_86394_1793410846/256"
+  },
+  "com.huajiao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huajiao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12063624_1795681834/256"
+  },
+  "com.huanxi.video": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huanxi.video",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52460434_1781688662/256"
+  },
+  "com.huatu.handheld_huatu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huatu.handheld_huatu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10904829_1796115584/256"
   },
   "com.huawei.health": {
     "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=771135",
@@ -51,17 +891,109 @@
     "sourceUrl": "https://sj.qq.com/appdetail/com.huawei.smarthome",
     "url": "https://pp.myapp.com/ma_icon/0/icon_42379896_1794817004/256"
   },
+  "com.huaxiaozhu.rider": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huaxiaozhu.rider",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53989302_1796175864/256"
+  },
   "com.hunantv.imgo.activity": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.hunantv.imgo.activity",
     "url": "https://pp.myapp.com/ma_icon/0/icon_200479_1796200054/256"
+  },
+  "com.huodao.hdphone": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huodao.hdphone",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12214825_1795053624/256"
+  },
+  "com.hupu.games": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hupu.games",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_312945_1796263236/256"
+  },
+  "com.hupu.shihuo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hupu.shihuo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10577204_1796192344/256"
+  },
+  "com.huxiu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.huxiu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10209824_1795744694/256"
+  },
+  "com.hxb.mobile.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hxb.mobile.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53959746_1796271374/256"
+  },
+  "com.hypergryph.arknights": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hypergryph.arknights",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52893280_1793587186/256"
+  },
+  "com.hypergryph.skland": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.hypergryph.skland",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54337481_1796119434/256"
+  },
+  "com.icbc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.icbc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_2795_1793669586/256"
+  },
+  "com.icbc.elife": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.icbc.elife",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42244480_1795501254/256"
+  },
+  "com.ifeng.news2": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ifeng.news2",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10196_1794299146/256"
   },
   "com.iflytek.inputmethod": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.iflytek.inputmethod",
     "url": "https://pp.myapp.com/ma_icon/0/icon_5177_1796290184/256"
   },
+  "com.iflytek.oshall.ahzwfw": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.iflytek.oshall.ahzwfw",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52754250_1792729196/256"
+  },
   "com.immomo.momo": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.immomo.momo",
     "url": "https://pp.myapp.com/ma_icon/0/icon_11381_1796178364/256"
+  },
+  "com.infothinker.gzmetro": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.infothinker.gzmetro",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1115542_1789793336/256"
+  },
+  "com.inspur.icity.neimenggu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.inspur.icity.neimenggu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54010046_1786091029/256"
+  },
+  "com.inspur.icity.tianjin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.inspur.icity.tianjin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52680024_1784856740/256"
+  },
+  "com.intellheart.jackieron.memory": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.intellheart.jackieron.memory",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54395279_1795417545/256"
+  },
+  "com.intsig.camscanner": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.intsig.camscanner",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10363_1795770646/256"
+  },
+  "com.iss.shenzhenmetro": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=556916",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20261016/rky6h4p7/202610160900018vl5v.png"
+  },
+  "com.jd.jdhealth": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jd.jdhealth",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53987356_1795921064/256"
+  },
+  "com.jd.jdlite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jd.jdlite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54012733_1775025021/256"
+  },
+  "com.jideos.jnotes": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jideos.jnotes",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53934010_1796367694/256"
+  },
+  "com.jiemian.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jiemian.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11366232_1796208124/256"
+  },
+  "com.jingcai.apps.qualitydev": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jingcai.apps.qualitydev",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42276607_1795168874/256"
   },
   "com.jingdong.app.mall": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.jingdong.app.mall",
@@ -71,81 +1003,829 @@
     "sourceUrl": "https://sj.qq.com/appdetail/com.jingyao.easybike",
     "url": "https://pp.myapp.com/ma_icon/0/icon_42371440_1796378564/256"
   },
+  "com.jiongji.andriod.card": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jiongji.andriod.card",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_9103_1795415294/256"
+  },
+  "com.jjwxc.reader": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jjwxc.reader",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10971093_1795502754/256"
+  },
+  "com.job.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.job.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8213_1795760334/256"
+  },
+  "com.jsb.gov.cn2": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jsb.gov.cn2",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54024117_1794363548/256"
+  },
+  "com.juqing.cesuwang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.juqing.cesuwang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54322077_1788403634/256"
+  },
+  "com.jxedt": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jxedt",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10908_1795683194/256"
+  },
+  "com.jyq.note": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.jyq.note",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52612992_1795661424/256"
+  },
+  "com.kekeclient_": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kekeclient_",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_286319_1794819474/256"
+  },
+  "com.kiloo.subwaysurf": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kiloo.subwaysurf",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_273948_1795071634/256"
+  },
+  "com.kingosoft.activity_kb_common": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kingosoft.activity_kb_common",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11930910_1795581384/256"
+  },
+  "com.kingsoft": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kingsoft",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7363_1795507984/256"
+  },
+  "com.klcxkj.zqxy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.klcxkj.zqxy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52508786_1796347004/256"
+  },
   "com.kmxs.reader": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.kmxs.reader",
     "url": "https://pp.myapp.com/ma_icon/0/icon_52729248_1795504384/256"
+  },
+  "com.kongfz.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kongfz.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11228545_1793328176/256"
+  },
+  "com.koolearn.iedu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.koolearn.iedu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54511182_1789719556/256"
+  },
+  "com.kuaiduizuoye.scan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kuaiduizuoye.scan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52570092_1796040144/256"
+  },
+  "com.kuaikan.comic": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kuaikan.comic",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11668248_1795829214/256"
+  },
+  "com.kuaishou.nebula": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kuaishou.nebula",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52750274_1796287344/256"
+  },
+  "com.kuaiyin.player": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kuaiyin.player",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53929020_1795138214/256"
+  },
+  "com.kuangxiangciweimao.novel": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kuangxiangciweimao.novel",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52691718_1795500214/256"
   },
   "com.kugou.android": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.kugou.android",
     "url": "https://pp.myapp.com/ma_icon/0/icon_9685_1795656924/256"
   },
+  "com.kugou.android.elder": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kugou.android.elder",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53960765_1794275946/256"
+  },
+  "com.kugou.android.ktvapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kugou.android.ktvapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52515672_1795591654/256"
+  },
+  "com.kugou.android.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kugou.android.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53937375_1795501854/256"
+  },
+  "com.kurogame.kjq": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kurogame.kjq",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54299685_1796265034/256"
+  },
+  "com.kurogame.mingchao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kurogame.mingchao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54358389_1794427840/256"
+  },
+  "com.kwai.hisense": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kwai.hisense",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52799462_1796012994/256"
+  },
+  "com.kwai.m2u": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kwai.m2u",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52726634_1795402514/256"
+  },
+  "com.kwai.videoeditor": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.kwai.videoeditor",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52401622_1796358436/256"
+  },
+  "com.lalamove.huolala.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lalamove.huolala.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11507934_1796027074/256"
+  },
+  "com.lanjingren.ivwen": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lanjingren.ivwen",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12103941_1796007316/256"
+  },
+  "com.larus.nova": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.larus.nova",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54330344_1796122744/256"
+  },
+  "com.ledreamer.zz": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ledreamer.zz",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52523734_1758096949/256"
+  },
+  "com.lemon.lv": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lemon.lv",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53412811_1796088936/256"
+  },
+  "com.leoao.fitness": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.leoao.fitness",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42296006_1795425644/256"
+  },
+  "com.lianjia.beike": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lianjia.beike",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52645998_1796203094/256"
+  },
+  "com.lietou.mishu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lietou.mishu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_274629_1796026506/256"
+  },
+  "com.lingan.seeyou": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lingan.seeyou",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1248991_1796019766/256"
+  },
+  "com.lingkou.leetcode": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lingkou.leetcode",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54112773_1796105016/256"
+  },
+  "com.liulishuo.engzo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.liulishuo.engzo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10128847_1795615374/256"
+  },
+  "com.lofter.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lofter.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_84781_1795355234/256"
+  },
+  "com.lolaage.tbulu.tools": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lolaage.tbulu.tools",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1276763_1794986964/256"
+  },
+  "com.lphtsccft": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lphtsccft",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10586314_1795744994/256"
+  },
+  "com.lptiyu.tanke": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lptiyu.tanke",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42338901_1793990726/256"
+  },
+  "com.lucky.luckyclient": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lucky.luckyclient",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52562383_1796119234/256"
+  },
+  "com.ludashi.benchmark": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ludashi.benchmark",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_227283_1787206109/256"
+  },
+  "com.luna.music": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.luna.music",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54221929_1796200024/256"
+  },
+  "com.luojilab.player": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.luojilab.player",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12182582_1793858566/256"
+  },
+  "com.lvsongguo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.lvsongguo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53927422_1718204626/256"
+  },
+  "com.maimemo.android.momo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.maimemo.android.momo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12192120_1795764184/256"
+  },
+  "com.max.xiaoheihe": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.max.xiaoheihe",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52502856_1796003334/256"
+  },
+  "com.mcdonalds.gma.cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mcdonalds.gma.cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12264193_1796176836/256"
+  },
+  "com.meelive.ingkee": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.meelive.ingkee",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12071517_1795827414/256"
+  },
+  "com.meitu.meiyancamera": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.meitu.meiyancamera",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1176832_1796347894/256"
+  },
+  "com.meitu.wink": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.meitu.wink",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54210681_1796260964/256"
+  },
+  "com.metaso": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.metaso",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54389747_1796349064/256"
+  },
+  "com.mfcloudcalculate.networkdisk": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mfcloudcalculate.networkdisk",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54190090_1796087296/256"
+  },
+  "com.mfw.roadbook": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mfw.roadbook",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_3243_1795743666/256"
+  },
+  "com.mi.car.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mi.car.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54369700_1796106584/256"
+  },
   "com.mi.health": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.mi.health",
     "url": "https://pp.myapp.com/ma_icon/0/icon_52850201_1793592206/256"
+  },
+  "com.miHoYo.Nap": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.miHoYo.Nap",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54397187_1796162444/256"
+  },
+  "com.miHoYo.hkrpg": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.miHoYo.hkrpg",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54306710_1794348040/256"
+  },
+  "com.microsoft.emmx": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.microsoft.emmx",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52574702_1796436166/256"
+  },
+  "com.microsoft.office.excel": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.microsoft.office.excel",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11637474_1793754286/256"
+  },
+  "com.microsoft.office.onenote": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.microsoft.office.onenote",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_48201_1774778621/256"
+  },
+  "com.microsoft.office.powerpoint": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.microsoft.office.powerpoint",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11637463_1793754126/256"
+  },
+  "com.microsoft.office.word": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.microsoft.office.word",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11636875_1793754246/256"
+  },
+  "com.midea.vm.washer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.midea.vm.washer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52469813_1795482034/256"
+  },
+  "com.mihoyo.hyperion": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mihoyo.hyperion",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53895146_1795766444/256"
+  },
+  "com.mm.android.lc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mm.android.lc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11225443_1796018624/256"
+  },
+  "com.mmbox.xbrowser": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mmbox.xbrowser",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11686624_1791942266/256"
+  },
+  "com.moji.mjweather": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.moji.mjweather",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_9206_1796090484/256"
+  },
+  "com.moonshot.kimichat": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.moonshot.kimichat",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54358218_1795924234/256"
+  },
+  "com.mosheng": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mosheng",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11960280_1795824134/256"
+  },
+  "com.mosoink.teach": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mosoink.teach",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53806088_1792574616/256"
+  },
+  "com.mt.mtxx.mtxx": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mt.mtxx.mtxx",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8382_1796348264/256"
+  },
+  "com.mubu.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mubu.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52428581_1796113074/256"
+  },
+  "com.mutangtech.qianji": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mutangtech.qianji",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52573842_1795752174/256"
+  },
+  "com.mxbc.mxsa": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mxbc.mxsa",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54068407_1795061064/256"
+  },
+  "com.mybank.android.phone": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mybank.android.phone",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42256038_1793268186/256"
+  },
+  "com.mygolbs.mybus": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mygolbs.mybus",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_21889_1796094574/256"
+  },
+  "com.mymoney": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.mymoney",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10527_1796349324/256"
+  },
+  "com.nbbank": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.nbbank",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1221059_1795138864/256"
   },
   "com.netease.cloudmusic": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.netease.cloudmusic",
     "url": "https://pp.myapp.com/ma_icon/0/icon_1168851_1796220284/256"
   },
+  "com.netease.edu.study": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.edu.study",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11357537_1790172116/256"
+  },
+  "com.netease.edu.ucmooc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.edu.ucmooc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12006403_1796389504/256"
+  },
+  "com.netease.gl": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.gl",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52678892_1796262404/256"
+  },
+  "com.netease.mail": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.mail",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10709708_1796104934/256"
+  },
   "com.netease.newsreader.activity": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.netease.newsreader.activity",
-    "url": "https://pp.myapp.com/ma_icon/0/icon_7267_1785140959/256"
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7267_1796443824/256"
+  },
+  "com.netease.uu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.uu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52443720_1796198434/256"
+  },
+  "com.netease.vopen": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.vopen",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5376_1783406296/256"
+  },
+  "com.netease.wdsjsq": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.wdsjsq",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54673507_1782808183/256"
+  },
+  "com.netease.yanxuan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.netease.yanxuan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12219005_1795577726/256"
+  },
+  "com.neusoft.smartcity.henan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.neusoft.smartcity.henan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53963381_1794978234/256"
+  },
+  "com.newcapec.mobile.ncp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.newcapec.mobile.ncp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11277792_1793862166/256"
+  },
+  "com.newphone.copyszy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.newphone.copyszy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54272156_1792981766/256"
+  },
+  "com.newskyer.draw": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.newskyer.draw",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53985501_1796389474/256"
+  },
+  "com.next.space.cflow": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.next.space.cflow",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54216144_1795572114/256"
+  },
+  "com.njh.biubiu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.njh.biubiu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52736080_1796261474/256"
+  },
+  "com.nn.accelerator.box": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.nn.accelerator.box",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54227456_1796105604/256"
+  },
+  "com.nowcasting.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.nowcasting.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10626216_1795485064/256"
+  },
+  "com.nowcoder.app.florida": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.nowcoder.app.florida",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12045440_1786611770/256"
+  },
+  "com.offcn.android.offcn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.offcn.android.offcn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10253296_1790229776/256"
+  },
+  "com.oray.sunlogin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.oray.sunlogin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_3553_1794473114/256"
+  },
+  "com.p1.mobile.putong": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.p1.mobile.putong",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10604320_1796347994/256"
+  },
+  "com.peopledailychina.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.peopledailychina.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_136237_1789442950/256"
+  },
+  "com.phoenix.read": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.phoenix.read",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54278041_1795701794/256"
+  },
+  "com.pingan.paces.ccms": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.pingan.paces.ccms",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42268171_1796370204/256"
+  },
+  "com.pingan.papd": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.pingan.papd",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11230511_1795743494/256"
+  },
+  "com.pinguo.edit.sdk": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.pinguo.edit.sdk",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11173955_1793064636/256"
+  },
+  "com.plan.kot32.tomatotime": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.plan.kot32.tomatotime",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11764452_1796029324/256"
+  },
+  "com.pplive.androidphone": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.pplive.androidphone",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5160_1795657034/256"
+  },
+  "com.processon": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.processon",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54171386_1789887046/256"
+  },
+  "com.psyone.brainmusic": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.psyone.brainmusic",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52412736_1796116986/256"
+  },
+  "com.pupumall.customer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.pupumall.customer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42340397_1796371924/256"
+  },
+  "com.qb.qtranslator": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qb.qtranslator",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42291492_1777513379/256"
   },
   "com.qidian.QDReader": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.qidian.QDReader",
     "url": "https://pp.myapp.com/ma_icon/0/icon_7516_1795414964/256"
   },
+  "com.qiekj.user": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qiekj.user",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53962564_1796389566/256"
+  },
+  "com.qihoo.browser": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qihoo.browser",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_115958_1794022956/256"
+  },
+  "com.qihoo.cleandroid_cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qihoo.cleandroid_cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10700841_1795682984/256"
+  },
+  "com.qihoo.namiso": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qihoo.namiso",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54437628_1791630196/256"
+  },
+  "com.qihoo.smart": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qihoo.smart",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53955689_1795597594/256"
+  },
   "com.qiyi.video": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.qiyi.video",
     "url": "https://pp.myapp.com/ma_icon/0/icon_7720_1796347834/256"
+  },
+  "com.qiyi.video.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qiyi.video.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54117348_1795683184/256"
+  },
+  "com.qq.ac.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qq.ac.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_256164_1796350644/256"
+  },
+  "com.qq.qcloud": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qq.qcloud",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_213257_1786694919/256"
+  },
+  "com.qq.reader": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qq.reader",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10555_1795247154/256"
+  },
+  "com.qqgame.hlddz": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qqgame.hlddz",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_97949_1794382918/256"
+  },
+  "com.qts.customer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.qts.customer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12125199_1793780927/256"
   },
   "com.quark.browser": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.quark.browser",
     "url": "https://pp.myapp.com/ma_icon/0/icon_42375936_1796306674/256"
   },
+  "com.rarlab.rar": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.rarlab.rar",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10453027_1775005621/256"
+  },
+  "com.rockets.chang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.rockets.chang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52818480_1796213174/256"
+  },
+  "com.rt.market.fresh": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.rt.market.fresh",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52483961_1796346866/256"
+  },
+  "com.ruguoapp.jike": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ruguoapp.jike",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12003242_1793239366/256"
+  },
+  "com.rytong.airchina": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.rytong.airchina",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_9840_1796088814/256"
+  },
+  "com.rytong.ceair": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.rytong.ceair",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7352_1796284174/256"
+  },
+  "com.rytong.hnair": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.rytong.hnair",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1415_1796378534/256"
+  },
+  "com.saicmobility.user": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.saicmobility.user",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52748643_1793257236/256"
+  },
   "com.sankuai.meituan": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.sankuai.meituan",
     "url": "https://pp.myapp.com/ma_icon/0/icon_11109_1796200824/256"
+  },
+  "com.sankuai.meituan.takeoutnew": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sankuai.meituan.takeoutnew",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10371658_1795681124/256"
+  },
+  "com.sankuai.movie": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sankuai.movie",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_46766_1794276126/256"
   },
   "com.sdu.didi.psnger": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.sdu.didi.psnger",
     "url": "https://pp.myapp.com/ma_icon/0/icon_288717_1795752034/256"
   },
+  "com.seblong.idream": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.seblong.idream",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42266041_1794378070/256"
+  },
+  "com.service.android.gov.cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.service.android.gov.cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53322277_1794795104/256"
+  },
+  "com.sf.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sf.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_188277_1796032834/256"
+  },
+  "com.sflep.course": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sflep.course",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42294571_1794978314/256"
+  },
+  "com.sgcc.wsgw.cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sgcc.wsgw.cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52797616_1795680074/256"
+  },
+  "com.shanbay.listen": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shanbay.listen",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10920373_1796281524/256"
+  },
+  "com.shanbay.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shanbay.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10280003_1796444374/256"
+  },
+  "com.shanbay.sentence": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shanbay.sentence",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10409429_1796286744/256"
+  },
+  "com.shark.jizhang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shark.jizhang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52511969_1796013614/256"
+  },
+  "com.shineyue.sjgjj": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shineyue.sjgjj",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52626866_1791460676/256"
+  },
+  "com.shixiseng.activity": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shixiseng.activity",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12214229_1796115374/256"
+  },
   "com.shizhuang.duapp": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.shizhuang.duapp",
     "url": "https://pp.myapp.com/ma_icon/0/icon_12201303_1796182114/256"
+  },
+  "com.shoujiduoduo.ringtone": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shoujiduoduo.ringtone",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_140263_1795052544/256"
+  },
+  "com.shuqi.controller": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.shuqi.controller",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7731_1796261394/256"
+  },
+  "com.sina.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sina.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6894_1795500214/256"
   },
   "com.sina.weibo": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.sina.weibo",
     "url": "https://pp.myapp.com/ma_icon/0/icon_9926_1796263794/256"
   },
+  "com.sina.weibolite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sina.weibolite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12129457_1749553214/256"
+  },
+  "com.sing.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sing.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_31122_1795501344/256"
+  },
+  "com.singularity.tiangong": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.singularity.tiangong",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54319399_1794446401/256"
+  },
+  "com.sinovatech.unicom.ui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sinovatech.unicom.ui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_3722_1794273476/256"
+  },
   "com.smile.gifmaker": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.smile.gifmaker",
     "url": "https://pp.myapp.com/ma_icon/0/icon_2608_1796288886/256"
+  },
+  "com.smzdm.client.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.smzdm.client.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_188690_1796371876/256"
   },
   "com.sohu.inputmethod.sogou": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.sohu.inputmethod.sogou",
     "url": "https://pp.myapp.com/ma_icon/0/icon_6866_1796174454/256"
   },
+  "com.sohu.newsclient": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sohu.newsclient",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6157_1796093534/256"
+  },
+  "com.sohu.sohuvideo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sohu.sohuvideo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6429_1796031844/256"
+  },
+  "com.spdbccc.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.spdbccc.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10957233_1795767124/256"
+  },
+  "com.speedsoftware.rootexplorer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.speedsoftware.rootexplorer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8705_1703670173/256"
+  },
+  "com.ss.android.article.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.article.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42392809_1795656854/256"
+  },
   "com.ss.android.article.news": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.article.news",
     "url": "https://pp.myapp.com/ma_icon/0/icon_213141_1795656964/256"
+  },
+  "com.ss.android.article.video": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.article.video",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42294302_1796182804/256"
+  },
+  "com.ss.android.auto": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.auto",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52478052_1796135236/256"
   },
   "com.ss.android.lark": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.lark",
     "url": "https://pp.myapp.com/ma_icon/0/icon_52738187_1796174974/256"
   },
+  "com.ss.android.merchant": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.merchant",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54054092_1796047474/256"
+  },
   "com.ss.android.ugc.aweme": {
-    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1576137",
-    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20261201/28ghd75x/2026120115310650ver.png"
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.ugc.aweme",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42350811_1796119426/256"
+  },
+  "com.ss.android.ugc.aweme.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.ugc.aweme.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53918993_1796033004/256"
+  },
+  "com.ss.android.ugc.live": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.ugc.live",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42256978_1796033034/256"
+  },
+  "com.ss.android.ugc.livelite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ss.android.ugc.livelite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52695369_1796220204/256"
+  },
+  "com.sspai.sspaiandroid": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.sspai.sspaiandroid",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52685852_1742300451/256"
+  },
+  "com.starbucks.cn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.starbucks.cn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10943958_1796450584/256"
+  },
+  "com.suda.yzune.wakeupschedule": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.suda.yzune.wakeupschedule",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52528981_1796260056/256"
+  },
+  "com.suning.mobile.ebuy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.suning.mobile.ebuy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_609_1796030944/256"
+  },
+  "com.szgx.zgt": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.szgx.zgt",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54158432_1791620076/256"
+  },
+  "com.szjiyun.jsbapp.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.szjiyun.jsbapp.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54569288_1784885439/256"
+  },
+  "com.szzc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.szzc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_125412_1796106634/256"
+  },
+  "com.t3go.passenger": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.t3go.passenger",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53880387_1795414124/256"
+  },
+  "com.tal.kaoyan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tal.kaoyan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10493278_1780509763/256"
+  },
+  "com.taobao.etao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.etao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_2576_1796047354/256"
   },
   "com.taobao.idlefish": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.idlefish",
     "url": "https://pp.myapp.com/ma_icon/0/icon_42335780_1796106484/256"
   },
+  "com.taobao.movie.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.movie.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1271204_1796133784/256"
+  },
+  "com.taobao.qianniu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.qianniu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1160549_1796306764/256"
+  },
   "com.taobao.taobao": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.taobao",
     "url": "https://pp.myapp.com/ma_icon/0/icon_5080_1795827126/256"
+  },
+  "com.taobao.trip": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.taobao.trip",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11188_1795750154/256"
+  },
+  "com.taou.maimai": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.taou.maimai",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10264058_1795759324/256"
+  },
+  "com.tencent.KiHan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.KiHan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11994436_1794449038/256"
+  },
+  "com.tencent.android.qqdownloader": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.android.qqdownloader",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5848_1796114014/256"
+  },
+  "com.tencent.androidqqmail": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.androidqqmail",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1129680_1795419414/256"
+  },
+  "com.tencent.docs": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.docs",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52666442_1794903004/256"
+  },
+  "com.tencent.gamehelper.pg": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.gamehelper.pg",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52640046_1794899594/256"
+  },
+  "com.tencent.gamehelper.smoba": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.gamehelper.smoba",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42287337_1796019454/256"
+  },
+  "com.tencent.hunyuan.app.chat": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.hunyuan.app.chat",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54375103_1796026044/256"
+  },
+  "com.tencent.jkchess": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.jkchess",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54152245_1796229264/256"
+  },
+  "com.tencent.karaoke": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.karaoke",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10966186_1796259764/256"
+  },
+  "com.tencent.letsgo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.letsgo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54326199_1793671376/256"
+  },
+  "com.tencent.lolm": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.lolm",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53934324_1790035406/256"
   },
   "com.tencent.map": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.map",
@@ -159,6 +1839,22 @@
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.mobileqq",
     "url": "https://pp.myapp.com/ma_icon/0/icon_6633_1795611334/256"
   },
+  "com.tencent.mtt": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.mtt",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11384_1796371914/256"
+  },
+  "com.tencent.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5613_1795694764/256"
+  },
+  "com.tencent.portfolio": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.portfolio",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_206354_1795598524/256"
+  },
+  "com.tencent.qqgame.xq": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqgame.xq",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_4504_1790215336/256"
+  },
   "com.tencent.qqlive": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqlive",
     "url": "https://pp.myapp.com/ma_icon/0/icon_3040_1796266144/256"
@@ -167,52 +1863,556 @@
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqmusic",
     "url": "https://pp.myapp.com/ma_icon/0/icon_6259_1796023726/256"
   },
+  "com.tencent.qqpim": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqpim",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_8461_1795167144/256"
+  },
+  "com.tencent.qqpimsecure": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqpimsecure",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5284_1795674684/256"
+  },
+  "com.tencent.qqpinyin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqpinyin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10872_1743559880/256"
+  },
+  "com.tencent.qt.qtl": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qt.qtl",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10415519_1794562874/256"
+  },
+  "com.tencent.qt.sns": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qt.sns",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10709732_1793951577/256"
+  },
   "com.tencent.tim": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tim",
     "url": "https://pp.myapp.com/ma_icon/0/icon_52432331_1748336033/256"
+  },
+  "com.tencent.tmgp.cf": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.cf",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12165022_1795083216/256"
+  },
+  "com.tencent.tmgp.codev": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.codev",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54496059_1795655036/256"
+  },
+  "com.tencent.tmgp.dfm": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.dfm",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54327820_1793840596/256"
+  },
+  "com.tencent.tmgp.dnf": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.dnf",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12250395_1795554216/256"
+  },
+  "com.tencent.tmgp.pubgmhd": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.pubgmhd",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52575843_1794464538/256"
+  },
+  "com.tencent.tmgp.sgame": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.sgame",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12127266_1790125396/256"
+  },
+  "com.tencent.tmgp.speedmobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.speedmobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52488575_1792630996/256"
+  },
+  "com.tencent.tmgp.ttwq": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.ttwq",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12211356_1795146254/256"
+  },
+  "com.tencent.weishi": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.weishi",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10261931_1796192704/256"
+  },
+  "com.tencent.wemeet.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.wemeet.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53960142_1796196334/256"
   },
   "com.tencent.weread": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.weread",
     "url": "https://pp.myapp.com/ma_icon/0/icon_12144239_1790153966/256"
   },
+  "com.tencent.wetype": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.wetype",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54282484_1796112994/256"
+  },
   "com.tencent.wework": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.wework",
     "url": "https://pp.myapp.com/ma_icon/0/icon_42270467_1796384784/256"
+  },
+  "com.tianyancha.skyeye": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tianyancha.skyeye",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42259478_1795759924/256"
+  },
+  "com.ting.mp3.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ting.mp3.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7713_1760669613/256"
+  },
+  "com.tmri.app.main": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tmri.app.main",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42238334_1795924094/256"
+  },
+  "com.tongcheng.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tongcheng.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_4852_1795574704/256"
+  },
+  "com.topstack.kilonotes.pad": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.topstack.kilonotes.pad",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54176200_1794564184/256"
+  },
+  "com.tplink.ipc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tplink.ipc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42394731_1795752304/256"
+  },
+  "com.trainnote.rn": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.trainnote.rn",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53862377_1796445676/256"
+  },
+  "com.tujia.hotel": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tujia.hotel",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10084309_1796370784/256"
+  },
+  "com.tuniu.app.ui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tuniu.app.ui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_7328_1794453128/256"
+  },
+  "com.tvbc.maiduidui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.tvbc.maiduidui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52571199_1795845624/256"
+  },
+  "com.ugreen.pro": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ugreen.pro",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54386980_1796285074/256"
   },
   "com.umetrip.android.msky.app": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.umetrip.android.msky.app",
     "url": "https://pp.myapp.com/ma_icon/0/icon_1288705_1795975394/256"
   },
-  "com.vivo.space": {
-    "sourceUrl": "https://sj.qq.com/appdetail/com.vivo.space",
-    "url": "https://pp.myapp.com/ma_icon/0/icon_12112029_1794994354/256"
+  "com.unionpay": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.unionpay",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10927_1796270904/256"
+  },
+  "com.unnoo.quan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.unnoo.quan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12190750_1796263876/256"
+  },
+  "com.uzero.baimiao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.uzero.baimiao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52575445_1792907207/256"
+  },
+  "com.videogo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.videogo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10401289_1796450656/256"
+  },
+  "com.vmall.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.vmall.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10063518_1795788196/256"
+  },
+  "com.wallstreetcn.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.wallstreetcn.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10325722_1796091696/256"
+  },
+  "com.webank.wemoney": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.webank.wemoney",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12075281_1796366226/256"
+  },
+  "com.wisedu.cpdaily": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=1750879",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20261119/qvu1u95c/202611191550004col4.png"
+  },
+  "com.wm.dmall": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.wm.dmall",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11955752_1792639476/256"
   },
   "com.wondertek.paper": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.wondertek.paper",
     "url": "https://pp.myapp.com/ma_icon/0/icon_10716037_1794300056/256"
   },
+  "com.wta.NewCloudApp.jiuwei80437": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.wta.NewCloudApp.jiuwei80437",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42316803_1758622442/256"
+  },
+  "com.wuba": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.wuba",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6512_1795576574/256"
+  },
+  "com.wuba.zhuanzhuan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.wuba.zhuanzhuan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12170842_1796176314/256"
+  },
+  "com.wudaokou.hippo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.wudaokou.hippo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42263743_1796128926/256"
+  },
+  "com.xiachufang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiachufang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5399_1796407396/256"
+  },
+  "com.xiaoe.client": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaoe.client",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53987000_1795410314/256"
+  },
+  "com.xiaomi.hm.health": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaomi.hm.health",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11044316_1779717789/256"
+  },
+  "com.xiaomi.mico": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaomi.mico",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52646101_1796032954/256"
+  },
+  "com.xiaomi.shop": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaomi.shop",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_288603_1796278026/256"
+  },
+  "com.xiaomi.smarthome": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaomi.smarthome",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11383607_1795759464/256"
+  },
+  "com.xiaomi.youpin": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaomi.youpin",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52448389_1778727172/256"
+  },
+  "com.xiaopeng.mycarinfo": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xiaopeng.mycarinfo",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52672240_1796348676/256"
+  },
+  "com.ximalaya.ting.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ximalaya.ting.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1183129_1796261514/256"
+  },
+  "com.ximalaya.ting.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ximalaya.ting.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53901145_1795569554/256"
+  },
   "com.xingin.xhs": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.xingin.xhs",
     "url": "https://pp.myapp.com/ma_icon/0/icon_10868231_1796174944/256"
+  },
+  "com.xingjiabi.shengsheng": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xingjiabi.shengsheng",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_262973_1795686194/256"
+  },
+  "com.xingye.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xingye.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54330012_1795687446/256"
+  },
+  "com.xs.fm": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xs.fm",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54052988_1796095484/256"
+  },
+  "com.xs.fm.lite": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xs.fm.lite",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54276555_1796039634/256"
+  },
+  "com.xt.retouch": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xt.retouch",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53993540_1796175274/256"
+  },
+  "com.xtc.watch": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xtc.watch",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12103339_1796349904/256"
+  },
+  "com.xtuone.android.syllabus": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xtuone.android.syllabus",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_219745_1793863996/256"
+  },
+  "com.xueqiu.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xueqiu.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_231190_1795423284/256"
+  },
+  "com.xuetangx.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xuetangx.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10686470_1787131909/256"
+  },
+  "com.xuetangx.ykt": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xuetangx.ykt",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54145915_1794214746/256"
   },
   "com.xunlei.downloadprovider": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.xunlei.downloadprovider",
     "url": "https://pp.myapp.com/ma_icon/0/icon_113692_1796349694/256"
   },
+  "com.xunmeng.merchant": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xunmeng.merchant",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52530600_1796277804/256"
+  },
   "com.xunmeng.pinduoduo": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.xunmeng.pinduoduo",
     "url": "https://pp.myapp.com/ma_icon/0/icon_12181027_1796374874/256"
+  },
+  "com.xyhui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.xyhui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10060466_1795827304/256"
+  },
+  "com.yaya.zone": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yaya.zone",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10342559_1796197856/256"
+  },
+  "com.yek.android.kfc.activitys": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yek.android.kfc.activitys",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10045746_1795744834/256"
+  },
+  "com.ygkj.chelaile.standard": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ygkj.chelaile.standard",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10626796_1796350614/256"
+  },
+  "com.yiban.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yiban.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11243479_1794373448/256"
+  },
+  "com.yibasan.lizhifm": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yibasan.lizhifm",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10322901_1780644869/256"
+  },
+  "com.yicai.news": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yicai.news",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10877239_1794831444/256"
+  },
+  "com.yiche.autoeasy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yiche.autoeasy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1106364_1795657834/256"
+  },
+  "com.yinxiang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yinxiang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52798520_1796008786/256"
+  },
+  "com.yipiao": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yipiao",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_255442_1796133824/256"
+  },
+  "com.yitong.mbank.psbc": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yitong.mbank.psbc",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42396811_1796022224/256"
+  },
+  "com.yiwang": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yiwang",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10533_1795589694/256"
+  },
+  "com.yiyou.ga": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yiyou.ga",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11519509_1796179704/256"
+  },
+  "com.ylzinfo.chinahrss": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ylzinfo.chinahrss",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53921702_1772179157/256"
+  },
+  "com.yoloho.dayima": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yoloho.dayima",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5832_1795331755/256"
+  },
+  "com.youdao.dict": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.youdao.dict",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5673_1796197324/256"
+  },
+  "com.youdao.note": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.youdao.note",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_2807_1794993154/256"
+  },
+  "com.youdao.translator": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.youdao.translator",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10088868_1796175186/256"
   },
   "com.youku.phone": {
     "sourceUrl": "https://sj.qq.com/appdetail/com.youku.phone",
     "url": "https://pp.myapp.com/ma_icon/0/icon_10197_1795599164/256"
   },
+  "com.youloft.calendar": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.youloft.calendar",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_5881_1795586494/256"
+  },
+  "com.ysy.ayy": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ysy.ayy",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10578333_1795747334/256"
+  },
+  "com.yuantiku.tutor": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yuantiku.tutor",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12053923_1795511556/256"
+  },
+  "com.yueme.itv": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yueme.itv",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12274322_1793325946/256"
+  },
+  "com.yumc.phsuperapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yumc.phsuperapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52502242_1796284834/256"
+  },
+  "com.yunshang.haile_life": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yunshang.haile_life",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54337099_1796350406/256"
+  },
+  "com.yunzhi.tiyu": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yunzhi.tiyu",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54195390_1796366644/256"
+  },
+  "com.yuque.mobile.android.app": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yuque.mobile.android.app",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54222916_1793856256/256"
+  },
+  "com.yyw.wangpan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.yyw.wangpan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54399974_1796090544/256"
+  },
+  "com.zeekrlife.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zeekrlife.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54162302_1795230684/256"
+  },
+  "com.zenmen.palmchat": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zenmen.palmchat",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52495423_1796262114/256"
+  },
+  "com.zentraedi.zspace": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zentraedi.zspace",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54067175_1793628216/256"
+  },
+  "com.zhaopin.social": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zhaopin.social",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1182515_1796197916/256"
+  },
+  "com.zhihu.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zhihu.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1272392_1796200704/256"
+  },
+  "com.zhihuianxin.xyaxf": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zhihuianxin.xyaxf",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12016121_1788332604/256"
+  },
+  "com.zhipuai.qingyan": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zhipuai.qingyan",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54321899_1796261374/256"
+  },
+  "com.ziroom.ziroomcustomer": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.ziroom.ziroomcustomer",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10947013_1796201294/256"
+  },
+  "com.zjwh.android_wh_physicalfitness": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zjwh.android_wh_physicalfitness",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42272496_1796348594/256"
+  },
+  "com.zmzx.college.search": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zmzx.college.search",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54059755_1796088654/256"
+  },
+  "com.zongheng.reader": {
+    "sourceUrl": "https://sj.qq.com/appdetail/com.zongheng.reader",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_1129886_1796196144/256"
+  },
+  "ctrip.android.view": {
+    "sourceUrl": "https://sj.qq.com/appdetail/ctrip.android.view",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6240_1796278254/256"
+  },
+  "dji.go.v5": {
+    "sourceUrl": "https://sj.qq.com/appdetail/dji.go.v5",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53947990_1793152956/256"
+  },
+  "enfc.metro": {
+    "sourceUrl": "https://sj.qq.com/appdetail/enfc.metro",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52506798_1794621454/256"
+  },
+  "fm.qingting.qtradio": {
+    "sourceUrl": "https://sj.qq.com/appdetail/fm.qingting.qtradio",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_94755_1796267284/256"
+  },
+  "gov.pianzong.androidnga": {
+    "sourceUrl": "https://sj.qq.com/appdetail/gov.pianzong.androidnga",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_194590_1792206166/256"
+  },
+  "gz.lifesense.weidong": {
+    "sourceUrl": "https://sj.qq.com/appdetail/gz.lifesense.weidong",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12203290_1787222649/256"
+  },
+  "im.weshine.keyboard": {
+    "sourceUrl": "https://sj.qq.com/appdetail/im.weshine.keyboard",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52702718_1795154814/256"
+  },
+  "io.dushu.fandengreader": {
+    "sourceUrl": "https://sj.qq.com/appdetail/io.dushu.fandengreader",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12095392_1795663124/256"
+  },
+  "io.moreless.tide": {
+    "sourceUrl": "https://sj.qq.com/appdetail/io.moreless.tide",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52401328_1795849144/256"
+  },
+  "llbt.ccb.lnga": {
+    "sourceUrl": "https://sj.qq.com/appdetail/llbt.ccb.lnga",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_53935281_1794818284/256"
+  },
+  "mark.via": {
+    "sourceUrl": "https://sj.qq.com/appdetail/mark.via",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_12008574_1795592733/256"
+  },
+  "me.chunyu.ChunyuDoctor": {
+    "sourceUrl": "https://sj.qq.com/appdetail/me.chunyu.ChunyuDoctor",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6034_1796093454/256"
+  },
   "me.ele": {
     "sourceUrl": "https://sj.qq.com/appdetail/me.ele",
     "url": "https://pp.myapp.com/ma_icon/0/icon_1029694_1796175846/256"
   },
+  "me.yidui": {
+    "sourceUrl": "https://sj.qq.com/appdetail/me.yidui",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52488728_1795685134/256"
+  },
+  "mobi.w3studio.apps.android.shsmy.phone": {
+    "sourceUrl": "https://sj.qq.com/appdetail/mobi.w3studio.apps.android.shsmy.phone",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10389759_1794319430/256"
+  },
+  "net.csdn.csdnplus": {
+    "sourceUrl": "https://sj.qq.com/appdetail/net.csdn.csdnplus",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_11998967_1795852034/256"
+  },
+  "net.evecom.android.mztapp": {
+    "sourceUrl": "https://sj.qq.com/appdetail/net.evecom.android.mztapp",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52562942_1794628834/256"
+  },
+  "net.huanci.hsj": {
+    "sourceUrl": "https://sj.qq.com/appdetail/net.huanci.hsj",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52607345_1790066786/256"
+  },
+  "net.huanci.hsjpro": {
+    "sourceUrl": "https://sj.qq.com/appdetail/net.huanci.hsjpro",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54173148_1796350084/256"
+  },
+  "net.xinhuamm.mainclient": {
+    "sourceUrl": "https://sj.qq.com/appdetail/net.xinhuamm.mainclient",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10634236_1795674796/256"
+  },
+  "net.xmind.doughnut": {
+    "sourceUrl": "https://sj.qq.com/appdetail/net.xmind.doughnut",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_52708446_1794452028/256"
+  },
+  "nutstore.android": {
+    "sourceUrl": "https://sj.qq.com/appdetail/nutstore.android",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_93353_1795581784/256"
+  },
+  "org.pigai.allround": {
+    "sourceUrl": "https://sj.qq.com/appdetail/org.pigai.allround",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42365326_1745420510/256"
+  },
+  "photo.editor.polarr": {
+    "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=352010",
+    "url": "https://imgwsdl.vivo.com.cn/appstore/developer/icon/20260203/hjny66dd/202602031502022slm4.png"
+  },
+  "tuoyan.com.xinghuo_daying": {
+    "sourceUrl": "https://sj.qq.com/appdetail/tuoyan.com.xinghuo_daying",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_42298248_1795600914/256"
+  },
+  "tv.acfundanmaku.video": {
+    "sourceUrl": "https://sj.qq.com/appdetail/tv.acfundanmaku.video",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_10173677_1794893254/256"
+  },
   "tv.danmaku.bili": {
     "sourceUrl": "https://sj.qq.com/appdetail/tv.danmaku.bili",
     "url": "https://pp.myapp.com/ma_icon/0/icon_73622_1796282434/256"
+  },
+  "tv.pps.mobile": {
+    "sourceUrl": "https://sj.qq.com/appdetail/tv.pps.mobile",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_119577_1792809656/256"
+  },
+  "vz.com": {
+    "sourceUrl": "https://sj.qq.com/appdetail/vz.com",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_6451_1795677264/256"
+  },
+  "youqu.android.todesk": {
+    "sourceUrl": "https://sj.qq.com/appdetail/youqu.android.todesk",
+    "url": "https://pp.myapp.com/ma_icon/0/icon_54118929_1795791814/256"
   }
 }

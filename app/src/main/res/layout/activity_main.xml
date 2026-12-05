@@ -4,7 +4,7 @@
     android:clipChildren="false" android:clipToPadding="false"
     android:background="?attr/colorSurface">
 <ImageView android:id="@+id/back_preview" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:visibility="gone" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+    android:visibility="gone" android:scaleType="matrix" android:importantForAccessibility="no"/>
 <View android:id="@+id/back_scrim" android:layout_width="match_parent" android:layout_height="match_parent"
     android:visibility="gone" android:background="#FF000000" android:alpha="0" android:importantForAccessibility="no"/>
 <LinearLayout android:id="@+id/browse_layer" android:layout_width="match_parent"

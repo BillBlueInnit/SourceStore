@@ -23,11 +23,59 @@ final class RootFiles {
 
     @FunctionalInterface interface RootReader<T> { T read(InputStream stream) throws Exception; }
 
+    private static volatile Boolean rootAvailable;
+
+    static boolean hasRoot() {
+        Boolean cached = rootAvailable;
+        if (cached != null) return cached;
+        try {
+            Process p = new ProcessBuilder("su", "-c", "/system/bin/id -u")
+                    .redirectErrorStream(true).start();
+            p.getOutputStream().close();
+            boolean finished = p.waitFor(5, TimeUnit.SECONDS);
+            if (!finished) {
+                p.destroyForcibly();
+                rootAvailable = false;
+                return false;
+            }
+            var buf = new ByteArrayOutputStream();
+            byte[] tmp = new byte[256];
+            try (InputStream in = p.getInputStream()) {
+                for (int n; (n = in.read(tmp)) != -1;) buf.write(tmp, 0, n);
+            }
+            String out = new String(buf.toByteArray(), StandardCharsets.UTF_8).trim();
+            boolean ok = p.exitValue() == 0 && "0".equals(out);
+            rootAvailable = ok;
+            return ok;
+        } catch (Exception ignored) {
+            rootAvailable = false;
+            return false;
+        }
+    }
+
+    static void clearRootCache() { rootAvailable = null; }
+
+    static String uninstallPackage(String packageName, boolean systemApp, Network.Transfer transfer) throws Exception {
+        if (!Catalog.packageName(packageName)) throw new IOException("包名无效");
+        String cmd = systemApp
+                ? "/system/bin/pm uninstall --user 0 " + quote(packageName)
+                : "/system/bin/pm uninstall " + quote(packageName);
+        String out = run(cmd, transfer, 30, stream -> {
+            var buf = new ByteArrayOutputStream();
+            Network.copy(stream, buf, 4_096, transfer, -1);
+            return new String(buf.toByteArray(), StandardCharsets.UTF_8).trim();
+        });
+        if (!out.contains("Success")) {
+            throw new IOException(out.isEmpty() ? "Root 卸载失败" : out);
+        }
+        return out;
+    }
+
     static Scan scan(String directory, Network.Transfer transfer) throws Exception {
         directory = directory.replaceAll("/+$", "");
         if (!(directory.equals("/sdcard") || directory.startsWith("/sdcard/") || isStorage(directory)) || directory.length() > 1_024
                 || !safePath(directory)) {
-            throw new IOException("请输入共享存储中的绝对目录，如 /sdcard/Download");
+            throw new IOException("请输入共享存储中的绝对目录，如 /sdcard");
         }
         String canonical = run("/system/bin/readlink -f " + quote(directory), transfer, 20, stream -> {
             var output = new ByteArrayOutputStream();
@@ -36,8 +84,8 @@ final class RootFiles {
         });
         if (!isStorage(canonical) || !safePath(canonical)) throw new IOException("该路径不在共享存储内");
         String find = "/system/bin/find " + quote(canonical)
-                + " -maxdepth 12 -type f \\( -iname '*.apk' -o -iname '*.apks' -o -iname '*.xapk' -o -iname '*.apkm' \\) -print0";
-        return run(find, transfer, 25, stream -> {
+                + " -maxdepth 10 -type f \\( -iname '*.apk' -o -iname '*.apks' -o -iname '*.xapk' -o -iname '*.apkm' \\) -print0";
+        return run(find, transfer, 60, stream -> {
             var entries = new ArrayList<FileEntry>();
             var path = new ByteArrayOutputStream();
             int count = 0;

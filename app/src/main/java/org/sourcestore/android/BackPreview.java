@@ -2,6 +2,7 @@ package org.sourcestore.android;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Outline;
 import android.util.LruCache;
 import android.view.View;
@@ -10,22 +11,31 @@ import android.widget.ImageView;
 
 import androidx.activity.BackEventCompat;
 
-/** Material Design 3 native-style predictive back preview for in-app navigation. */
+/**
+ * Handles both Material Design 3 predictive back (with exact device-matched corners)
+ * and directional layered push/pop page transitions so navigation always has clear spatial continuity.
+ */
 final class BackPreview {
     private static final long CANCEL_MS = 200;
-    private static final long COMMIT_MS = 180;
+    private static final long COMMIT_MS = 190;
+    private static final long PUSH_MS = 280;
+    private static final long POP_MS = 230;
+
     private final ImageView behind;
     private final View scrim;
     private final View current;
     private final float density;
-    private final LruCache<String, Bitmap> screens = new LruCache<>(24 * 1024 * 1024) {
+    private final LruCache<String, Bitmap> screens = new LruCache<>(28 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap image) { return image.getAllocationByteCount(); }
     };
+
     private boolean active;
-    private boolean committing;
-    private float direction;
+    private boolean transitioning;
+    private Runnable pendingEndAction;
+    private float direction = 1f;
     private float initialTouchY;
     private float cornerRadius;
+    private float startRadius;
     private float targetRadius;
 
     private final ViewOutlineProvider roundedOutline = new ViewOutlineProvider() {
@@ -38,15 +48,26 @@ final class BackPreview {
         this.behind = behind;
         this.scrim = scrim;
         this.current = current;
-        density = current.getResources().getDisplayMetrics().density;
+        this.density = current.getResources().getDisplayMetrics().density;
+        this.behind.setScaleType(ImageView.ScaleType.MATRIX);
     }
 
     boolean isActive() { return active; }
+    boolean isTransitioning() { return transitioning; }
+
+    /** Completes any in-flight commit/pop/push transition cleanly before starting a new navigation action. */
+    void flushPending() {
+        Runnable action = pendingEndAction;
+        pendingEndAction = null;
+        clear();
+        if (action != null) action.run();
+    }
 
     void remember(String key) {
+        if (transitioning) flushPending();
         int width = current.getWidth(), height = current.getHeight();
         if (width <= 0 || height <= 0) return;
-        float scale = Math.min(1f, Math.min(1080f / width, 2200f / height));
+        float scale = Math.min(1f, Math.min(1080f / width, 2400f / height));
         int bmpW = Math.max(1, Math.round(width * scale));
         int bmpH = Math.max(1, Math.round(height * scale));
         Bitmap image = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
@@ -60,18 +81,102 @@ final class BackPreview {
         }
     }
 
+    private void showBehindBitmap(Bitmap bitmap) {
+        if (bitmap == null || bitmap.isRecycled()) {
+            behind.setImageDrawable(null);
+            behind.setVisibility(View.GONE);
+            return;
+        }
+        behind.setImageBitmap(bitmap);
+        int viewW = behind.getWidth() > 0 ? behind.getWidth() : current.getWidth();
+        if (viewW > 0 && bitmap.getWidth() > 0) {
+            float sx = (float) viewW / bitmap.getWidth();
+            Matrix matrix = new Matrix();
+            matrix.setScale(sx, sx);
+            behind.setImageMatrix(matrix);
+        }
+        behind.setVisibility(View.VISIBLE);
+    }
+
+    /** Plays a spatial forward push: previous page glides slightly left behind a soft scrim while new page enters from right. */
+    void animatePush(String previousKey) {
+        flushPending();
+        Bitmap previous = screens.get(previousKey);
+        if (previous == null || current.getWidth() <= 0) return;
+        int rtl = current.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
+        transitioning = true;
+
+        showBehindBitmap(previous);
+        behind.setAlpha(1f);
+        behind.setScaleX(1f);
+        behind.setScaleY(1f);
+        behind.setTranslationX(0f);
+
+        scrim.setVisibility(View.VISIBLE);
+        scrim.setAlpha(0f);
+
+        float enterDist = Math.min(current.getWidth() * 0.24f, 110f * density);
+        current.setAlpha(0.15f);
+        current.setTranslationX(enterDist * rtl);
+        current.setTranslationZ(8f * density);
+
+        behind.animate().translationX(-28f * density * rtl).scaleX(0.97f).scaleY(0.97f)
+                .setDuration(PUSH_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+        scrim.animate().alpha(0.16f).setDuration(PUSH_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+        current.animate().alpha(1f).translationX(0f).translationZ(0f)
+                .setDuration(PUSH_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE)
+                .withEndAction(this::clear).start();
+    }
+
+    /** Plays a spatial reverse pop (e.g. tapping toolbar Back arrow): outgoing page exits right while destination glides in from left. */
+    void animatePop(String destinationKey, Runnable swapToDestination) {
+        flushPending();
+        Bitmap dest = screens.get(destinationKey);
+        if (dest == null || current.getWidth() <= 0) {
+            swapToDestination.run();
+            return;
+        }
+        int rtl = current.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
+        transitioning = true;
+        pendingEndAction = swapToDestination;
+
+        showBehindBitmap(dest);
+        behind.setAlpha(1f);
+        behind.setScaleX(0.97f);
+        behind.setScaleY(0.97f);
+        behind.setTranslationX(-28f * density * rtl);
+
+        scrim.setVisibility(View.VISIBLE);
+        scrim.setAlpha(0.16f);
+
+        float exitDist = Math.min(current.getWidth() * 0.28f, 128f * density);
+        current.setTranslationZ(8f * density);
+
+        behind.animate().translationX(0f).scaleX(1f).scaleY(1f)
+                .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+        scrim.animate().alpha(0f).setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+        current.animate().alpha(0f).translationX(exitDist * rtl).translationZ(0f)
+                .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE)
+                .withEndAction(() -> {
+                    Runnable action = pendingEndAction;
+                    pendingEndAction = null;
+                    if (action != null) action.run();
+                    clear();
+                }).start();
+    }
+
     void start(String destination, BackEventCompat event) {
-        clear();
+        flushPending();
         Bitmap previous = screens.get(destination);
         active = true;
-        committing = false;
+        transitioning = false;
         direction = event.getSwipeEdge() == BackEventCompat.EDGE_RIGHT ? -1f : 1f;
         initialTouchY = event.getTouchY();
-        cornerRadius = 0f;
-        targetRadius = Motion.displayCornerRadius(current, Motion.BACK_CORNER_DP * density);
+        startRadius = Motion.backStartRadiusPx(current);
+        targetRadius = Motion.backTargetRadiusPx(current, density);
+        cornerRadius = startRadius;
 
-        behind.setImageBitmap(previous);
-        behind.setVisibility(previous == null ? View.GONE : View.VISIBLE);
+        showBehindBitmap(previous);
         behind.setAlpha(1f);
         behind.setScaleX(Motion.BEHIND_START_SCALE);
         behind.setScaleY(Motion.BEHIND_START_SCALE);
@@ -83,10 +188,11 @@ final class BackPreview {
         current.setOutlineProvider(roundedOutline);
         current.setClipToOutline(true);
         current.setTranslationZ(0f);
+        current.invalidateOutline();
     }
 
     void progress(BackEventCompat event) {
-        if (!active || committing) return;
+        if (!active || transitioning) return;
         float p = Motion.progress(event.getProgress());
         float scale = 1f - (1f - Motion.MIN_BACK_SCALE) * p;
         current.setScaleX(scale);
@@ -94,7 +200,7 @@ final class BackPreview {
         current.setTranslationX(Motion.horizontalShift(current, direction, density, p));
         current.setTranslationY(Motion.verticalShift(current, event.getTouchY() - initialTouchY, density, p));
         current.setTranslationZ(Motion.BACK_ELEVATION_DP * density * p);
-        cornerRadius = targetRadius * p;
+        cornerRadius = startRadius + (targetRadius - startRadius) * p;
         current.invalidateOutline();
 
         if (behind.getVisibility() == View.VISIBLE) {
@@ -107,28 +213,33 @@ final class BackPreview {
     }
 
     void commit(Runnable swapToDestination) {
-        if (!active || committing) {
-            clear();
+        if (!active || transitioning) {
+            flushPending();
             swapToDestination.run();
             return;
         }
-        committing = true;
+        transitioning = true;
         active = false;
+        pendingEndAction = swapToDestination;
+
         behind.animate().scaleX(1f).scaleY(1f).translationX(0f)
                 .setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
         scrim.animate().alpha(0f).setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-        current.animate().alpha(0f).scaleX(0.85f).scaleY(0.85f)
-                .translationXBy(20f * density * direction)
+        current.animate().alpha(0f).scaleX(0.86f).scaleY(0.86f)
+                .translationXBy(28f * density * direction)
                 .setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_ACCELERATE)
                 .withEndAction(() -> {
-                    swapToDestination.run();
+                    Runnable action = pendingEndAction;
+                    pendingEndAction = null;
+                    if (action != null) action.run();
                     clear();
                 }).start();
     }
 
     void cancel() {
-        if (!active || committing) return;
+        if (!active || transitioning) return;
         active = false;
+        transitioning = true;
         behind.animate().scaleX(Motion.BEHIND_START_SCALE).scaleY(Motion.BEHIND_START_SCALE)
                 .translationX(-Motion.BEHIND_PARALLAX_DP * density * direction)
                 .setDuration(CANCEL_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
@@ -141,7 +252,8 @@ final class BackPreview {
 
     void clear() {
         active = false;
-        committing = false;
+        transitioning = false;
+        pendingEndAction = null;
         cornerRadius = 0f;
         current.animate().cancel();
         current.setAlpha(1f);

@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    name: Test & Build APK
+    name: Test & Build Signed Release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,10 +34,27 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Run Unit Tests & Assemble Debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug --parallel --build-cache --no-daemon
+      - name: Configure Release Signing Keystore
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "mode=release-secret" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=fallback-debug-key" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Prepare Release Artifact & SHA-256
+      - name: Run Unit Tests & Assemble Signed Release APK
+        env:
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew testDebugUnitTest assembleRelease --parallel --build-cache --no-daemon
+
+      - name: Verify APK Signature & Prepare Release Artifact
         id: artifact
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -45,18 +62,21 @@ jobs:
             VERSION="$(grep -oE "versionName '[^']+'" app/build.gradle | head -n1 | cut -d"'" -f2)"
           fi
           mkdir -p release
-          APK_NAME="SourceStore-${VERSION}-debug.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "release/${APK_NAME}"
+          APK_NAME="SourceStore-${VERSION}-release.apk"
+          cp app/build/outputs/apk/release/app-release.apk "release/${APK_NAME}"
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n1)"
+          CERT_SHA256="$("$APKSIGNER" verify --print-certs "release/${APK_NAME}" | grep -m1 'SHA-256 digest:' | awk '{print $NF}')"
           SHA256="$(sha256sum "release/${APK_NAME}" | awk '{print $1}')"
           echo "${SHA256}  ${APK_NAME}" > "release/${APK_NAME}.sha256"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "cert_sha256=${CERT_SHA256}" >> "$GITHUB_OUTPUT"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SourceStore-${{ steps.artifact.outputs.version }}
+          name: SourceStore-${{ steps.artifact.outputs.version }}-release
           path: |
             release/${{ steps.artifact.outputs.apk_name }}
             release/${{ steps.artifact.outputs.apk_name }}.sha256
@@ -71,15 +91,21 @@ jobs:
             ## SourceStore ${{ github.ref_name }}
 
             ### 本次更新
-            - **应用宝优先来源**：新增应用宝（`tencent`）分发渠道与元数据/图标解析，内置目录优先使用应用宝并辅以 vivo 应用商店与官方直链，完整 APK 经 Android SDK `apksigner` / `aapt2` 验签。
-            - **全新莫兰迪矢量图标与统一圆角**：重绘莫兰迪灰绿与亚麻暖白配色矢量自适应图标（含 Android 13+ 单色主题层），全应用图标统一为 25% 比例圆角。
-            - **Material Design 3 原生返回预览与动效**：重构预测性返回预览（90% 缩放、28dp 圆角卡片、真实阴影、8dp 边缘留白、手势纵轴跟随与暗化遮罩）及 Emphasized 页面/详情过渡动效。
-            - **非阻塞下载体验**：支持底部可折叠下载状态栏、点击查看下载任务与即时取消（后台异步清理暂存）。
-            - **界面与文案修订**：优化应用列表副标题、详情页卡片排版以及应用内和仓库文档文本。
+            - **606 款内置应用 + GitHub 实时同步与本地兜底**：同步 `China-Obtainium-Apps` 全部 606 款已验证应用（591 款应用宝优先、16 个全部分类与 604 个图标索引），支持联网自动从 GitHub 实时更新，断网或无法连接 GitHub 时自动回退本地兜底目录。
+            - **拼音 / 首字母搜索**：支持中文全拼、拼音首字母缩写（如 `wx`、`zfb`、`blbl`）、应用名、包名与开发者名称智能匹配排序。
+            - **莫兰迪简约简笔画图标**：重绘非字母「S」的莫兰迪极简线条简笔画应用图标（含 Android 13+ 单色主题层），全应用图标统一 25% 比例圆角。
+            - **多任务并发下载**：支持同时下载、验签多个应用，底部可折叠状态栏与独立下载任务页实时联动显示各任务进度与独立操作。
+            - **Google Play 风格应用详情页与截图画廊**：新增横向应用截图预览（点击全屏放大）与应用简介展示；已安装应用直接显示「卸载」与「更新 / 打开」按钮，并支持在详情页实时刷新状态。
+            - **已安装应用筛选与卸载、Root 系统应用卸载强提醒、安装记录删除**：支持「用户应用 / 系统应用 / 全部」筛选与卸载；具备 Root 权限时支持卸载系统应用且每次强制弹出风险提醒；安装记录支持单条删除与一键清空。
+            - **整分区 `/sdcard` 安装包扫描**：支持授予所有文件访问权限（或 Root 权限）直接扫描整个 `/sdcard` 存储分区中的 APK / APKS / XAPK / APKM。
+            - **Android Pad 大屏适配**：`sw600dp` 以上设备自动切换左侧 `NavigationRail` 导航栏、多列应用/分类网格与居中详情宽度。
+            - **“从哪来到哪去”原生动效与设备圆角对齐**：应用详情页采用锚定来源卡片边界的容器展开/收起过渡；页面推入/返回改为双层空间滑动；预测性返回卡片圆角严格对齐设备物理屏幕圆角并修复并发导航逻辑缺陷。
+            - **签名 Release 安装包**：启用 `assembleRelease` 正式签名与 `apksigner` 自动验签。
 
             ### 校验信息
             - **APK**：`${{ steps.artifact.outputs.apk_name }}`
-            - **SHA-256**：`${{ steps.artifact.outputs.sha256 }}`
+            - **APK SHA-256**：`${{ steps.artifact.outputs.sha256 }}`
+            - **签名证书 SHA-256**：`${{ steps.artifact.outputs.cert_sha256 }}`
           files: |
             release/${{ steps.artifact.outputs.apk_name }}
             release/${{ steps.artifact.outputs.apk_name }}.sha256

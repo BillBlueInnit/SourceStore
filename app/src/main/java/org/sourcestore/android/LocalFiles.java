@@ -1,10 +1,15 @@
 package org.sourcestore.android;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
+
+import androidx.core.content.ContextCompat;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -27,6 +32,73 @@ final class LocalFiles {
     private static final Set<String> EXTENSIONS = Set.of("apk", "apks", "xapk", "apkm");
     record Document(Uri uri, String name) {}
     record Scan(List<Document> files, boolean truncated) {}
+    record StorageFile(File file, String relativePath, String name, long sizeBytes) {}
+    record StorageScan(List<StorageFile> files, boolean truncated) {}
+
+    static boolean hasAllFilesAccess(Context context) {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static StorageScan scanExternalStorage(Network.Transfer transfer) throws IOException {
+        File root = Environment.getExternalStorageDirectory();
+        if (root == null || !root.isDirectory()) throw new IOException("无法访问共享存储分区 /sdcard");
+        String rootPath = root.getAbsolutePath();
+        var results = new ArrayList<StorageFile>();
+        var queue = new ArrayDeque<File>();
+        var depths = new ArrayDeque<Integer>();
+        queue.add(root);
+        depths.add(0);
+        int visited = 0;
+        boolean truncated = false;
+        while (!queue.isEmpty()) {
+            transfer.ensureActive();
+            File dir = queue.remove();
+            int depth = depths.remove();
+            File[] children = dir.listFiles();
+            if (children == null) continue;
+            for (File child : children) {
+                transfer.ensureActive();
+                if (++visited > 60_000) {
+                    truncated = true;
+                    break;
+                }
+                String name = child.getName();
+                if (child.isDirectory()) {
+                    if (depth >= 8) continue;
+                    // Skip thumbnails / unreadable system cache directories to keep full /sdcard scan fast.
+                    if (name.equals(".thumbnails") || (depth == 1 && dir.getName().equals("Android")
+                            && (name.equals("obb") || name.equals("data")))) continue;
+                    queue.add(child);
+                    depths.add(depth + 1);
+                } else if (child.isFile() && EXTENSIONS.contains(extension(name))) {
+                    if (results.size() >= 3_000) {
+                        truncated = true;
+                        break;
+                    }
+                    String abs = child.getAbsolutePath();
+                    String rel = abs.startsWith(rootPath + "/") ? "/sdcard/" + abs.substring(rootPath.length() + 1) : abs;
+                    results.add(new StorageFile(child, rel, name, child.length()));
+                }
+            }
+            if (truncated) break;
+        }
+        results.sort(Comparator.comparing(StorageFile::name, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(StorageFile::relativePath));
+        return new StorageScan(List.copyOf(results), truncated);
+    }
+
+    static Apks.Prepared prepareFile(Context context, File file, Network.Transfer transfer) throws Exception {
+        if (file == null || !file.isFile()) throw new IOException("安装包文件不存在或不可读取");
+        String ext = extension(file.getName());
+        if (!EXTENSIONS.contains(ext)) throw new IOException("不支持此安装包格式");
+        return prepareStream(context, ext, transfer, out -> {
+            try (var input = Files.newInputStream(file.toPath())) {
+                Network.copy(input, out, ext.equals("apk") ? Network.MAX_APK : ZipGuard.MAX_EXPANDED, transfer, file.length());
+            }
+        });
+    }
 
     static String name(Context context, Uri uri) {
         try (var cursor = context.getContentResolver().query(uri,

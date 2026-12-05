@@ -55,6 +55,12 @@ final class Obtainium {
                         pins.add(pin.getAsString());
                     }
                     pins = new ArrayList<>(Signatures.normalize(pins));
+                } else if (config.has("allowedSigningCertHashes") && config.get("allowedSigningCertHashes").isJsonPrimitive()
+                        && config.get("allowedSigningCertHashes").getAsJsonPrimitive().isString()) {
+                    String rawHashes = config.get("allowedSigningCertHashes").getAsString().trim();
+                    if (!rawHashes.isEmpty()) {
+                        pins = new ArrayList<>(Signatures.normalize(List.of(rawHashes.split("[\\s,，;；]+"))));
+                    }
                 }
                 Catalog.App existing = seen.get(id);
                 if (existing != null) {
@@ -71,7 +77,8 @@ final class Obtainium {
                 if (trackOnly) warnings.add(id + " · 仅跟踪");
                 else if (!app.trusted()) warnings.add(id + " · 导出缺少渠道指纹，安装前需手动核对并填写");
                 var ignored = new TreeSet<>(config.keySet());
-                ignored.removeAll(List.of("trackOnly", "disabled", "includePrereleases", "allowInsecure"));
+                ignored.removeAll(List.of("trackOnly", "disabled", "includePrereleases", "allowInsecure",
+                        "allowedSigningCertHashes", "refreshBeforeDownload"));
                 JsonObject declared = config;
                 ignored.removeIf(key -> !meaningful(declared.get(key)));
                 if (!ignored.isEmpty()) warnings.add(id + " · 未应用设置 " + String.join("、", ignored));
@@ -129,6 +136,16 @@ final class Obtainium {
         return Catalog.string(object, key);
     }
 
+    private static final Map<String, String> CATEGORY_IDS = Map.ofEntries(
+            Map.entry("社交通讯", "social"), Map.entry("购物与支付", "shopping"),
+            Map.entry("视频", "video"), Map.entry("音乐", "music"),
+            Map.entry("地图与出行", "travel"), Map.entry("浏览器与工具", "tools"),
+            Map.entry("新闻与阅读", "news"), Map.entry("系统与智能设备", "system"),
+            Map.entry("金融银行", "finance"), Map.entry("办公效率", "productivity"),
+            Map.entry("生活服务", "lifestyle"), Map.entry("学习教育", "education"),
+            Map.entry("健康医疗", "health"), Map.entry("拍摄与设计", "photo"),
+            Map.entry("政务民生", "gov"), Map.entry("游戏与社区", "games"));
+
     private static String category(JsonObject object) {
         JsonElement categories = object.get("categories");
         if (categories != null && categories.isJsonArray() && categories.getAsJsonArray().size() > 0) {
@@ -136,7 +153,7 @@ final class Obtainium {
             if (first.isJsonPrimitive() && first.getAsJsonPrimitive().isString()) {
                 String category = first.getAsString().trim();
                 if (!category.isEmpty() && category.length() <= 80 && category.chars().noneMatch(Character::isISOControl)) {
-                    return category;
+                    return CATEGORY_IDS.getOrDefault(category, category);
                 }
             }
         }

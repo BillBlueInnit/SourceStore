@@ -1,6 +1,26 @@
 # SourceStore 交付与验收报告
 
-交付日期为 **2026-12-04**。项目位于工作区的 **SourceStore/**，可以作为独立项目在 Android Studio 中直接打开。
+交付日期为 **2026-12-05**。项目位于工作区的 **SourceStore/**，可以作为独立项目在 Android Studio 中直接打开。
+
+## 0.5.0 极简简笔画图标、并发多任务下载、606 款目录与 GitHub 实时同步、拼音搜索、平板适配及签名发布
+
+[本地签名发布版 APK](../dist/SourceStore-0.5.0-release.apk) 为 **0.5.0（7）**。执行 `.\gradlew.bat testDebugUnitTest assembleRelease lintDebug --offline`，全部单元测试通过，Lint 0 错误，SDK `apksigner verify` 验签通过。
+
+- APK SHA-256：`a038bbf012604a7289f10dd4b5653e50efff94b7265daf64b0cc8cef231f65c1`
+- Release 签名证书 SHA-256：`408bb529da2e0515d58197399d5e184e2722f7cbf66176bdaed7acb3fb246716`
+
+| 验收项 | 实际结果 |
+| --- | --- |
+| 极简简笔画图标 | 重绘为莫兰迪灰绿底色（`#8FA396`）上的三笔等宽简笔画提袋与居中下载来源箭头纯矢量自适应图标（非字母「S」），同步提供 Android 13+ 单色层，在首页顶栏、桌面图标与已安装应用列表实测清晰锐利 |
+| 606 款目录与 GitHub 实时同步 | 从 `China-Obtainium-Apps` 同步全部 **606 款**已验证应用（591 款应用宝、13 款 vivo 应用商店、1 款厂商直链、1 款 vivo 官网）与 604 个缩略图索引作为本地离线兜底；客户端运行时自动从 GitHub `China-Obtainium-Apps/main/apps.json` 实时拉取并覆盖缓存，API 36 模拟器实测冷启动本地兜底显示「本地内置目录 · 606 款」，联网后自动更新为「GitHub 实时同步 · 606 款」 |
+| 拼音与首字母搜索 | 新增 `Pinyin.java` 全拼与首字母索引（API 29+ 使用 `android.icu.text.Transliterator`，API 26–28 与 JVM 提供 GBK 首字母回退），支持相关度排序；模拟器实测输入 `zfb` 首位精确命中「支付宝」 |
+| 并发多任务下载 | 重构 `DownloadTasks.java` 为 4 线程并发任务管理器，支持同时下载与验签多款应用；模拟器实测同时点击「微信」与「哔哩哔哩」安装，两张卡片独立展示实时进度（如 `18%` / `3%`），底部可折叠条与独立「下载任务」页支持单独安装、取消或一键清空 |
+| 应用详情截图与 Play 风格操作栏 | 新增 `Sources.preview()` 实时拉取应用宝 / vivo 横向截图与简介卡片，点击截图支持全屏缩放预览；已安装应用采用 Google Play 风格双按钮栏（`卸载` + `更新` / `打开`），并在返回页面时原地刷新安装状态 |
+| 已安装筛选、卸载与 Root 警告 | 已安装应用页新增「用户应用 / 系统应用 / 全部」筛选胶囊（模拟器实测 `用户应用 (1)`、`系统应用 (248)`、`全部 (249)`）；用户应用支持系统卸载，Root 环境下允许 `pm uninstall --user 0` 卸载系统应用且每次均强制弹出高风险二次确认框 |
+| 整卡 `/sdcard` 扫描与记录删除 | 扫描安装包支持申请「所有文件访问权限（`MANAGE_EXTERNAL_STORAGE`）」或 Root 权限直接扫描整个 `/sdcard` 分区；安装记录页支持逐条删除及一键清空全部历史记录 |
+| 动效修复与设备圆角统一 | 重构 `DetailMotion.java` 实现基于点击卡片/列表项坐标的容器展开与收起动画；重构 `BackPreview.java` 与 `Motion.java`，通过 API 31+ `WindowInsets.getRoundedCorner()` 自动对齐真机物理屏幕圆角，修复重入动画与软键盘缩放变形问题 |
+| Android Pad 适配 | 新增 `layout-sw600dp/activity_main.xml` 左侧 `NavigationRailView`，配合多列 `GridLayoutManager`（宽屏 3 列应用网格）与居中限宽详情页；模拟器 2400×1600 @ 320dpi 平板模式实测导航栏、精选卡片、分类胶囊与 3 列网格排版工整 |
+| Release 签名与高速 CI | `app/build.gradle` 与 `.github/workflows/ci-release.yml` 支持读取 GitHub Secrets（或本地 `.local/release.jks`）签名构建 `assembleRelease`，并由 `apksigner` 验签后自动随 `v*` 标签发布 GitHub Release 与 SHA-256 校验文件 |
 
 ## 0.4.0 应用宝优先、原生返回预览、简约图标与高速 CI
 

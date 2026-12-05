@@ -6,31 +6,35 @@ import android.os.Looper;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Owns manual downloads independently of the screen displaying them. */
+/** Manages multiple concurrent manual app downloads independently of UI lifecycle. */
 final class DownloadTasks {
     enum Phase { TRANSFERRING, VERIFYING, READY, CHECKED, INSTALLING, FAILED }
 
     record State(Catalog.App app, boolean install, Phase phase, String summary, int progress) {
         boolean running() { return phase == Phase.TRANSFERRING || phase == Phase.VERIFYING; }
-        boolean canStartAnother() { return phase == Phase.FAILED || phase == Phase.CHECKED; }
+        boolean canRestart() { return phase == Phase.FAILED || phase == Phase.CHECKED; }
     }
 
     private final StoreRepository store;
     private final File staging;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newFixedThreadPool(4);
-    private Task current;
+    private final ExecutorService workers = Executors.newFixedThreadPool(4);
+    private final ExecutorService cleanup = Executors.newSingleThreadExecutor();
+    private final LinkedHashMap<String, Task> tasks = new LinkedHashMap<>();
     private Runnable listener;
 
     DownloadTasks(Context application) {
         store = new StoreRepository(application);
         File base = new File(application.getCacheDir(), "manual-downloads");
         staging = new File(base, java.util.UUID.randomUUID().toString());
-        worker.execute(() -> {
+        cleanup.execute(() -> {
             File[] previous = base.listFiles();
             if (previous != null) for (File directory : previous) {
                 if (!directory.equals(staging)) Apks.discard(directory);
@@ -39,6 +43,7 @@ final class DownloadTasks {
     }
 
     private final class Task {
+        final String id;
         final Catalog.App app;
         final boolean install;
         final Network.Transfer transfer;
@@ -46,11 +51,12 @@ final class DownloadTasks {
         Apks.Prepared prepared;
 
         Task(Catalog.App app, boolean install) {
+            this.id = app.packageName();
             this.app = app;
             this.install = install;
             state = new State(app, install, Phase.TRANSFERRING, "准备下载", -1);
             transfer = new Network.Transfer((done, total) -> main.post(() -> {
-                if (current != this || transferCancelled() || state.phase() != Phase.TRANSFERRING) return;
+                if (tasks.get(id) != this || transferCancelled() || state.phase() != Phase.TRANSFERRING) return;
                 int progress = total > 0 ? (int) Math.min(100, done * 100L / total) : -1;
                 update(this, Phase.TRANSFERRING, String.format(Locale.getDefault(), "%.1f MB%s",
                         done / 1048576.0, progress >= 0 ? " · " + progress + "%" : ""), progress);
@@ -60,7 +66,18 @@ final class DownloadTasks {
         boolean transferCancelled() { return transfer.cancelled(); }
     }
 
-    State state() { return current == null ? null : current.state; }
+    List<State> all() {
+        var result = new ArrayList<State>(tasks.size());
+        for (Task t : tasks.values()) result.add(t.state);
+        return List.copyOf(result);
+    }
+
+    State of(String packageName) {
+        Task task = tasks.get(packageName);
+        return task == null ? null : task.state;
+    }
+
+    boolean isEmpty() { return tasks.isEmpty(); }
 
     void observe(Runnable update) {
         listener = update;
@@ -72,38 +89,50 @@ final class DownloadTasks {
     }
 
     boolean start(Catalog.App app, boolean install) {
-        if (current != null && !current.state.canStartAnother()) return false;
+        String id = app.packageName();
+        Task existing = tasks.get(id);
+        if (existing != null && !existing.state.canRestart()) return false;
+        if (existing != null && existing.prepared != null) removeFiles(existing.prepared);
         Task task = new Task(app, install);
-        current = task;
+        tasks.put(id, task);
         changed();
-        worker.execute(() -> download(task));
+        workers.execute(() -> download(task));
         return true;
     }
 
-    boolean cancel() {
-        Task task = current;
-        if (task == null || task.state.phase() == Phase.INSTALLING || !task.transfer.cancel()) return false;
-        current = null;
+    boolean cancel(String packageName) {
+        Task task = tasks.get(packageName);
+        if (task == null || task.state.phase() == Phase.INSTALLING) return false;
+        task.transfer.cancel();
+        tasks.remove(packageName);
         changed();
-        if (task.prepared != null) removeFiles(task.prepared);
+        if (task.prepared != null) {
+            removeFiles(task.prepared);
+            task.prepared = null;
+        }
         return true;
     }
 
-    void install(PrivilegedInstall.Mode mode) {
-        Task task = current;
+    void cancelAll() {
+        var ids = new ArrayList<>(tasks.keySet());
+        for (String id : ids) cancel(id);
+    }
+
+    void install(String packageName, PrivilegedInstall.Mode mode) {
+        Task task = tasks.get(packageName);
         if (task == null || task.state.phase() != Phase.READY || task.prepared == null) return;
         Apks.Prepared prepared = task.prepared;
         task.prepared = null;
-        update(task, Phase.INSTALLING, "正在交给系统安装", -1);
-        worker.execute(() -> {
+        update(task, Phase.INSTALLING, "正在提交系统安装", -1);
+        workers.execute(() -> {
             Apks.Prepared moved = null;
             try {
                 available(task.app);
                 moved = Apks.moveToInstallStage(store.context, prepared);
                 InstallEngine.submit(store, moved, mode, null);
                 main.post(() -> {
-                    if (current == task) {
-                        current = null;
+                    if (tasks.get(packageName) == task) {
+                        tasks.remove(packageName);
                         changed();
                     }
                 });
@@ -126,7 +155,7 @@ final class DownloadTasks {
             String version = prepared.base().versionName() + "（" + prepared.base().versionCode() + "）";
             var result = prepared;
             main.post(() -> {
-                if (current != task || task.transferCancelled()) {
+                if (tasks.get(task.id) != task || task.transferCancelled()) {
                     removeFiles(result);
                 } else if (task.install) {
                     task.prepared = result;
@@ -156,11 +185,11 @@ final class DownloadTasks {
     }
 
     private void update(Task task, Phase phase, String summary, int progress) {
-        if (current != task) return;
+        if (tasks.get(task.id) != task) return;
         task.state = new State(task.app, task.install, phase, summary, progress);
         changed();
     }
 
-    private void removeFiles(Apks.Prepared prepared) { worker.execute(() -> Apks.discard(prepared.stage())); }
+    private void removeFiles(Apks.Prepared prepared) { cleanup.execute(() -> Apks.discard(prepared.stage())); }
     private void changed() { if (listener != null) listener.run(); }
 }

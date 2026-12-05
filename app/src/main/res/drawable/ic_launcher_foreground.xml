@@ -4,21 +4,30 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Upper interlocking source curve (Deep Morandi Pine) -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#2F4A42"
-        android:strokeWidth="9.4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M68.5,36.5 H45.5 A8.75,8.75 0 0,0 45.5,54 H58.5" />
-
-    <!-- Lower interlocking source curve (Warm Morandi Linen) -->
+    <!-- Minimalist line-art arch handle (Warm Morandi Linen) -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#F2ECE0"
-        android:strokeWidth="9.4"
+        android:strokeWidth="4.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M39.5,71.5 H62.5 A8.75,8.75 0 0,0 62.5,54 H49.5" />
+        android:pathData="M44,44 V39.5 A10,10 0 0,1 64,39.5 V44" />
+
+    <!-- Minimalist line-art store bag outline (Deep Morandi Pine) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2F4A42"
+        android:strokeWidth="4.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M36.5,44 H71.5 Q75.5,44 75.5,48 V69.5 Q75.5,76.5 68.5,76.5 H39.5 Q32.5,76.5 32.5,69.5 V48 Q32.5,44 36.5,44 Z" />
+
+    <!-- Minimalist centered downward source arrow (Warm Morandi Linen) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F2ECE0"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,53.5 V67 M48,61.5 L54,67.5 L60,61.5" />
 </vector>
