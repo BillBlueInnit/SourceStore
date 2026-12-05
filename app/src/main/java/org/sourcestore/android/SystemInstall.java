@@ -12,6 +12,10 @@ import java.nio.file.Files;
 
 final class SystemInstall {
     static void submit(Context context, Apks.Prepared prepared, Uri obb) throws IOException {
+        submit(context, prepared, obb, prepared.stage().getName());
+    }
+
+    static void submit(Context context, Apks.Prepared prepared, Uri obb, String installId) throws IOException {
         var info = prepared.base();
         Apks.checkInstalled(context, info);
         if (!context.getPackageManager().canRequestPackageInstalls()) {
@@ -35,7 +39,9 @@ final class SystemInstall {
             }
             Intent callback = new Intent(context, InstallReceiver.class)
                     .setData(Uri.parse("sourcestore://session/" + id))
-                    .putExtra("stage", prepared.stage().getName())
+                    .putExtra("stage", installId)
+                    .putExtra("stagePath", prepared.stage().getAbsolutePath())
+                    .putExtra("packageName", info.packageName())
                     .putExtra("note", prepared.note())
                     .putExtra("obb", obb == null ? null : obb.toString());
             var pending = PendingIntent.getBroadcast(context, id, callback,

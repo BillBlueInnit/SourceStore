@@ -168,11 +168,16 @@ final class IconImages {
         }
     }
 
-    static void prewarm(RequestManager glide, List<Catalog.App> apps, boolean cacheOnly) {
+    static List<com.bumptech.glide.request.target.Target<Bitmap>> prewarm(RequestManager glide, List<Catalog.App> apps, boolean cacheOnly) {
+        var targets = new java.util.ArrayList<com.bumptech.glide.request.target.Target<Bitmap>>(apps.size());
         for (Catalog.App app : apps) {
             var art = artwork(app);
-            if (art != null) iconRequest(glide).load(art).onlyRetrieveFromCache(cacheOnly).priority(Priority.LOW).preload();
+            if (art != null) {
+                targets.add(iconRequest(glide).load(art).onlyRetrieveFromCache(cacheOnly)
+                        .priority(Priority.NORMAL).preload());
+            }
         }
+        return targets;
     }
 
     static String attribution(Context context, Catalog.App app, boolean remote) {
@@ -312,7 +317,7 @@ final class IconImages {
         private byte[] readArtwork() throws IOException {
             if (!artwork.storeBacked()) return readImage(artwork.address());
             var indexed = index(context).get(artwork.packageName());
-            if (indexed != null && artwork.address().equals(indexed.sourceUrl())) {
+            if (indexed != null && indexed.url() != null && !indexed.url().isEmpty()) {
                 try {
                     String checked = "tencent".equals(artwork.sourceType())
                             ? Sources.checkTencentIcon(indexed.url())
@@ -330,7 +335,7 @@ final class IconImages {
 
         private byte[] readImage(String url) throws IOException {
             String host = Network.https(url).host();
-            byte[] image = Network.bytes(url, host::equals, transfer, "SourceStore/0.4.0", LIMIT);
+            byte[] image = Network.bytes(url, host::equals, transfer, "SourceStore/0.6.0", LIMIT);
             var bounds = new android.graphics.BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             android.graphics.BitmapFactory.decodeByteArray(image, 0, image.length, bounds);

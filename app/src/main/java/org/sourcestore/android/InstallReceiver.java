@@ -57,6 +57,8 @@ public final class InstallReceiver extends BroadcastReceiver {
         waiting.remove(id);
         context.getSystemService(NotificationManager.class).cancel(id, 1);
         String systemMessage = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+        boolean success = status == PackageInstaller.STATUS_SUCCESS;
+        boolean cancelled = status == PackageInstaller.STATUS_FAILURE_ABORTED;
         String result = switch (status) {
             case PackageInstaller.STATUS_SUCCESS -> "安装成功";
             case PackageInstaller.STATUS_FAILURE_ABORTED -> "安装已取消";
@@ -66,13 +68,29 @@ public final class InstallReceiver extends BroadcastReceiver {
             case PackageInstaller.STATUS_FAILURE_STORAGE -> "安装失败，设备存储空间不足";
             default -> "安装失败";
         };
-        if (status != PackageInstaller.STATUS_SUCCESS && systemMessage != null && !systemMessage.isEmpty()) {
+        if (!success && !cancelled && systemMessage != null && !systemMessage.isEmpty()) {
             result += " · " + systemMessage.substring(0, Math.min(systemMessage.length(), 1_000));
         }
-        var data = new Data.Builder().putString("id", id).putString("result", result)
-                .putBoolean("success", status == PackageInstaller.STATUS_SUCCESS)
-                .putString("obb", intent.getStringExtra("obb"))
-                .putString("note", intent.getStringExtra("note")).build();
+        String stagePath = intent.getStringExtra("stagePath");
+        String obb = intent.getStringExtra("obb");
+        String note = intent.getStringExtra("note");
+        String finalResult = result;
+        var appContext = context.getApplicationContext();
+        var pendingResult = goAsync();
+        InstallEngine.CALLBACKS.execute(() -> {
+            try {
+                InstallEngine.finish(new StoreRepository(appContext), id, stagePath, success, cancelled,
+                        finalResult, note, obb == null ? null : Uri.parse(obb));
+            } finally {
+                pendingResult.finish();
+            }
+        });
+        var data = new Data.Builder().putString("id", id).putString("stagePath", stagePath)
+                .putString("result", finalResult)
+                .putBoolean("success", success)
+                .putBoolean("cancelled", cancelled)
+                .putString("obb", obb)
+                .putString("note", note).build();
         var job = new OneTimeWorkRequest.Builder(Finalize.class).setInputData(data).build();
         WorkManager.getInstance(context).enqueueUniqueWork("install-result-" + id, ExistingWorkPolicy.KEEP, job);
     }
@@ -99,7 +117,10 @@ public final class InstallReceiver extends BroadcastReceiver {
         @NonNull @Override public Result doWork() {
             String uri = getInputData().getString("obb");
             InstallEngine.finish(new StoreRepository(getApplicationContext()), getInputData().getString("id"),
-                    getInputData().getBoolean("success", false), getInputData().getString("result"),
+                    getInputData().getString("stagePath"),
+                    getInputData().getBoolean("success", false),
+                    getInputData().getBoolean("cancelled", false),
+                    getInputData().getString("result"),
                     getInputData().getString("note"), uri == null ? null : Uri.parse(uri));
             return Result.success();
         }

@@ -26,6 +26,9 @@ final class StoreRepository {
     static final String DELETE_FILES = "delete-files";
     static final String WIFI_ONLY = "wifi-only";
     static final String AUTO_ENABLED = "auto-enabled";
+    static final String AUTO_INSTALL_DOWNLOADS = "auto-install-downloads";
+    static final String AUTO_CHECK_SELF_UPDATE = "auto-check-self-update";
+    static final String IGNORED_SELF_UPDATE_TAG = "ignored-self-update-tag";
     static final String INSTALL_MODE = "install-mode";
     static final String BUILT_IN_ENABLED = "built-in-enabled";
     static final String BUILT_IN_SYNCED_AT = "built-in-synced-at";
@@ -144,6 +147,12 @@ final class StoreRepository {
                     remote.certificates(), local.verifiedAt(), local.validUntil(), local.artifact(),
                     remote.icon() != null ? remote.icon() : local.icon());
         }
+        // Do not let an unverified Obtainium remote entry (versionCode <= 1) clobber a locally verified
+        // higher-priority channel (e.g. bundled verified tencent entry) with identical signing certs.
+        if (remote.versionCode() <= 1 && local.versionCode() > 1 && local.trusted()
+                && Signatures.matches(local.certificates(), remote.certificates())) {
+            return local;
+        }
         return remote;
     }
 
@@ -170,7 +179,7 @@ final class StoreRepository {
         // 1. Try China-Obtainium-Apps live apps.json directly from GitHub
         try {
             byte[] raw = Network.bytes(BUILT_IN_GITHUB_OBTAINIUM, "raw.githubusercontent.com"::equals,
-                    transfer, "SourceStore/0.5.0", Catalog.LIMIT);
+                    transfer, "SourceStore/0.6.0", Catalog.LIMIT);
             String text = new String(raw, StandardCharsets.UTF_8);
             var preview = Obtainium.parse(text, Map.of());
             var syncedApps = new ArrayList<Catalog.App>();
@@ -205,7 +214,7 @@ final class StoreRepository {
         if (serialized == null) {
             try {
                 byte[] raw = Network.bytes(BUILT_IN_GITHUB_CATALOG, "raw.githubusercontent.com"::equals,
-                        transfer, "SourceStore/0.5.0", Catalog.LIMIT);
+                        transfer, "SourceStore/0.6.0", Catalog.LIMIT);
                 String text = new String(raw, StandardCharsets.UTF_8);
                 Catalog.Feed parsed = Catalog.parse(text);
                 if (!parsed.apps().isEmpty()) {
@@ -288,7 +297,7 @@ final class StoreRepository {
         long now = System.currentTimeMillis();
         try {
             var origin = Network.https(url);
-            String json = new String(Network.bytes(url, origin.host()::equals, transfer, "SourceStore/0.5.0",
+            String json = new String(Network.bytes(url, origin.host()::equals, transfer, "SourceStore/0.6.0",
                     Catalog.LIMIT), StandardCharsets.UTF_8);
             var next = Catalog.parse(json);
             if (next.sourceId().equals("china-apps")) throw new IOException("该来源 ID 已由内置目录使用");

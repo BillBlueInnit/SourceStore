@@ -15,4 +15,11 @@ public class StoreReleaseTest {
         assertThrows(IllegalArgumentException.class, () -> StoreRelease.compare("latest", "1.2.3"));
         assertThrows(IllegalArgumentException.class, () -> StoreRelease.compare("v1.3.0-rc.1", "1.2.3"));
     }
+
+    @Test public void formatsTransferSpeedHumanReadably() {
+        assertEquals("", DownloadTasks.formatSpeed(0));
+        assertEquals("", DownloadTasks.formatSpeed(512));
+        assertEquals("512 KB/s", DownloadTasks.formatSpeed(512 * 1024.0));
+        assertEquals("12.5 MB/s", DownloadTasks.formatSpeed(12.5 * 1048576.0));
+    }
 }

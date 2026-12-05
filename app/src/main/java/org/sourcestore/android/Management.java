@@ -74,7 +74,7 @@ final class Management {
         storagePermission = activity.registerForActivityResult(new ActivityResultContracts.RequestPermission(),
                 granted -> {
                     if (granted) scanExternalStorage();
-                    else activity.toast("未获得存储读取权限，无法扫描 /sdcard 分区");
+                    else activity.toast("未获得存储读取权限，无法扫描本机存储");
                 });
         Shizuku.addRequestPermissionResultListener(shizukuPermission);
         refreshRootState();
@@ -98,19 +98,20 @@ final class Management {
                 R.drawable.ic_refresh, activity::openUpdates));
         rows.add(MainActivity.Row.heading("应用"));
         int activeDownloads = activity.activeDownloadCount();
-        String dlSummary = activeDownloads > 0 ? activeDownloads + " 个任务进行中或待处理" : "查看下载进度、验签与待安装任务";
-        rows.add(MainActivity.Row.action("下载任务", dlSummary, R.drawable.ic_download, activity::openDownloads));
+        String dlSummary = activeDownloads > 0
+                ? activeDownloads + " 个任务进行中或待安装 · 查看已完成记录"
+                : "查看正在下载、待安装任务与已完成记录";
+        rows.add(MainActivity.Row.action("下载与安装", dlSummary, R.drawable.ic_download, activity::openDownloads));
         rows.add(MainActivity.Row.action("已安装应用", "筛选用户/系统应用并支持卸载", R.drawable.ic_apps, activity::openInstalled));
-        rows.add(MainActivity.Row.action("安装记录", "查看或清理历史安装记录", R.drawable.ic_history, activity::openHistory));
         rows.add(MainActivity.Row.heading("本地安装包"));
         if (localPending != null) rows.add(MainActivity.Row.action("继续本地安装", "继续安装上次已验签的安装包", R.drawable.ic_play, this::preview));
         rows.add(MainActivity.Row.action("选择安装包", "支持 APK、APKS、XAPK、APKM", R.drawable.ic_download, this::chooseFile));
         boolean canPermScan = LocalFiles.hasAllFilesAccess(activity);
         String scanSummary = canPermScan
-                ? "扫描整个 /sdcard 分区中的安装包"
+                ? "扫描本机存储中的安装包"
                 : rootAvailable
-                ? "授权所有文件访问或使用 Root 扫描整个 /sdcard 分区"
-                : "授权所有文件访问权限以扫描整个 /sdcard 分区";
+                ? "使用 Root 或授予文件访问权限扫描本机存储"
+                : "授予文件访问权限以扫描本机存储中的安装包";
         rows.add(MainActivity.Row.action("扫描安装包", scanSummary, R.drawable.ic_folder, this::startStorageScan));
     }
 
@@ -131,6 +132,8 @@ final class Management {
         rows.add(preference("联网加载图标与截图", "从目录来源获取并缓存图标与应用截图", R.drawable.ic_apps, REMOTE_ICONS, true));
         rows.add(MainActivity.Row.heading("安装与更新"));
         rows.add(MainActivity.Row.action("安装模式", mode.label, R.drawable.ic_download, this::modes));
+        rows.add(preference("下载完成后自动安装", "验签完成后自动排队触发安装，关闭后需手动点击安装",
+                R.drawable.ic_play, StoreRepository.AUTO_INSTALL_DOWNLOADS, true));
         rows.add(preference("安装成功后清理暂存包", "仅清理应用内暂存，保留原文件",
                 R.drawable.ic_folder, StoreRepository.DELETE_FILES, false));
         rows.add(MainActivity.Row.toggle("后台自动更新", "仅对详情页中已单独开启的应用生效",
@@ -143,6 +146,8 @@ final class Management {
                     store.preferences.edit().putBoolean(StoreRepository.AUTO_ENABLED, enabled).apply();
                 }));
         rows.add(preference("后台安装仅限 Wi-Fi", "避免在移动网络下自动下载大体积安装包", R.drawable.ic_source, StoreRepository.WIFI_ONLY, true));
+        rows.add(preference("启动时自动检查更新", "每次打开应用时静默检查 SourceStore 新版本",
+                R.drawable.ic_refresh, StoreRepository.AUTO_CHECK_SELF_UPDATE, false));
         rows.add(MainActivity.Row.action("安装未知应用权限", "在系统设置中管理安装来源授权", R.drawable.ic_check, activity::unknownSources));
         if (Build.VERSION.SDK_INT >= 33) {
             boolean granted = ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
@@ -277,39 +282,142 @@ final class Management {
 
     private void checkSelfUpdate() {
         if (!activity.requireOnline(this::checkSelfUpdate)) return;
-        activity.transfer("检查 SourceStore 更新", "正在查询 GitHub Releases", token -> {
+        activity.transfer("检查 SourceStore 更新", "正在查询 GitHub Releases…", token -> {
             var installed = Apks.installed(store.context, store.context.getPackageName(), 0);
             if (installed == null || installed.versionName == null) throw new IOException("无法读取当前版本");
             return StoreRelease.check(installed.versionName, token);
-        }, release -> new MaterialAlertDialogBuilder(activity).setTitle("SourceStore 更新")
-                .setMessage("当前版本  " + version() + "\n最新发布  " + release.version() + "\n\n"
-                        + (release.newer() ? "可以查看新版本并下载正式签名安装包。" : "当前已是最新版本。"))
-                .setNegativeButton("关闭", null)
-                .setPositiveButton("查看发布", (dialog, button) -> openGitHub(release.page())).show(),
-                null, this::checkSelfUpdate, true);
+        }, release -> {
+            if (!release.newer()) {
+                activity.toast("当前已是最新版本 " + version());
+                return;
+            }
+            showSelfUpdateDialog(release, false);
+        }, null, this::checkSelfUpdate, true);
+    }
+
+    /** Silently checks for app self-updates on cold start when user enabled the preference. */
+    void checkSelfUpdateOnLaunch() {
+        if (!store.preferences.getBoolean(StoreRepository.AUTO_CHECK_SELF_UPDATE, false)) return;
+        if (!Network.online(activity)) return;
+        activity.io.execute(() -> {
+            try {
+                var installed = Apks.installed(store.context, store.context.getPackageName(), 0);
+                if (installed == null || installed.versionName == null) return;
+                var release = StoreRelease.check(installed.versionName, new Network.Transfer(null));
+                if (!release.newer()) return;
+                String ignored = store.preferences.getString(StoreRepository.IGNORED_SELF_UPDATE_TAG, "");
+                if (release.version().equals(ignored)) return;
+                activity.runOnUiThread(() -> {
+                    if (!activity.isDestroyed()) showSelfUpdateDialog(release, true);
+                });
+            } catch (IOException | RuntimeException ignored) {
+                // Silent on startup failure.
+            }
+        });
+    }
+
+    private void showSelfUpdateDialog(StoreRelease.Release release, boolean allowSkipVersion) {
+        var mode = PrivilegedInstall.mode(store);
+        boolean privileged = mode == PrivilegedInstall.Mode.ROOT
+                || (mode == PrivilegedInstall.Mode.SHIZUKU && PrivilegedInstall.shizukuGranted())
+                || rootAvailable;
+        var body = new StringBuilder();
+        body.append("当前版本  ").append(version()).append("\n最新版本  ").append(release.version());
+        if (release.apkSize() > 0) body.append("\n安装包大小  ").append(formatSize(release.apkSize()));
+        if (!release.notes().isEmpty()) {
+            String notes = release.notes();
+            if (notes.length() > 500) notes = notes.substring(0, 500) + "…";
+            body.append("\n\n更新内容：\n").append(notes);
+        }
+        String positiveText = release.apkUrl().isEmpty()
+                ? "前往发布页"
+                : (privileged ? "确认并自动更新" : "立即下载更新");
+        var dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle("发现新版本 " + release.version())
+                .setMessage(body.toString())
+                .setNegativeButton("取消", null)
+                .setPositiveButton(positiveText, (d, w) -> {
+                    if (release.apkUrl().isEmpty()) openGitHub(release.page());
+                    else downloadAndInstallSelfUpdate(release);
+                });
+        if (allowSkipVersion) {
+            dialog.setNeutralButton("此版本不再提示", (d, w) -> {
+                store.preferences.edit().putString(StoreRepository.IGNORED_SELF_UPDATE_TAG, release.version()).apply();
+                activity.toast("已忽略 " + release.version() + " 启动提醒");
+            });
+        }
+        dialog.show();
+    }
+
+    private void downloadAndInstallSelfUpdate(StoreRelease.Release release) {
+        if (!activity.requireOnline(() -> downloadAndInstallSelfUpdate(release))) return;
+        var currentMode = PrivilegedInstall.mode(store);
+        var effectiveMode = currentMode != PrivilegedInstall.Mode.SYSTEM
+                ? currentMode
+                : (rootAvailable ? PrivilegedInstall.Mode.ROOT : PrivilegedInstall.Mode.SYSTEM);
+        if (effectiveMode == PrivilegedInstall.Mode.SYSTEM && !activity.authorizeInstall(null)) return;
+        if (effectiveMode == PrivilegedInstall.Mode.SHIZUKU && !PrivilegedInstall.shizukuGranted()) {
+            if (!activity.authorizeInstall(null)) return;
+        }
+        activity.transfer("更新 SourceStore " + release.version(), "正在下载正式签名安装包…",
+                token -> {
+                    Apks.Prepared prepared = StoreRelease.downloadAndPrepare(store.context, release, token);
+                    token.beginCommit();
+                    InstallEngine.submit(store, prepared, effectiveMode, null);
+                    return prepared;
+                },
+                prepared -> {
+                    store.preferences.edit().remove(StoreRepository.IGNORED_SELF_UPDATE_TAG).apply();
+                    if (effectiveMode == PrivilegedInstall.Mode.SYSTEM) {
+                        activity.toast("已下载验签完成，正在拉起系统安装器");
+                    } else {
+                        activity.toast("SourceStore 已自动更新至 " + release.version());
+                    }
+                },
+                prepared -> Apks.discard(prepared.stage()),
+                () -> downloadAndInstallSelfUpdate(release),
+                true,
+                error -> {
+                    if (error instanceof StoreRelease.SignatureConflictException) {
+                        new MaterialAlertDialogBuilder(activity)
+                                .setTitle("签名不一致，无法直接覆盖")
+                                .setMessage(MainActivity.message(error))
+                                .setNegativeButton("关闭", null)
+                                .setPositiveButton("前往发布页", (d, w) -> openGitHub(release.page()))
+                                .show();
+                        return true;
+                    }
+                    return false;
+                });
     }
 
     private void chooseFile() { filePicker.launch(new String[]{"*/*"}); }
 
     /**
-     * Scans the entire /sdcard partition.
-     * Uses All Files Access (MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE) when available,
-     * and falls back to Root /sdcard scanning when Root is granted.
+     * Scans device shared storage for installable packages.
+     * Uses All Files Access when granted; otherwise offers Root scan as primary when Root is available.
      */
     void startStorageScan() {
         if (LocalFiles.hasAllFilesAccess(activity)) {
             scanExternalStorage();
             return;
         }
-        var dialog = new MaterialAlertDialogBuilder(activity)
-                .setTitle("扫描整个 /sdcard 分区")
-                .setMessage("授予「所有文件访问权限」后，可直接扫描整个 /sdcard 分区中的 APK、APKS、XAPK 与 APKM 安装包。")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("授予文件权限", (d, w) -> requestStoragePermission());
         if (rootAvailable) {
-            dialog.setNeutralButton("Root 扫描 /sdcard", (d, w) -> scanRootSdcard());
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle("扫描本机存储")
+                    .setMessage("可使用 Root 直接扫描本机存储中的 APK、APKS、XAPK 与 APKM 安装包，或授予文件访问权限进行扫描。")
+                    .setNegativeButton("取消", null)
+                    .setNeutralButton("授予文件访问权限", (d, w) -> requestStoragePermission())
+                    .setPositiveButton("使用 Root 扫描", (d, w) -> scanRootSdcard())
+                    .show();
+            return;
         }
-        dialog.show();
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle("扫描本机存储")
+                .setMessage("授予「所有文件访问权限」后，可直接扫描本机存储中的 APK、APKS、XAPK 与 APKM 安装包。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("授予文件访问权限", (d, w) -> requestStoragePermission())
+                .show();
     }
 
     private void requestStoragePermission() {
@@ -324,7 +432,7 @@ final class Management {
                 } catch (RuntimeException fallback) {
                     awaitingStorageGrant = false;
                     if (rootAvailable) {
-                        activity.toast("系统未提供文件管理授权页，改用 Root 扫描 /sdcard");
+                        activity.toast("系统未提供文件管理授权页，改用 Root 扫描本机存储");
                         scanRootSdcard();
                     } else {
                         activity.toast("系统不支持所有文件访问授权");
@@ -337,7 +445,7 @@ final class Management {
     }
 
     private void scanExternalStorage() {
-        activity.transfer("扫描 /sdcard 安装包", "正在扫描整个 /sdcard 分区中的 APK、APKS、XAPK 和 APKM…",
+        activity.transfer("扫描本机存储", "正在扫描本机存储中的 APK、APKS、XAPK 和 APKM…",
                 LocalFiles::scanExternalStorage, result -> {
                     var rows = new ArrayList<MainActivity.Row>();
                     for (var file : result.files()) {
@@ -345,19 +453,19 @@ final class Management {
                         rows.add(MainActivity.Row.action(file.name(), subtitle, R.drawable.ic_download,
                                 () -> openStorageFile(file)));
                     }
-                    openScan(rows, result.truncated(), "/sdcard 分区");
+                    openScan(rows, result.truncated(), "本机存储");
                 }, null, this::scanExternalStorage, true);
     }
 
     private void scanRootSdcard() {
-        activity.transfer("Root 扫描 /sdcard", "正在通过 Root 扫描整个 /sdcard 分区…",
+        activity.transfer("Root 扫描本机存储", "正在通过 Root 扫描本机存储…",
                 token -> RootFiles.scan("/sdcard", token), result -> {
                     var rows = new ArrayList<MainActivity.Row>();
                     for (var file : result.files()) {
                         rows.add(MainActivity.Row.action(file.name(), file.path(), R.drawable.ic_download,
                                 () -> openRoot(file)));
                     }
-                    openScan(rows, result.truncated(), "/sdcard 分区（Root）");
+                    openScan(rows, result.truncated(), "本机存储（Root）");
                 }, null, this::scanRootSdcard, true);
     }
 
@@ -369,8 +477,8 @@ final class Management {
 
     private void openScan(List<MainActivity.Row> rows, boolean truncated, String scope) {
         var result = new ArrayList<MainActivity.Row>();
-        result.add(MainActivity.Row.caption(rows.isEmpty() ? "在 " + scope + " 中未找到可读取的安装包"
-                : "在 " + scope + " 找到 " + rows.size() + " 个安装包" + (truncated ? " · 已达扫描上限" : "")));
+        result.add(MainActivity.Row.caption(rows.isEmpty() ? "在" + scope + "中未找到可读取的安装包"
+                : "在" + scope + "找到 " + rows.size() + " 个安装包" + (truncated ? " · 已达扫描上限" : "")));
         result.addAll(rows);
         scanned = List.copyOf(result);
         activity.openScanResults();
@@ -378,7 +486,7 @@ final class Management {
 
     void scanRows(List<MainActivity.Row> rows) {
         rows.addAll(scanned);
-        rows.add(MainActivity.Row.action("重新扫描 /sdcard", "扫描整个共享存储分区中的安装包", R.drawable.ic_refresh, this::startStorageScan));
+        rows.add(MainActivity.Row.action("重新扫描本机存储", "扫描本机存储中的全部安装包", R.drawable.ic_refresh, this::startStorageScan));
     }
 
     private void openStorageFile(LocalFiles.StorageFile file) {
@@ -673,7 +781,7 @@ final class Management {
     }
 
     void loadHistory() {
-        activity.io.execute(() -> {
+        InstallEngine.CALLBACKS.execute(() -> {
             var records = store.dao.history();
             activity.runOnUiThread(() -> {
                 latestHistory = records;
@@ -683,18 +791,28 @@ final class Management {
     }
 
     void historyRows(List<MainActivity.Row> rows) {
-        if (latestHistory == null || latestHistory.isEmpty()) {
-            rows.add(MainActivity.Row.caption(latestHistory == null ? "正在读取安装记录…" : "暂无安装记录"));
+        if (latestHistory == null) {
+            rows.add(MainActivity.Row.caption("正在读取已完成记录…"));
             return;
         }
-        rows.add(MainActivity.Row.action("清空全部安装记录", "共 " + latestHistory.size() + " 条记录",
-                R.drawable.ic_history, this::confirmClearHistory));
+        var completed = new ArrayList<StoreDb.InstallLog>();
         for (var item : latestHistory) {
-            String subtitle = MainActivity.when(item.startedAt) + " · " + item.mode + "\n" + item.result;
-            int icon = item.pending ? R.drawable.ic_history : item.result.startsWith("安装成功")
-                    ? R.drawable.ic_check : R.drawable.ic_info;
-            rows.add(MainActivity.Row.action(item.packageName, subtitle, icon, () ->
-                    new MaterialAlertDialogBuilder(activity).setTitle(item.packageName).setMessage(subtitle)
+            if (!item.pending) completed.add(item);
+        }
+        if (completed.isEmpty()) {
+            rows.add(MainActivity.Row.caption("暂无已完成记录"));
+            return;
+        }
+        rows.add(MainActivity.Row.action("清空已完成记录", "共 " + completed.size() + " 条记录（不影响上方未安装的安装包）",
+                R.drawable.ic_history, this::confirmClearHistory));
+        for (var item : completed) {
+            var catalogApp = activity.snapshot.apps().get(item.packageName);
+            String title = catalogApp != null ? catalogApp.name() : item.packageName;
+            String subtitle = MainActivity.when(item.startedAt) + " · " + item.mode + " · " + item.result;
+            int icon = item.result.startsWith("安装成功") ? R.drawable.ic_check : R.drawable.ic_info;
+            rows.add(MainActivity.Row.action(title, subtitle, icon, () ->
+                    new MaterialAlertDialogBuilder(activity).setTitle(title)
+                            .setMessage("包名：" + item.packageName + "\n" + subtitle)
                             .setNegativeButton("删除此记录", (d, w) -> deleteHistoryItem(item.id))
                             .setPositiveButton("关闭", null).show()));
         }

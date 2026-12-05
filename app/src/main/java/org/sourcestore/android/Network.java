@@ -29,10 +29,19 @@ final class Network {
     static final long MAX_APK = 1024L * 1024 * 1024;
     static final Set<Integer> REDIRECT = Set.of(301, 302, 303, 307, 308);
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
-    private static final OkHttpClient HTTP = new OkHttpClient.Builder()
-            .followRedirects(false).followSslRedirects(false).dns(Network::publicDns)
-            .connectTimeout(Duration.ofSeconds(15)).readTimeout(Duration.ofSeconds(25))
-            .callTimeout(Duration.ofMinutes(8)).build();
+    private static final OkHttpClient HTTP = createClient();
+
+    private static OkHttpClient createClient() {
+        var dispatcher = new okhttp3.Dispatcher();
+        dispatcher.setMaxRequests(32);
+        dispatcher.setMaxRequestsPerHost(16);
+        return new OkHttpClient.Builder()
+                .dispatcher(dispatcher)
+                .connectionPool(new okhttp3.ConnectionPool(16, 5, java.util.concurrent.TimeUnit.MINUTES))
+                .followRedirects(false).followSslRedirects(false).dns(Network::publicDns)
+                .connectTimeout(Duration.ofSeconds(15)).readTimeout(Duration.ofSeconds(25))
+                .callTimeout(Duration.ofMinutes(8)).build();
+    }
 
     static final class Transfer {
         interface Progress { void onBytes(long done, long total); }

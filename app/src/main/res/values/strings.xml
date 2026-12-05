@@ -8,6 +8,6 @@
     <string name="nav_home" translatable="false">首页</string>
     <string name="nav_categories" translatable="false">分类</string>
     <string name="nav_management" translatable="false">管理</string>
-    <string name="download_tasks" translatable="false">下载任务</string>
+    <string name="download_tasks" translatable="false">下载与安装</string>
     <string name="collapse" translatable="false">收起</string>
 </resources>
