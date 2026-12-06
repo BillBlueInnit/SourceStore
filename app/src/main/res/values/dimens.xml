@@ -5,4 +5,8 @@
     <dimen name="gutter">16dp</dimen>
     <dimen name="section_gutter">20dp</dimen>
     <dimen name="touch_target">48dp</dimen>
+    <dimen name="ui_icon_size">24dp</dimen>
+    <dimen name="row_icon_tile">42dp</dimen>
+    <dimen name="row_icon_inset">9dp</dimen>
+    <dimen name="row_content_inset">10dp</dimen>
 </resources>

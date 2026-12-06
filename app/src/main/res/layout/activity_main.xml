@@ -62,7 +62,7 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/navigation"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:backgroundTint="?attr/colorSurfaceContainer" app:elevation="0dp"
-        app:labelVisibilityMode="labeled" app:menu="@menu/navigation"/>
+        app:itemIconSize="@dimen/ui_icon_size" app:labelVisibilityMode="labeled" app:menu="@menu/navigation"/>
 </LinearLayout>
     <View android:id="@+id/detail_scrim" android:layout_width="match_parent" android:layout_height="match_parent"
         android:visibility="gone" android:background="#FF000000" android:alpha="0" android:importantForAccessibility="no"/>

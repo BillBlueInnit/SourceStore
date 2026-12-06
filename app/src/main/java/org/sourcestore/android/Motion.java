@@ -12,10 +12,13 @@ final class Motion {
     static final int SHARED_ENTER_MS = 300;
     static final int SHARED_EXIT_MS = 250;
     static final int SETTLE_MS = 230;
+    static final int DETAIL_RETURN_MS = 400;
+    static final int PAGE_RETURN_MS = 340;
     static final Interpolator SETTLE = new android.view.animation.OvershootInterpolator(0.55f);
     static final Interpolator EMPHASIZED_DECELERATE = new PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f);
     static final Interpolator EMPHASIZED_ACCELERATE = new PathInterpolator(0.3f, 0.0f, 0.8f, 0.15f);
     static final Interpolator PREDICTIVE_BACK = new PathInterpolator(0.1f, 0.1f, 0.0f, 1.0f);
+    static final Interpolator RETURN_SETTLE = new PathInterpolator(0.20f, 0.0f, 0.15f, 1.0f);
 
     static final float MIN_BACK_SCALE = 0.90f;
     static final float BEHIND_START_SCALE = 0.96f;

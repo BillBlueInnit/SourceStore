@@ -8,6 +8,7 @@
             android:background="@drawable/bg_app_icon"
             android:importantForAccessibility="no" android:scaleType="centerCrop"/>
         <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium" android:textStyle="normal" android:letterSpacing="0"
             android:layout_marginTop="9dp" android:textAppearance="?attr/textAppearanceTitleMedium"
             android:maxLines="1" android:ellipsize="end"/>
         <TextView android:id="@+id/summary" android:layout_width="match_parent" android:layout_height="wrap_content"

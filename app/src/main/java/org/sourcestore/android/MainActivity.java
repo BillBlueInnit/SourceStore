@@ -177,9 +177,9 @@ public final class MainActivity extends AppCompatActivity {
                 backPreview.flushPending();
                 details.dismiss(true);
             } else if (backPreview.isActive()) {
-                backPreview.commit(() -> navigateBackNow(NO_ANIMATION));
+                backPreview.commit(() -> navigateBackNow(NO_ANIMATION), () -> navigateBackNow(-1));
             } else if (animated() && (!trail.isEmpty() || !category.isEmpty())) {
-                backPreview.animatePop(backDestinationKey(), () -> navigateBackNow(NO_ANIMATION));
+                backPreview.animatePop(backDestinationKey(), () -> navigateBackNow(NO_ANIMATION), () -> navigateBackNow(-1));
             } else {
                 backPreview.flushPending();
                 navigateBackNow(-1);
@@ -580,7 +580,7 @@ public final class MainActivity extends AppCompatActivity {
         loadInstalled();
     }
     void openScanResults() {
-        if (page == Page.SCAN) showPage(0);
+        if (page == Page.SCAN) render();
         else changePage(Page.SCAN);
     }
 
@@ -648,8 +648,8 @@ public final class MainActivity extends AppCompatActivity {
             int rtl = list.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
             list.setAlpha(0f);
             list.setTranslationX(dp(direction > 0 ? 28 : 22) * direction * rtl);
-            list.animate().alpha(1f).translationX(0f).setDuration(direction > 0 ? 260 : 230)
-                    .setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+            list.animate().alpha(1f).translationX(0f).setDuration(direction > 0 ? 260 : Motion.PAGE_RETURN_MS)
+                    .setInterpolator(direction > 0 ? Motion.EMPHASIZED_DECELERATE : Motion.RETURN_SETTLE).start();
         }
     }
 
@@ -1783,14 +1783,14 @@ public final class MainActivity extends AppCompatActivity {
                     setSummary(item.findViewById(R.id.hero_body), row.text());
                     ImageView icon = item.findViewById(R.id.row_icon);
                     boolean appBrand = row.icon() == R.drawable.ic_store;
-                    int size = dp(appBrand ? 56 : 40);
+                    int size = appBrand ? dp(56) : getResources().getDimensionPixelSize(R.dimen.row_icon_tile);
                     var iconLayout = icon.getLayoutParams();
                     if (iconLayout.width != size || iconLayout.height != size) {
                         iconLayout.width = size;
                         iconLayout.height = size;
                         icon.setLayoutParams(iconLayout);
                     }
-                    int inset = appBrand ? 0 : dp(8);
+                    int inset = appBrand ? 0 : getResources().getDimensionPixelSize(R.dimen.row_icon_inset);
                     icon.setPadding(inset, inset, inset, inset);
                     icon.setBackgroundResource(R.drawable.bg_app_icon);
                     IconImages.applyRoundedShape(icon);

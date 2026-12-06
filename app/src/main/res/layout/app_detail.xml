@@ -28,6 +28,7 @@
                     android:orientation="vertical" android:layout_marginStart="16dp">
                     <TextView android:id="@+id/detail_name" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:textAppearance="?attr/textAppearanceHeadlineSmall" android:fontFamily="sans-serif-medium"
+                        android:textStyle="normal" android:letterSpacing="0"
                         android:textColor="?attr/colorOnSurface"/>
                     <TextView android:id="@+id/detail_publisher" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceBodyMedium"

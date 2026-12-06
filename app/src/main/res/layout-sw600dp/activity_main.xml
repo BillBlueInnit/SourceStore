@@ -15,7 +15,7 @@
         <com.google.android.material.navigationrail.NavigationRailView android:id="@+id/nav_rail"
             android:layout_width="wrap_content" android:layout_height="match_parent"
             android:backgroundTint="?attr/colorSurfaceContainer" app:elevation="0dp"
-            app:labelVisibilityMode="labeled" app:menuGravity="center" app:menu="@menu/navigation"/>
+            app:itemIconSize="@dimen/ui_icon_size" app:labelVisibilityMode="labeled" app:menuGravity="center" app:menu="@menu/navigation"/>
 
         <LinearLayout android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="match_parent" android:orientation="vertical">

@@ -6,23 +6,27 @@ import android.animation.ValueAnimator;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Outline;
+import android.graphics.ColorFilter;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.text.Layout;
 import android.text.TextUtils;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.BackEventCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.OneShotPreDrawListener;
 import androidx.core.view.ViewCompat;
 
 import java.util.function.BooleanSupplier;
 
-/** Runs entry, toolbar back and predictive back on the same detail-to-card path. */
+/** Previews the full detail surface and morphs to the source card after commit. */
 final class DetailMotion {
     private final FrameLayout panel;
     private final View scrim;
@@ -44,12 +48,13 @@ final class DetailMotion {
     private float detailIconAlpha;
     private float radius;
     private float collapse;
-    private float gestureStart;
+    private float previewProgress;
     private float direction = 1f;
     private float touchStart;
     private float touchDelta;
     private boolean closing;
     private boolean previewing;
+    private PreviewPose returnStart;
     private ValueAnimator animator;
 
     private final ViewOutlineProvider outlineProvider = new ViewOutlineProvider() {
@@ -90,32 +95,30 @@ final class DetailMotion {
             if (detailView != detail || closing || previewing) return;
             startPath();
             draw(1f);
-            settle(0f, 320, this::showFully);
+            animate(1f, 0f, 320, Motion.EMPHASIZED_DECELERATE, this::draw, this::showFully);
         });
     }
 
     void beginPreview(BackEventCompat event) {
         if (!showing() || closing || !animated.getAsBoolean()) return;
         cancelAnimator();
-        if (anchor == null && collapse == 0f) startPath();
+        if (anchor != null || collapse != 0f || panel.getAlpha() != 1f) showFully();
         previewing = true;
         direction = event.getSwipeEdge() == BackEventCompat.EDGE_RIGHT ? -1f : 1f;
-        touchStart = event.getTouchY();
-        gestureStart = collapse;
-        draw(collapse);
+        touchStart = event.getTouchY() - touchDelta;
+        drawPreview(previewProgress);
     }
 
     void previewProgress(BackEventCompat event) {
         if (!previewing || closing) return;
         touchDelta = event.getTouchY() - touchStart;
-        float previewEnd = Motion.mix(gestureStart, 1f, 0.70f);
-        draw(Motion.mix(gestureStart, previewEnd, Motion.progress(event.getProgress())));
+        drawPreview(Motion.progress(event.getProgress()));
     }
 
     void cancelPreview() {
         if (!previewing || closing) return;
         previewing = false;
-        settle(0f, 240, this::showFully);
+        animate(previewProgress, 0f, 230, Motion.RETURN_SETTLE, this::drawPreview, this::showFully);
     }
 
     void dismiss(boolean animate) {
@@ -125,10 +128,39 @@ final class DetailMotion {
             return;
         }
         closing = true;
-        boolean gesture = previewing;
+        cancelAnimator();
         previewing = false;
-        if (collapse == 0f && anchor == null) startPath();
-        settle(1f, gesture ? 250 : 300, this::finish);
+        if (collapse == 0f && anchor == null) {
+            returnStart = new PreviewPose(panel.getScaleX(), panel.getTranslationX(), panel.getTranslationY(),
+                    panel.getTranslationZ(), previewProgress == 0f ? Motion.backStartRadiusPx(panel) : radius,
+                    previewProgress == 0f ? Motion.MAX_SCRIM_ALPHA : scrim.getAlpha());
+            // Measure both endpoints in the untransformed panel's coordinate space.
+            transformPanel(1f, 0f, 0f, 0f);
+            startPath();
+            draw(0f);
+        }
+        animate(collapse, 1f, Motion.DETAIL_RETURN_MS, Motion.RETURN_SETTLE, this::draw, this::finish);
+    }
+
+    private void drawPreview(float progress) {
+        previewProgress = progress;
+        clip.set(0, 0, panel.getWidth(), panel.getHeight());
+        radius = Motion.mix(Motion.backStartRadiusPx(panel), Motion.backTargetRadiusPx(panel, density), progress);
+        transformPanel(Motion.mix(1f, Motion.MIN_BACK_SCALE, progress),
+                Motion.horizontalShift(panel, direction, density, progress),
+                Motion.verticalShift(panel, touchDelta, density, progress),
+                Motion.BACK_ELEVATION_DP * density * progress);
+        scrim.setVisibility(View.VISIBLE);
+        scrim.setAlpha(Motion.MAX_SCRIM_ALPHA * (1f - progress));
+        applyOutline();
+    }
+
+    private void transformPanel(float scale, float x, float y, float elevation) {
+        panel.setScaleX(scale);
+        panel.setScaleY(scale);
+        panel.setTranslationX(x);
+        panel.setTranslationY(y);
+        panel.setTranslationZ(elevation);
     }
 
     private void startPath() {
@@ -154,29 +186,25 @@ final class DetailMotion {
     private void prepareTitle() {
         TextView title = detailView.findViewById(R.id.detail_name);
         if (title == null || TextUtils.isEmpty(title.getText())) return;
-        TextView cardTitle = findTitle(originCard, title.getText());
+        TextView cardTitle = originCard.findViewById(R.id.name);
+        if (cardTitle == null || !TextUtils.equals(title.getText(), cardTitle.getText())) return;
         Rect from = fullBounds(title);
         Rect to = fullBounds(cardTitle);
-        if (from == null || to == null) return;
-        var detailText = snapshot(title);
-        var cardText = snapshot(cardTitle);
-        movingTitle = new SharedTitle(title, cardTitle, title.getAlpha(), cardTitle.getAlpha(),
-                detailText, cardText, from, to);
-        panel.getOverlay().add(detailText);
-        panel.getOverlay().add(cardText);
-        title.setAlpha(0f);
-        cardTitle.setAlpha(0f);
+        Layout layout = title.getLayout();
+        Layout cardLayout = cardTitle.getLayout();
+        if (from == null || to == null || !singleUnbrokenLine(layout) || !singleUnbrokenLine(cardLayout)) return;
+        movingTitle = new SharedTitle(title, cardTitle, layout, textPosition(title, from), textPosition(cardTitle, to));
+        movingTitle.setBounds(0, 0, panel.getWidth(), panel.getHeight());
+        panel.getOverlay().add(movingTitle);
     }
 
-    private static TextView findTitle(View candidate, CharSequence text) {
-        if (candidate instanceof TextView title && TextUtils.equals(title.getText(), text)) return title;
-        if (candidate instanceof ViewGroup container) {
-            for (int i = 0; i < container.getChildCount(); i++) {
-                TextView match = findTitle(container.getChildAt(i), text);
-                if (match != null) return match;
-            }
-        }
-        return null;
+    private static boolean singleUnbrokenLine(Layout layout) {
+        return layout != null && layout.getLineCount() == 1 && layout.getEllipsisCount(0) == 0;
+    }
+
+    private static TextPosition textPosition(TextView view, Rect bounds) {
+        return new TextPosition(bounds.left + view.getCompoundPaddingLeft() + view.getLayout().getLineLeft(0),
+                bounds.top + view.getBaseline(), view.getTextSize(), view.getCurrentTextColor());
     }
 
     private BitmapDrawable snapshot(View view) {
@@ -209,14 +237,16 @@ final class DetailMotion {
         int height = panel.getHeight();
         if (width <= 0 || height <= 0) return;
         scrim.setVisibility(View.VISIBLE);
-        scrim.setAlpha(Motion.MAX_SCRIM_ALPHA * (1f - position));
-        if (panel.getOutlineProvider() != outlineProvider) {
-            panel.setOutlineProvider(outlineProvider);
-            panel.setClipToOutline(true);
-        }
+        float startScrim = returnStart == null ? Motion.MAX_SCRIM_ALPHA : returnStart.scrim;
+        float startRadius = returnStart == null ? Motion.backStartRadiusPx(panel) : returnStart.radius;
+        scrim.setAlpha(startScrim * (1f - position));
         if (anchor != null) {
+            if (returnStart != null) {
+                transformPanel(Motion.mix(returnStart.scale, 1f, position), returnStart.x * (1f - position),
+                        returnStart.y * (1f - position), returnStart.z * (1f - position));
+            }
             setBounds(clip, width, height, anchor.card, position);
-            radius = Motion.mix(Motion.deviceCornerRadiusPx(panel), anchor.radius, position);
+            radius = Motion.mix(startRadius, anchor.radius, position);
             detailContent.setAlpha(1f - segment(position, 0.06f, 0.55f));
             panel.setAlpha(1f - segment(position, 0.70f, 1f));
             if (movingIcon != null) {
@@ -224,23 +254,23 @@ final class DetailMotion {
                 // Transfer the remaining artwork opacity to the actual destination icon.
                 originIcon.setAlpha(originIconAlpha * segment(position, 0.70f, 1f));
             }
-            if (movingTitle != null) {
-                place(movingTitle.detailText, movingTitle.from, movingTitle.to, position);
-                place(movingTitle.cardText, movingTitle.from, movingTitle.to, position);
-                float textBlend = segment(position, 0.27f, 0.68f);
-                movingTitle.detailText.setAlpha(Math.round(255 * (1f - textBlend)));
-                movingTitle.cardText.setAlpha(Math.round(255 * textBlend));
-                movingTitle.card.setAlpha(movingTitle.cardAlpha * segment(position, 0.70f, 1f));
-            }
+            if (movingTitle != null) movingTitle.position(position);
         } else {
             clip.set(0, 0, width, height);
-            float scale = Motion.mix(1f, 0.88f, position);
-            panel.setScaleX(scale);
-            panel.setScaleY(scale);
-            panel.setTranslationX(Motion.horizontalShift(panel, direction, density, position));
-            panel.setTranslationY(Motion.verticalShift(panel, touchDelta, density, position));
-            radius = Motion.mix(Motion.backStartRadiusPx(panel), Motion.backTargetRadiusPx(panel, density), position);
+            PreviewPose start = returnStart == null ? new PreviewPose(1f, 0f, 0f, 0f, startRadius, startScrim) : returnStart;
+            transformPanel(Motion.mix(start.scale, 0.88f, position),
+                    Motion.mix(start.x, Motion.horizontalShift(panel, direction, density, 1f), position),
+                    start.y * (1f - position), start.z * (1f - position));
+            radius = Motion.mix(startRadius, Motion.backTargetRadiusPx(panel, density), position);
             panel.setAlpha(1f - segment(position, 0.55f, 1f));
+        }
+        applyOutline();
+    }
+
+    private void applyOutline() {
+        if (panel.getOutlineProvider() != outlineProvider) {
+            panel.setOutlineProvider(outlineProvider);
+            panel.setClipToOutline(true);
         }
         panel.invalidateOutline();
     }
@@ -261,13 +291,14 @@ final class DetailMotion {
         return Math.max(0f, Math.min(1f, (progress - start) / (end - start)));
     }
 
-    private void settle(float destination, long duration, Runnable finished) {
+    private void animate(float start, float destination, long duration, android.animation.TimeInterpolator curve,
+                         java.util.function.Consumer<Float> frame, Runnable finished) {
         cancelAnimator();
-        var next = ValueAnimator.ofFloat(collapse, destination);
+        var next = ValueAnimator.ofFloat(start, destination);
         animator = next;
         next.setDuration(duration);
-        next.setInterpolator(Motion.EMPHASIZED_DECELERATE);
-        next.addUpdateListener(frame -> draw((float) frame.getAnimatedValue()));
+        next.setInterpolator(curve);
+        next.addUpdateListener(value -> frame.accept((float) value.getAnimatedValue()));
         next.addListener(new AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(Animator animation) {
                 if (animator != animation) return;
@@ -292,20 +323,17 @@ final class DetailMotion {
             movingIcon = null;
         }
         if (movingTitle != null) {
-            panel.getOverlay().remove(movingTitle.detailText);
-            panel.getOverlay().remove(movingTitle.cardText);
-            movingTitle.detail.setAlpha(movingTitle.detailAlpha);
-            movingTitle.card.setAlpha(movingTitle.cardAlpha);
+            panel.getOverlay().remove(movingTitle);
+            movingTitle.restore();
             movingTitle = null;
         }
         anchor = null;
+        returnStart = null;
         collapse = 0f;
+        previewProgress = 0f;
         touchDelta = 0f;
         panel.setAlpha(1f);
-        panel.setScaleX(1f);
-        panel.setScaleY(1f);
-        panel.setTranslationX(0f);
-        panel.setTranslationY(0f);
+        transformPanel(1f, 0f, 0f, 0f);
         panel.setClipToOutline(false);
         panel.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         if (detailContent != null) detailContent.setAlpha(1f);
@@ -336,6 +364,58 @@ final class DetailMotion {
     }
 
     private record Anchor(Rect card, float radius, Rect detailIcon, Rect cardIcon) {}
-    private record SharedTitle(TextView detail, TextView card, float detailAlpha, float cardAlpha,
-                               BitmapDrawable detailText, BitmapDrawable cardText, Rect from, Rect to) {}
+    private record PreviewPose(float scale, float x, float y, float z, float radius, float scrim) {}
+    private record TextPosition(float x, float baseline, float size, int color) {}
+
+    private static final class SharedTitle extends Drawable {
+        private final TextView detail;
+        private final TextView card;
+        private final Layout layout;
+        private final TextPosition from;
+        private final TextPosition to;
+        private final float detailAlpha;
+        private final float cardAlpha;
+        private float progress;
+
+        SharedTitle(TextView detail, TextView card, Layout layout, TextPosition from, TextPosition to) {
+            this.detail = detail;
+            this.card = card;
+            this.layout = layout;
+            this.from = from;
+            this.to = to;
+            detailAlpha = detail.getAlpha();
+            cardAlpha = card.getAlpha();
+            detail.setAlpha(0f);
+            card.setAlpha(0f);
+        }
+
+        void position(float progress) {
+            this.progress = progress;
+            card.setAlpha(cardAlpha * segment(progress, 0.85f, 1f));
+            invalidateSelf();
+        }
+
+        void restore() {
+            detail.setAlpha(detailAlpha);
+            card.setAlpha(cardAlpha);
+        }
+
+        @Override public void draw(Canvas canvas) {
+            float scale = Motion.mix(from.size, to.size, progress) / from.size;
+            var paint = layout.getPaint();
+            int originalColor = paint.getColor();
+            int saved = canvas.save();
+            canvas.translate(Motion.mix(from.x, to.x, progress), Motion.mix(from.baseline, to.baseline, progress));
+            canvas.scale(scale, scale);
+            canvas.translate(-layout.getLineLeft(0), -layout.getLineBaseline(0));
+            paint.setColor(ColorUtils.blendARGB(from.color, to.color, progress));
+            layout.draw(canvas);
+            paint.setColor(originalColor);
+            canvas.restoreToCount(saved);
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter filter) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
 }

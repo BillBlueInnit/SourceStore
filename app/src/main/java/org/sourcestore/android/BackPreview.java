@@ -18,9 +18,7 @@ import androidx.core.view.OneShotPreDrawListener;
  */
 final class BackPreview {
     private static final long CANCEL_MS = 200;
-    private static final long COMMIT_MS = 190;
     private static final long PUSH_MS = 280;
-    private static final long POP_MS = 230;
 
     private final ImageView behind;
     private final View scrim;
@@ -131,11 +129,11 @@ final class BackPreview {
     }
 
     /** Plays a spatial reverse pop (e.g. tapping toolbar Back arrow): outgoing page exits right while destination glides in from left. */
-    void animatePop(String destinationKey, Runnable swapToDestination) {
+    void animatePop(String destinationKey, Runnable swapToDestination, Runnable fallback) {
         flushPending();
         Bitmap dest = screens.get(destinationKey);
         if (dest == null || current.getWidth() <= 0) {
-            swapToDestination.run();
+            fallback.run();
             return;
         }
         int rtl = current.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
@@ -155,10 +153,10 @@ final class BackPreview {
         current.setTranslationZ(8f * density);
 
         behind.animate().translationX(0f).scaleX(1f).scaleY(1f)
-                .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-        scrim.animate().alpha(0f).setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+                .setDuration(Motion.PAGE_RETURN_MS).setInterpolator(Motion.RETURN_SETTLE).start();
+        scrim.animate().alpha(0f).setDuration(Motion.PAGE_RETURN_MS).setInterpolator(Motion.RETURN_SETTLE).start();
         current.animate().alpha(0f).translationX(exitDist * rtl).translationZ(0f)
-                .setDuration(POP_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE)
+                .setDuration(Motion.PAGE_RETURN_MS).setInterpolator(Motion.RETURN_SETTLE)
                 .withEndAction(this::revealDestination).withLayer().start();
     }
 
@@ -209,10 +207,10 @@ final class BackPreview {
         }
     }
 
-    void commit(Runnable swapToDestination) {
-        if (!active || transitioning) {
+    void commit(Runnable swapToDestination, Runnable fallback) {
+        if (!active || transitioning || behind.getVisibility() != View.VISIBLE) {
             flushPending();
-            swapToDestination.run();
+            fallback.run();
             return;
         }
         transitioning = true;
@@ -220,11 +218,11 @@ final class BackPreview {
         pendingEndAction = swapToDestination;
 
         behind.animate().scaleX(1f).scaleY(1f).translationX(0f)
-                .setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
-        scrim.animate().alpha(0f).setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
+                .setDuration(Motion.PAGE_RETURN_MS).setInterpolator(Motion.RETURN_SETTLE).start();
+        scrim.animate().alpha(0f).setDuration(Motion.PAGE_RETURN_MS).setInterpolator(Motion.RETURN_SETTLE).start();
         current.animate().alpha(0f).scaleX(0.86f).scaleY(0.86f)
                 .translationXBy(28f * density * direction)
-                .setDuration(COMMIT_MS).setInterpolator(Motion.EMPHASIZED_DECELERATE)
+                .setDuration(Motion.PAGE_RETURN_MS).setInterpolator(Motion.RETURN_SETTLE)
                 .withEndAction(this::revealDestination).withLayer().start();
     }
 
