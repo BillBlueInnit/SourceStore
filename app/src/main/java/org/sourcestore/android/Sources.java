@@ -12,6 +12,9 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 final class Sources {
+    static final String ARKNIGHTS_PACKAGE = "com.hypergryph.arknights";
+    static final String ARKNIGHTS_DOWNLOAD = "https://ak.hypergryph.com/downloads/android_lastest";
+    private static final Set<String> ARKNIGHTS_HOSTS = Set.of("ak.hypergryph.com", "launcher.hypergryph.com", "ak.hycdn.cn");
     private static final String USER_AGENT = "SourceStore/0.4.0";
     private static final Pattern GITHUB = Pattern.compile("https://github\\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/?");
     private static final Pattern TENCENT = Pattern.compile("https://sj\\.qq\\.com/appdetail/([A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+)/?");
@@ -52,7 +55,7 @@ final class Sources {
         if (TENCENT.matcher(url).matches()) return "tencent";
         if (VIVO.matcher(url).matches()) return "vivo";
         if (VIVO_WEBSITE.equals(url)) return "vivo-website";
-        if (Network.https(url).encodedPath().toLowerCase(Locale.ROOT).endsWith(".apk")) return "direct";
+        if (ARKNIGHTS_DOWNLOAD.equals(url) || Network.https(url).encodedPath().toLowerCase(Locale.ROOT).endsWith(".apk")) return "direct";
         throw new IllegalArgumentException(UiText.get(R.string.copy_only_supports_https_apk_github_releases_t_151, "仅支持 HTTPS APK、GitHub Releases、应用宝与已知 vivo 地址"));
     }
 
@@ -60,6 +63,7 @@ final class Sources {
         validate(app.sourceType(), app.sourceUrl(), app.packageName());
         return switch (app.sourceType()) {
             case "direct" -> {
+                if (officialGame(app)) yield new Resolved(app.sourceUrl(), ARKNIGHTS_HOSTS::contains, "", 0);
                 String host = Network.https(app.sourceUrl()).host();
                 yield new Resolved(app.sourceUrl(), host::equals, "", 0);
             }
@@ -69,6 +73,11 @@ final class Sources {
             case "vivo-website" -> vivoWebsite(transfer);
             default -> throw new IOException(UiText.get(R.string.copy_source_temporarily_unavailable_424, "来源暂不可用"));
         };
+    }
+
+    static boolean officialGame(Catalog.App app) {
+        return app != null && app.trusted() && "direct".equals(app.sourceType())
+                && ARKNIGHTS_PACKAGE.equals(app.packageName()) && ARKNIGHTS_DOWNLOAD.equals(app.sourceUrl());
     }
 
     private static JsonObject json(String url, Network.Transfer transfer, String agent) throws IOException {

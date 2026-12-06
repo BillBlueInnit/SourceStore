@@ -169,3 +169,8 @@ ADB 只发现 API 36 模拟器。下列用例全部保留为待验证。
 | 用户选定应用的后台升级，蜂窝网络切换时的仅 Wi-Fi 限制与安装记录 | 待验证 |
 | vivo、OPPO、HyperOS 等特定 ROM 的文件选择、签名更新与安装器限制 | 待验证 |
 | 带 OBB 的真实 XAPK。Android 10 授权目录的实际写入，Android 11+ 的受限提示和厂商安装方式 | 待验证 |
+# 0.7.3 验证记录
+
+- 《明日方舟》官服经鹰角 HTTPS 官网入口和厂商 CDN 下载。完整 APK 为 2,000,226,133 字节，SDK `apksigner verify --verbose --print-certs` 通过，`aapt2 dump badging` 读取 `com.hypergryph.arknights`、版本 `2.8.01`、versionCode `220`、ARM64 与 ARMv7。包摘要和证书见内置目录及 `catalog/status.json`。
+- 普通下载 APK 上限 1 GiB。经维护名单确认的官网游戏可在设置中选择 1–4 GiB，默认 3 GiB。目录校验工具的官服 APK 上限为 4 GiB，解包和本地导入限制独立。
+- 官服规则与《明日方舟》记录在 China-Obtainium-Apps 提交 `5e0ff8f757c1e642e5a22ec8406b503a107322cb`。本版保留原目录中 571 条其他记录，另加入一条本项目独立完整验证的游戏。现有 34 个游戏分类候选暂不展示。

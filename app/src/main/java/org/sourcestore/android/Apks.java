@@ -109,16 +109,24 @@ final class Apks {
     static Prepared download(Context context, Catalog.App app, Network.Transfer transfer, File directory,
                               Runnable onVerify) throws Exception {
         if (!app.trusted()) throw new IOException(UiText.get(R.string.copy_missing_channel_certificate_fingerprint_p_544, "缺少渠道证书指纹，请先核对发布者的签名"));
+        boolean officialGame = Sources.officialGame(app);
+        long limit = officialGame ? gameLimitGiB(context) * Network.MAX_APK : Network.MAX_APK;
         var resolved = Sources.resolve(app, transfer);
         File stage = newStage(directory);
         try {
             File file = new File(stage, "base.apk");
             var digest = Signatures.sha256();
-            try (var response = Network.open(resolved.url(), resolved.allowed(), transfer, "SourceStore/0.1");
+            try (var response = Network.open(resolved.url(), resolved.allowed(), transfer, "SourceStore/0.1", officialGame);
                  var output = new java.security.DigestOutputStream(Files.newOutputStream(file.toPath()), digest)) {
                 var body = response.body();
-                if (body == null || body.contentLength() > Network.MAX_APK) throw new IOException(UiText.get(R.string.copy_unsupported_apk_size_33, "APK 大小不受支持"));
-                Network.copy(body.byteStream(), output, Network.MAX_APK, transfer, body.contentLength());
+                if (body == null) throw new IOException(context.getString(R.string.copy_unsupported_apk_size_33));
+                if (body.contentLength() > limit) throw new IOException(officialGame
+                        ? context.getString(R.string.official_game_apk_over_limit, limit / Network.MAX_APK)
+                        : context.getString(R.string.copy_unsupported_apk_size_33));
+                if (body.contentLength() > stage.getUsableSpace()) {
+                    throw new IOException(context.getString(R.string.copy_installation_failed_insufficient_device_s_238));
+                }
+                Network.copy(body.byteStream(), output, limit, transfer, body.contentLength());
             }
             transfer.ensureActive();
             if (onVerify != null) onVerify.run();
@@ -146,6 +154,11 @@ final class Apks {
             discard(stage);
             throw error;
         }
+    }
+
+    static int gameLimitGiB(Context context) {
+        int limit = StoreRepository.preferences(context).getInt(StoreRepository.GAME_APK_LIMIT, Network.DEFAULT_GAME_APK_GIB);
+        return Math.max(1, Math.min(Network.MAX_GAME_APK_GIB, limit));
     }
 
     static File newStage(Context context) throws IOException {

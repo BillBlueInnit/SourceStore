@@ -25,6 +25,7 @@ import java.util.Map;
 final class StoreRepository {
     static final String DELETE_FILES = "delete-files";
     static final String WIFI_ONLY = "wifi-only";
+    static final String GAME_APK_LIMIT = "official-game-apk-limit-gib";
     static final String AUTO_ENABLED = "auto-enabled";
     static final String AUTO_INSTALL_DOWNLOADS = "auto-install-downloads";
     static final String AUTO_CHECK_SELF_UPDATE = "auto-check-self-update";
@@ -75,7 +76,9 @@ final class StoreRepository {
     Snapshot snapshot() throws IOException {
         Catalog.Feed bundled = readBundled();
         var builtInMap = new LinkedHashMap<String, Catalog.App>();
-        for (var app : bundled.apps()) builtInMap.put(app.packageName(), app);
+        for (var app : bundled.apps()) {
+            if (allowsBuiltInGame(app, app)) builtInMap.put(app.packageName(), app);
+        }
 
         boolean fromRemote = false;
         File cacheFile = builtInCacheFile();
@@ -88,6 +91,7 @@ final class StoreRepository {
                     // while keeping bundled fallback intact if remote is older or partial.
                     for (var remoteApp : cached.apps()) {
                         var localApp = builtInMap.get(remoteApp.packageName());
+                        if (!allowsBuiltInGame(remoteApp, localApp)) continue;
                         builtInMap.put(remoteApp.packageName(), mergeBuiltInApp(localApp, remoteApp));
                     }
                     fromRemote = true;
@@ -154,6 +158,21 @@ final class StoreRepository {
         return remote;
     }
 
+    private static boolean isGame(Catalog.App app) {
+        return app != null && switch (app.category()) {
+            case "games", "游戏与社区", "Games & Community" -> true;
+            default -> false;
+        };
+    }
+
+    static boolean allowsBuiltInGame(Catalog.App app, Catalog.App bundled) {
+        if (!isGame(app) && !isGame(bundled)) return true;
+        return bundled != null && isGame(bundled) && bundled.trusted() && app.trusted()
+                && "direct".equals(bundled.sourceType()) && "direct".equals(app.sourceType())
+                && bundled.packageName().equals(app.packageName()) && bundled.sourceUrl().equals(app.sourceUrl())
+                && Signatures.matches(bundled.certificates(), app.certificates());
+    }
+
     private static int sourcePriority(String source) {
         return switch (source) {
             case "vivo" -> 4;
@@ -195,6 +214,7 @@ final class StoreRepository {
                 var app = entry.app();
                 if (!app.trusted() || entry.trackOnly()) continue;
                 var local = bundledByPkg.get(app.packageName());
+                if (!allowsBuiltInGame(app, local)) continue;
                 if (local != null && local.sourceType().equals(app.sourceType())
                         && local.sourceUrl().equals(app.sourceUrl())
                         && Signatures.matches(local.certificates(), app.certificates())) {
@@ -225,8 +245,13 @@ final class StoreRepository {
                 String text = new String(raw, StandardCharsets.UTF_8);
                 Catalog.Feed parsed = Catalog.parse(text);
                 if (!parsed.apps().isEmpty()) {
-                    serialized = text;
-                    count = parsed.apps().size();
+                    var approved = parsed.apps().stream()
+                            .filter(app -> allowsBuiltInGame(app, bundledByPkg.get(app.packageName())))
+                            .collect(java.util.stream.Collectors.toList());
+                    if (!approved.isEmpty()) {
+                        serialized = toCatalogV1Json(parsed.sourceId(), parsed.generatedAt().toString(), approved);
+                        count = approved.size();
+                    }
                 }
             } catch (Exception error) {
                 if (transfer.cancelled()) throw new IOException(UiText.get(R.string.copy_operation_canceled_359, "操作已取消"), error);

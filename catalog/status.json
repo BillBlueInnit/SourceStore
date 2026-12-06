@@ -1,5 +1,5 @@
 {
-  "appCount": 606,
+  "appCount": 572,
   "cachedCount": 0,
   "candidatePackages": 606,
   "checks": [
@@ -992,321 +992,6 @@
       "packageName": "com.cebbank.mobile.cemb",
       "sourceType": "tencent",
       "sourceUrl": "https://sj.qq.com/appdetail/com.cebbank.mobile.cemb"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.sgame",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.sgame"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.pubgmhd",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.pubgmhd"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.jkchess",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.jkchess"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.lolm",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.lolm"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.KiHan",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.KiHan"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.speedmobile",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.speedmobile"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.cf",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.cf"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.letsgo",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.letsgo"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.gamehelper.smoba",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.gamehelper.smoba"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.gamehelper.pg",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.gamehelper.pg"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.qt.qtl",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qt.qtl"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.qt.sns",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qt.sns"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.netease.gl",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.netease.gl"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.max.xiaoheihe",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.max.xiaoheihe"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.kurogame.kjq",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.kurogame.kjq"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.njh.biubiu",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.njh.biubiu"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.qqgame.hlddz",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.qqgame.hlddz"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.qqgame.xq",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqgame.xq"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.dfm",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.dfm"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.codev",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.codev"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.dnf",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.dnf"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.nn.accelerator.box",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.nn.accelerator.box"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.mihoyo.hyperion",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.mihoyo.hyperion"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.netease.wdsjsq",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.netease.wdsjsq"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.carrot.carrotfantasy",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.carrot.carrotfantasy"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.tencent.tmgp.ttwq",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.ttwq"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.happyelements.AndroidAnimal",
-      "sourceType": "vivo",
-      "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=51243"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.miHoYo.Nap",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.miHoYo.Nap"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.kurogame.mingchao",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.kurogame.mingchao"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "cn.wsds.gamemaster",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/cn.wsds.gamemaster"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.hypergryph.arknights",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.hypergryph.arknights"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.kiloo.subwaysurf",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.kiloo.subwaysurf"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.netease.uu",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.netease.uu"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.miHoYo.hkrpg",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.miHoYo.hkrpg"
-    },
-    {
-      "latestCheck": {
-        "checkedAt": "2026-12-04T00:00:00Z",
-        "status": "verified"
-      },
-      "packageName": "com.hypergryph.skland",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.hypergryph.skland"
     },
     {
       "latestCheck": {
@@ -5465,14 +5150,169 @@
       "packageName": "com.huanxi.video",
       "sourceType": "tencent",
       "sourceUrl": "https://sj.qq.com/appdetail/com.huanxi.video"
+    },
+    {
+      "latestCheck": {
+        "artifact": {
+          "sha256": "221ca214576dcb4ee0730b211350b3ca6230509521c273c0a8a0d03537ae1f6b",
+          "sizeBytes": 2000226133,
+          "versionCode": 220
+        },
+        "certificates": [
+          "0c19c23babe855598f7424c180d930a231782f87b626bb3d55ca7335e13720af"
+        ],
+        "checkedAt": "2026-12-06T05:02:56Z",
+        "officialUrl": "https://ak.hypergryph.com/lps/v26",
+        "status": "verified"
+      },
+      "packageName": "com.hypergryph.arknights",
+      "sourceType": "direct",
+      "sourceUrl": "https://ak.hypergryph.com/downloads/android_lastest"
     }
   ],
-  "eligibleCount": 606,
-  "eligibleVerifiedCount": 606,
-  "generatedAt": "2026-12-05T00:00:00Z",
-  "rejectedCandidates": [],
+  "eligibleCount": 572,
+  "eligibleVerifiedCount": 572,
+  "generatedAt": "2026-12-06T05:02:56Z",
+  "rejectedCandidates": [
+    {
+      "packageName": "com.tencent.tmgp.sgame",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.pubgmhd",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.jkchess",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.lolm",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.KiHan",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.speedmobile",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.cf",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.letsgo",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.gamehelper.smoba",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.gamehelper.pg",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.qt.qtl",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.qt.sns",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.netease.gl",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.max.xiaoheihe",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.kurogame.kjq",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.njh.biubiu",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.qqgame.hlddz",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.qqgame.xq",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.dfm",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.codev",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.dnf",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.nn.accelerator.box",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.mihoyo.hyperion",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.netease.wdsjsq",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.carrot.carrotfantasy",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.tencent.tmgp.ttwq",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.happyelements.AndroidAnimal",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.miHoYo.Nap",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.kurogame.mingchao",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "cn.wsds.gamemaster",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.kiloo.subwaysurf",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.netease.uu",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.miHoYo.hkrpg",
+      "reason": "Official-server APK not independently verified"
+    },
+    {
+      "packageName": "com.hypergryph.skland",
+      "reason": "Official-server APK not independently verified"
+    }
+  ],
   "seedTargetMet": true,
   "upstream": "https://github.com/BillBlueInnit/China-Obtainium-Apps",
   "upstreamCommit": "bb3cffbf2080f2c01938018c23c398e2d7ec3c0e",
-  "verifiedCount": 606
+  "verifiedCount": 572
 }

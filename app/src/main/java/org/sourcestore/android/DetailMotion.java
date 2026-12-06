@@ -14,6 +14,7 @@ import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -31,6 +32,7 @@ final class DetailMotion {
     private final FrameLayout panel;
     private final View scrim;
     private final View browse;
+    private final ViewGroup overlayHost;
     private final BooleanSupplier animated;
     private final Runnable stateChanged;
     private final float density;
@@ -56,6 +58,7 @@ final class DetailMotion {
     private boolean previewing;
     private PreviewPose returnStart;
     private ValueAnimator animator;
+    private Runnable pendingContent;
 
     private final ViewOutlineProvider outlineProvider = new ViewOutlineProvider() {
         @Override public void getOutline(View view, Outline outline) {
@@ -67,6 +70,7 @@ final class DetailMotion {
         this.panel = panel;
         this.scrim = scrim;
         this.browse = browse;
+        this.overlayHost = (ViewGroup) panel.getParent();
         this.animated = animated;
         this.stateChanged = stateChanged;
         density = panel.getResources().getDisplayMetrics().density;
@@ -74,6 +78,12 @@ final class DetailMotion {
 
     boolean showing() { return panel.getVisibility() == View.VISIBLE; }
     View currentView() { return detailView; }
+
+    void updateContent(View view, Runnable update) {
+        if (detailView != view || closing) return;
+        if (previewing || animator != null || panel.getAlpha() == 0f) pendingContent = update;
+        else update.run();
+    }
 
     void show(String title, View detail, ImageView detailIcon, View card, View cardIcon) {
         if (showing()) finishSilent();
@@ -95,7 +105,7 @@ final class DetailMotion {
             if (detailView != detail || closing || previewing) return;
             startPath();
             draw(1f);
-            animate(1f, 0f, 320, Motion.EMPHASIZED_DECELERATE, this::draw, this::showFully);
+            animate(1f, 0f, 320, Motion.EMPHASIZED_DECELERATE, this::draw, this::finishOpening);
         });
     }
 
@@ -118,7 +128,7 @@ final class DetailMotion {
     void cancelPreview() {
         if (!previewing || closing) return;
         previewing = false;
-        animate(previewProgress, 0f, 230, Motion.RETURN_SETTLE, this::drawPreview, this::showFully);
+        animate(previewProgress, 0f, 230, Motion.RETURN_SETTLE, this::drawPreview, this::finishOpening);
     }
 
     void dismiss(boolean animate) {
@@ -176,7 +186,7 @@ final class DetailMotion {
 
         // Use the displayed artwork so neither Glide nor RecyclerView can swap it mid-gesture.
         movingIcon = snapshot(icon);
-        panel.getOverlay().add(movingIcon);
+        overlayHost.getOverlay().add(movingIcon);
         detailIconAlpha = icon.getAlpha();
         originIconAlpha = originIcon.getAlpha();
         icon.setAlpha(0f);
@@ -194,8 +204,8 @@ final class DetailMotion {
         Layout cardLayout = cardTitle.getLayout();
         if (from == null || to == null || !singleUnbrokenLine(layout) || !singleUnbrokenLine(cardLayout)) return;
         movingTitle = new SharedTitle(title, cardTitle, layout, textPosition(title, from), textPosition(cardTitle, to));
-        movingTitle.setBounds(0, 0, panel.getWidth(), panel.getHeight());
-        panel.getOverlay().add(movingTitle);
+        movingTitle.setBounds(0, 0, overlayHost.getWidth(), overlayHost.getHeight());
+        overlayHost.getOverlay().add(movingTitle);
     }
 
     private static boolean singleUnbrokenLine(Layout layout) {
@@ -249,12 +259,19 @@ final class DetailMotion {
             radius = Motion.mix(startRadius, anchor.radius, position);
             detailContent.setAlpha(1f - segment(position, 0.06f, 0.55f));
             panel.setAlpha(1f - segment(position, 0.70f, 1f));
+            float scale = panel.getScaleX();
+            float x = panel.getLeft() + panel.getTranslationX() + panel.getPivotX() * (1f - scale);
+            float y = panel.getTop() + panel.getTranslationY() + panel.getPivotY() * (1f - scale);
             if (movingIcon != null) {
-                place(movingIcon, anchor.detailIcon, anchor.cardIcon, position);
-                // Transfer the remaining artwork opacity to the actual destination icon.
-                originIcon.setAlpha(originIconAlpha * segment(position, 0.70f, 1f));
+                Rect from = anchor.detailIcon;
+                Rect to = anchor.cardIcon;
+                movingIcon.setBounds(
+                        Math.round(x + scale * Motion.mix(from.left, to.left, position)),
+                        Math.round(y + scale * Motion.mix(from.top, to.top, position)),
+                        Math.round(x + scale * Motion.mix(from.right, to.right, position)),
+                        Math.round(y + scale * Motion.mix(from.bottom, to.bottom, position)));
             }
-            if (movingTitle != null) movingTitle.position(position);
+            if (movingTitle != null) movingTitle.position(position, scale, x, y);
         } else {
             clip.set(0, 0, width, height);
             PreviewPose start = returnStart == null ? new PreviewPose(1f, 0f, 0f, 0f, startRadius, startScrim) : returnStart;
@@ -281,11 +298,6 @@ final class DetailMotion {
     }
 
     private static int blend(int from, int to, float t) { return Math.round(Motion.mix(from, to, t)); }
-
-    private static void place(BitmapDrawable artwork, Rect from, Rect to, float t) {
-        artwork.setBounds(blend(from.left, to.left, t), blend(from.top, to.top, t),
-                blend(from.right, to.right, t), blend(from.bottom, to.bottom, t));
-    }
 
     private static float segment(float progress, float start, float end) {
         return Math.max(0f, Math.min(1f, (progress - start) / (end - start)));
@@ -317,13 +329,13 @@ final class DetailMotion {
 
     private void showFully() {
         if (movingIcon != null) {
-            panel.getOverlay().remove(movingIcon);
+            overlayHost.getOverlay().remove(movingIcon);
             icon.setAlpha(detailIconAlpha);
             originIcon.setAlpha(originIconAlpha);
             movingIcon = null;
         }
         if (movingTitle != null) {
-            panel.getOverlay().remove(movingTitle);
+            overlayHost.getOverlay().remove(movingTitle);
             movingTitle.restore();
             movingTitle = null;
         }
@@ -339,11 +351,19 @@ final class DetailMotion {
         if (detailContent != null) detailContent.setAlpha(1f);
     }
 
+    private void finishOpening() {
+        showFully();
+        Runnable update = pendingContent;
+        pendingContent = null;
+        if (update != null) update.run();
+    }
+
     private void finishSilent() {
         cancelAnimator();
         showFully();
         panel.setVisibility(View.GONE);
         panel.removeAllViews();
+        pendingContent = null;
         scrim.setVisibility(View.GONE);
         scrim.setAlpha(0f);
         browse.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
@@ -376,6 +396,9 @@ final class DetailMotion {
         private final float detailAlpha;
         private final float cardAlpha;
         private float progress;
+        private float scale;
+        private float x;
+        private float y;
 
         SharedTitle(TextView detail, TextView card, Layout layout, TextPosition from, TextPosition to) {
             this.detail = detail;
@@ -389,9 +412,11 @@ final class DetailMotion {
             card.setAlpha(0f);
         }
 
-        void position(float progress) {
+        void position(float progress, float scale, float x, float y) {
             this.progress = progress;
-            card.setAlpha(cardAlpha * segment(progress, 0.85f, 1f));
+            this.scale = scale;
+            this.x = x;
+            this.y = y;
             invalidateSelf();
         }
 
@@ -401,12 +426,13 @@ final class DetailMotion {
         }
 
         @Override public void draw(Canvas canvas) {
-            float scale = Motion.mix(from.size, to.size, progress) / from.size;
+            float textScale = scale * Motion.mix(from.size, to.size, progress) / from.size;
             var paint = layout.getPaint();
             int originalColor = paint.getColor();
             int saved = canvas.save();
-            canvas.translate(Motion.mix(from.x, to.x, progress), Motion.mix(from.baseline, to.baseline, progress));
-            canvas.scale(scale, scale);
+            canvas.translate(x + scale * Motion.mix(from.x, to.x, progress),
+                    y + scale * Motion.mix(from.baseline, to.baseline, progress));
+            canvas.scale(textScale, textScale);
             canvas.translate(-layout.getLineLeft(0), -layout.getLineBaseline(0));
             paint.setColor(ColorUtils.blendARGB(from.color, to.color, progress));
             layout.draw(canvas);

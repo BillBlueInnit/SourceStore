@@ -166,7 +166,10 @@ final class Management {
                     }
                     store.preferences.edit().putBoolean(StoreRepository.AUTO_ENABLED, enabled).apply();
                 }));
-        rows.add(preference(UiText.get(R.string.copy_background_install_on_wi_fi_only_211, "后台安装仅限 Wi-Fi"), UiText.get(R.string.copy_avoid_automatically_downloading_large_pac_590, "避免在移动网络下自动下载大体积安装包"), R.drawable.ic_source, StoreRepository.WIFI_ONLY, true));
+        rows.add(preference(UiText.get(R.string.copy_background_install_on_wi_fi_only_211, "后台安装仅限 Wi-Fi"), UiText.get(R.string.copy_avoid_automatically_downloading_large_pac_590, "避免在移动网络下自动下载大体积安装包"), R.drawable.ic_wifi, StoreRepository.WIFI_ONLY, true));
+        rows.add(MainActivity.Row.action(activity.getString(R.string.official_game_apk_limit),
+                activity.getString(R.string.official_game_apk_limit_value, Apks.gameLimitGiB(activity)),
+                R.drawable.ic_download, this::chooseGameLimit));
         rows.add(preference(UiText.get(R.string.copy_auto_check_for_updates_on_launch_213, "启动时自动检查更新"), UiText.get(R.string.copy_silently_check_for_sourcestore_updates_on_471, "每次打开应用时静默检查 SourceStore 新版本"),
                 R.drawable.ic_refresh, StoreRepository.AUTO_CHECK_SELF_UPDATE, false));
         rows.add(MainActivity.Row.action(UiText.get(R.string.copy_install_unknown_apps_permission_244, "安装未知应用权限"), UiText.get(R.string.copy_manage_install_source_permissions_in_syst_221, "在系统设置中管理安装来源授权"), R.drawable.ic_check, activity::unknownSources));
@@ -187,6 +190,17 @@ final class Management {
     private MainActivity.Row preference(String title, String summary, int icon, String key, boolean fallback) {
         return MainActivity.Row.toggle(title, summary, icon, store.preferences.getBoolean(key, fallback),
                 enabled -> store.preferences.edit().putBoolean(key, enabled).apply());
+    }
+
+    private void chooseGameLimit() {
+        String[] values = new String[Network.MAX_GAME_APK_GIB];
+        for (int i = 0; i < values.length; i++) values[i] = activity.getString(R.string.official_game_apk_limit_value, i + 1);
+        new MaterialAlertDialogBuilder(activity).setTitle(R.string.official_game_apk_limit)
+                .setSingleChoiceItems(values, Apks.gameLimitGiB(activity) - 1, (dialog, choice) -> {
+                    store.preferences.edit().putInt(StoreRepository.GAME_APK_LIMIT, choice + 1).apply();
+                    dialog.dismiss();
+                    activity.render();
+                }).setNegativeButton(R.string.copy_cancel_199, null).show();
     }
 
     private String appearanceLabel() {
@@ -399,8 +413,7 @@ final class Management {
     private void showSelfUpdateDialog(StoreRelease.Release release, boolean allowSkipVersion) {
         var mode = PrivilegedInstall.mode(store);
         boolean privileged = mode == PrivilegedInstall.Mode.ROOT
-                || (mode == PrivilegedInstall.Mode.SHIZUKU && PrivilegedInstall.shizukuGranted())
-                || rootAvailable;
+                || (mode == PrivilegedInstall.Mode.SHIZUKU && PrivilegedInstall.shizukuGranted());
         var body = new StringBuilder();
         body.append(UiText.get(R.string.copy_current_version_331, "当前版本  ")).append(version()).append(UiText.get(R.string.copy_latest_version_102, "\n最新版本  ")).append(release.version());
         if (release.apkSize() > 0) body.append(UiText.get(R.string.copy_package_size_98, "\n安装包大小  ")).append(formatSize(release.apkSize()));
@@ -430,6 +443,10 @@ final class Management {
     }
 
     private void downloadAndInstallSelfUpdate(StoreRelease.Release release) {
+        downloadAndInstallSelfUpdate(release, null);
+    }
+
+    private void downloadAndInstallSelfUpdate(StoreRelease.Release release, InstallEngine.PendingSelfUpdate replace) {
         var current = Apks.installed(store.context, store.context.getPackageName(), 0);
         if (current == null || current.versionName == null) return;
         if (StoreRelease.compare(release.version(), current.versionName) <= 0) {
@@ -437,20 +454,23 @@ final class Management {
             return;
         }
         if (!activity.requireOnline(() -> downloadAndInstallSelfUpdate(release))) return;
-        var currentMode = PrivilegedInstall.mode(store);
-        var effectiveMode = currentMode != PrivilegedInstall.Mode.SYSTEM
-                ? currentMode
-                : (rootAvailable ? PrivilegedInstall.Mode.ROOT : PrivilegedInstall.Mode.SYSTEM);
+        var effectiveMode = PrivilegedInstall.mode(store);
         if (effectiveMode == PrivilegedInstall.Mode.SYSTEM && !activity.authorizeInstall(null)) return;
         if (effectiveMode == PrivilegedInstall.Mode.SHIZUKU && !PrivilegedInstall.shizukuGranted()) {
             if (!activity.authorizeInstall(null)) return;
         }
         activity.transfer(UiText.get(R.string.copy_update_sourcestore_394, "更新 SourceStore ") + release.version(), UiText.get(R.string.copy_downloading_officially_signed_package_446, "正在下载正式签名安装包…"),
                 token -> {
+                    InstallEngine.checkSelfUpdate(store, replace);
                     Apks.Prepared prepared = StoreRelease.downloadAndPrepare(store.context, release, token);
-                    token.beginCommit();
-                    InstallEngine.submit(store, prepared, effectiveMode, null);
-                    return prepared;
+                    try {
+                        token.beginCommit();
+                        InstallEngine.submit(store, prepared, effectiveMode, null);
+                        return prepared;
+                    } catch (Exception error) {
+                        Apks.discard(prepared.stage());
+                        throw error;
+                    }
                 },
                 prepared -> {
                     store.preferences.edit().remove(StoreRepository.IGNORED_SELF_UPDATE_TAG).apply();
@@ -460,10 +480,14 @@ final class Management {
                         activity.toast(UiText.get(R.string.copy_sourcestore_auto_updated_to_86, "SourceStore 已自动更新至 ") + release.version());
                     }
                 },
-                prepared -> Apks.discard(prepared.stage()),
+                null,
                 () -> downloadAndInstallSelfUpdate(release),
                 true,
                 error -> {
+                    if (error instanceof InstallEngine.PendingSelfUpdate pending) {
+                        showPendingSelfUpdate(release, pending);
+                        return true;
+                    }
                     if (error instanceof StoreRelease.SignatureConflictException) {
                         new MaterialAlertDialogBuilder(activity)
                                 .setTitle(UiText.get(R.string.copy_signature_mismatch_cannot_overwrite_direc_515, "签名不一致，无法直接覆盖"))
@@ -475,6 +499,25 @@ final class Management {
                     }
                     return false;
                 });
+    }
+
+    private void showPendingSelfUpdate(StoreRelease.Release release, InstallEngine.PendingSelfUpdate pending) {
+        Intent confirmation = InstallReceiver.confirmation(pending);
+        var dialog = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.self_update_pending)
+                .setMessage(confirmation == null ? R.string.self_update_pending_restart : R.string.self_update_pending_continue)
+                .setNegativeButton(R.string.copy_close_167, null)
+                .setNeutralButton(R.string.self_update_restart, (d, w) -> downloadAndInstallSelfUpdate(release, pending));
+        if (confirmation != null) {
+            dialog.setPositiveButton(R.string.self_update_continue, (d, w) -> {
+                try {
+                    activity.startActivity(confirmation);
+                } catch (RuntimeException error) {
+                    showPendingSelfUpdate(release, new InstallEngine.PendingSelfUpdate(pending.sessions, java.util.List.of()));
+                }
+            });
+        }
+        dialog.show();
     }
 
     private void chooseFile() { filePicker.launch(new String[]{"*/*"}); }

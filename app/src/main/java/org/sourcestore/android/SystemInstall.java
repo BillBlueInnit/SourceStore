@@ -33,7 +33,9 @@ final class SystemInstall {
                 String name = index++ == 0 ? "base.apk" : "split_" + index + ".apk";
                 try (var in = Files.newInputStream(part.file().toPath());
                      var out = session.openWrite(name, 0, part.file().length())) {
-                    Network.copy(in, out, Network.MAX_APK, new Network.Transfer(null), part.file().length());
+                    long limit = Sources.ARKNIGHTS_PACKAGE.equals(info.packageName())
+                            ? Network.MAX_GAME_APK_GIB * Network.MAX_APK : Network.MAX_APK;
+                    Network.copy(in, out, limit, new Network.Transfer(null), part.file().length());
                     session.fsync(out);
                 }
             }

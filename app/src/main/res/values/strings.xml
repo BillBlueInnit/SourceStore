@@ -1,4 +1,13 @@
 <resources>
+    <string name="official_game_apk_limit">Official game APK size limit</string>
+    <string name="official_game_apk_limit_value">%1$d GiB</string>
+    <string name="official_game_apk_over_limit">This game APK exceeds your %1$d GiB limit. You can change it in Settings.</string>
+    <string name="install_session_ended">Previous install session ended. Its result is unavailable.</string>
+    <string name="self_update_pending">SourceStore update waiting</string>
+    <string name="self_update_pending_continue">Continue in the Android installer, or cancel the old session and start again.</string>
+    <string name="self_update_pending_restart">The previous installer screen is unavailable. Cancel its session to restart this update.</string>
+    <string name="self_update_restart">Cancel and retry</string>
+    <string name="self_update_continue">Continue installation</string>
     <string name="source_version_unavailable">This source does not publish an Android version code. The catalog has no newer verified version.</string>
     <string name="source_version_current">You already have the latest version from this source.</string>
     <string name="source_update_available">Update available</string>

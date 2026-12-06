@@ -110,6 +110,13 @@ public final class Updates {
             var old = store.probe(app);
             long known = Math.max(old.versionCode, app.versionCode());
             if (!app.trusted()) throw new IOException(UiText.get(R.string.copy_missing_channel_fingerprint_unable_to_ver_543, "缺少渠道指纹，无法验证 APK 版本"));
+            if (Sources.officialGame(app) && background) {
+                var installed = Apks.installed(store.context, app.packageName(), 0);
+                if (installed == null || known <= Apks.code(installed) || !store.selected(app)
+                        || !store.wifiAllowed() || !store.preferences.getBoolean(StoreRepository.AUTO_ENABLED, false)) {
+                    return store.context.getString(R.string.source_version_unavailable);
+                }
+            }
             if (!force && (app.sourceType().equals("tencent") || app.sourceType().equals("vivo"))) {
                 var metadata = app.sourceType().equals("tencent")
                         ? Sources.tencentMetadata(app, transfer)

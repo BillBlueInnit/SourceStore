@@ -35,6 +35,10 @@ HEX = re.compile(r"[0-9a-f]{64}")
 SIGNER = re.compile(r"^Signer #[0-9]+ certificate SHA-256 digest: ([A-Fa-f0-9:]+)$", re.M)
 AAPT = re.compile(r"^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'(.*)$", re.M)
 MAX_APK = 1024**3
+MAX_GAME_APK = 4 * MAX_APK
+ARKNIGHTS_PACKAGE = "com.hypergryph.arknights"
+ARKNIGHTS_DOWNLOAD = "https://ak.hypergryph.com/downloads/android_lastest"
+ARKNIGHTS_HOSTS = {"ak.hypergryph.com", "launcher.hypergryph.com", "ak.hycdn.cn"}
 MAX_META = 2_000_000
 MOBILE = "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36"
 TRANSIENT = {401, 403, 408, 425, 429, 500, 502, 503, 504}
@@ -190,9 +194,16 @@ def upgrade_https(url):
     return parts._replace(scheme="https", netloc=parts.hostname).geturl()
 
 
+def official_game(app):
+    return (app.get("packageName") == ARKNIGHTS_PACKAGE and app["sourceType"] == "direct"
+            and app["sourceUrl"] == ARKNIGHTS_DOWNLOAD)
+
+
 def resolve(app, timeout):
     kind, source = app["sourceType"], app["sourceUrl"]
     if kind == "direct":
+        if official_game(app):
+            return source, ARKNIGHTS_HOSTS.__contains__, {}
         headers_host = urlsplit(source).hostname
         # Direct channels may redirect within their own origin only.
         return source, lambda host: host == headers_host, {}
@@ -247,18 +258,18 @@ def resolve(app, timeout):
     raise Unsupported(f"Unsupported source type: {kind}")
 
 
-def download(url, path, timeout, allowed):
-    deadline = time.monotonic() + max(180, timeout * 12)
+def download(url, path, timeout, allowed, limit=MAX_APK):
+    deadline = time.monotonic() + (1500 if limit > MAX_APK else max(180, timeout * 12))
     size, digest = 0, hashlib.sha256()
     with open_response(url, timeout, allowed) as response, path.open("wb") as output:
         length = response.headers.get("Content-Length")
-        if response.status != 200 or (length and not 0 < int(length) <= MAX_APK):
+        if response.status != 200 or (length and not 0 < int(length) <= limit):
             raise ValueError("Server did not provide a complete APK within the size limit")
         while block := response.read(1024 * 1024):
             if time.monotonic() > deadline:
                 raise TimeoutError("APK download deadline exceeded")
             size += len(block)
-            if size > MAX_APK:
+            if size > limit:
                 raise ValueError("APK exceeds size limit")
             output.write(block)
             digest.update(block)
@@ -322,13 +333,17 @@ def import_candidates(checkout, destination):
             kind = kinds.get(original_type, original_type)
             if kind == "html" and url == VIVO_SITE:
                 kind = "vivo-website"
+            game = upstream["category"] == "games"
+            if game and (kind != "direct" or upstream.get("status") != "verified"):
+                rejected.append({"packageName": package, "reason": "Games require a verified official direct APK", "file": file.name})
+                continue
             entry = entries.setdefault(package, {"packageName": package, "sources": []})
             certs = evidence.get("certificates", [])
             pub = evidence.get("publisher") or upstream.get("publisher") or ""
             base_evidence = {"file": "apps/" + file.name, "checkedOn": upstream.get("checked_on"),
                              "status": upstream.get("status"), "officialUrl": upstream.get("official_url"),
                              "verification": evidence}
-            if certs and kind != "tencent":
+            if certs and kind != "tencent" and not game:
                 tencent_url = f"https://sj.qq.com/appdetail/{package}"
                 if not any(s["sourceType"] == "tencent" and s["sourceUrl"] == tencent_url for s in entry["sources"]):
                     entry["sources"].append({
@@ -351,10 +366,11 @@ def import_candidates(checkout, destination):
 
 def check(package, app, tools, timeout, ttl):
     expected = fingerprints(app["expectedCertificates"])
-    url, allowed, details = resolve(dict(app, packageName=package), timeout)
+    app = dict(app, packageName=package)
+    url, allowed, details = resolve(app, timeout)
     with tempfile.TemporaryDirectory(prefix="ss-verify-") as temp:
         apk = Path(temp) / "source.apk"
-        sha, size = download(url, apk, timeout, allowed)
+        sha, size = download(url, apk, timeout, allowed, MAX_GAME_APK if official_game(app) else MAX_APK)
         actual, code, name, signed = inspect(apk, tools)
     if actual != package:
         raise ValueError(f"APK package differs: {actual}")
@@ -509,7 +525,8 @@ def build(args):
             validity = "missing" if not last else (
                 "expired" if now >= moment(last["validUntil"]) else (
                     "future" if now < moment(last["verifiedAt"]) else "current"))
-            if (last and latest["status"] in {"verified", "transient"}
+            if (last and (last["category"] != "games" or last["sourceType"] == "direct")
+                    and latest["status"] in {"verified", "transient"}
                     and validity == "current"
                     and last["certificates"] == fingerprints(source["expectedCertificates"])):
                 eligible.append((latest["status"] == "verified", last, latest))
@@ -568,6 +585,9 @@ def sync_from_upstream(checkout, output, report):
             kind = kinds.get(original_type, original_type)
             if kind == "html" and url == VIVO_SITE:
                 kind = "vivo-website"
+            if upstream["category"] == "games" and kind != "direct":
+                rejected.append({"packageName": package, "reason": "Games require a verified official direct APK", "file": file.name})
+                continue
             if status != "verified" or kind not in {"direct", "github", "tencent", "vivo", "vivo-website"}:
                 checks.append({"packageName": package, "sourceType": kind, "sourceUrl": url,
                                "latestCheck": {"status": "unsupported", "reason": f"upstream status={status}"}})

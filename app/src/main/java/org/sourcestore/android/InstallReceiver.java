@@ -27,16 +27,23 @@ import java.util.LinkedHashMap;
 public final class InstallReceiver extends BroadcastReceiver {
     static final String EVENT = "org.sourcestore.android.INSTALL_EVENT";
     private static final String CHANNEL = "system-install";
-    private static final LinkedHashMap<String, Intent> waiting = new LinkedHashMap<>();
+    private record Confirmation(int sessionId, Intent intent) {}
+    private static final LinkedHashMap<String, Confirmation> waiting = new LinkedHashMap<>();
+    private static final java.util.Set<String> shown = new java.util.HashSet<>();
 
-    static Intent next(Context context) {
-        var entries = waiting.entrySet().iterator();
-        if (!entries.hasNext()) return null;
-        var entry = entries.next();
-        Intent result = entry.getValue();
-        context.getSystemService(NotificationManager.class).cancel(entry.getKey(), 1);
-        entries.remove();
-        return result;
+    static Intent next() {
+        for (var entry : waiting.entrySet()) {
+            if (shown.add(entry.getKey())) return entry.getValue().intent();
+        }
+        return null;
+    }
+
+    static Intent confirmation(InstallEngine.PendingSelfUpdate pending) {
+        for (String id : pending.records) {
+            Confirmation confirmation = waiting.get(id);
+            if (confirmation != null && pending.sessions.contains(confirmation.sessionId())) return confirmation.intent();
+        }
+        return null;
     }
 
     @Override public void onReceive(Context context, Intent intent) {
@@ -48,13 +55,22 @@ public final class InstallReceiver extends BroadcastReceiver {
                     ? intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
                     : intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirmation != null) {
-                waiting.put(id, confirmation);
+                int sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1);
+                if (sessionId < 0 && intent.getData() != null) {
+                    try {
+                        sessionId = Integer.parseInt(intent.getData().getLastPathSegment());
+                    } catch (NumberFormatException ignored) {
+                        // The in-memory confirmation can still open automatically.
+                    }
+                }
+                waiting.put(id, new Confirmation(sessionId, confirmation));
                 notifyConfirmation(context, id, confirmation);
                 publish(context, UiText.get(R.string.copy_waiting_for_system_install_confirmation_512, "等待系统安装确认"));
                 return;
             }
         }
         waiting.remove(id);
+        shown.remove(id);
         context.getSystemService(NotificationManager.class).cancel(id, 1);
         String systemMessage = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
         boolean success = status == PackageInstaller.STATUS_SUCCESS;

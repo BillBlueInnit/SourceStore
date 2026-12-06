@@ -727,21 +727,6 @@
       "versionName": "3.15.5"
     },
     {
-      "category": "games",
-      "certificates": [
-        "83fd559487079834c62c60b195337d99bf1f396660182ef16b236e3a6523c3bd"
-      ],
-      "name": "迅游加速器",
-      "packageName": "cn.wsds.gamemaster",
-      "publisher": "四川速宝网络科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/cn.wsds.gamemaster",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 605,
-      "versionName": "6.0.9.1"
-    },
-    {
       "category": "news",
       "certificates": [
         "7ea34b43646248eafe4a0936067d2ad4ce445e33b1fb49c6cc3e4c3323ec3f58"
@@ -1668,21 +1653,6 @@
       "verifiedAt": "2026-12-04T00:00:00Z",
       "versionCode": 91150510,
       "versionName": "15.5.10"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "954b8860c8d1a8532addb61ae9158bceaa782ec9aeb1c1aff7ae89b7574aa25f"
-      ],
-      "name": "保卫萝卜4",
-      "packageName": "com.carrot.carrotfantasy",
-      "publisher": "北京凯罗天下科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.carrot.carrotfantasy",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 74992,
-      "versionName": "2.0.18"
     },
     {
       "category": "tools",
@@ -3143,21 +3113,6 @@
       "versionName": "9.4.8"
     },
     {
-      "category": "games",
-      "certificates": [
-        "eb8ba2aa2b339d324205b2e5b739b5f53a026d69fb29d0007e6e10091ad6dd20"
-      ],
-      "name": "开心消消乐",
-      "packageName": "com.happyelements.AndroidAnimal",
-      "publisher": "乐元素科技（北京）股份有限公司",
-      "sourceType": "vivo",
-      "sourceUrl": "https://detail-browser.vivo.com.cn/v115/index.html?appId=51243",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 176,
-      "versionName": "1.163"
-    },
-    {
       "category": "finance",
       "certificates": [
         "80fe2be2207949460598337f3c6eec64c96b28284e39febb55be591426b03b42"
@@ -3534,6 +3489,11 @@
       "versionName": "7.2.1.0"
     },
     {
+      "artifact": {
+        "sha256": "221ca214576dcb4ee0730b211350b3ca6230509521c273c0a8a0d03537ae1f6b",
+        "sizeBytes": 2000226133,
+        "versionCode": 220
+      },
       "category": "games",
       "certificates": [
         "0c19c23babe855598f7424c180d930a231782f87b626bb3d55ca7335e13720af"
@@ -3541,27 +3501,12 @@
       "name": "明日方舟",
       "packageName": "com.hypergryph.arknights",
       "publisher": "上海鹰角网络科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.hypergryph.arknights",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 210,
-      "versionName": "2.7.91"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
-      ],
-      "name": "森空岛",
-      "packageName": "com.hypergryph.skland",
-      "publisher": "上海鹰角探索者网络科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.hypergryph.skland",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 200600038,
-      "versionName": "2.6.0"
+      "sourceType": "direct",
+      "sourceUrl": "https://ak.hypergryph.com/downloads/android_lastest",
+      "validUntil": "2027-01-05T05:02:56Z",
+      "verifiedAt": "2026-12-06T05:02:56Z",
+      "versionCode": 220,
+      "versionName": "2.8.01"
     },
     {
       "category": "finance",
@@ -3989,21 +3934,6 @@
       "versionName": "4.9.87"
     },
     {
-      "category": "games",
-      "certificates": [
-        "a1fdf9f321ea50b3e21aaec50559c4d19d48a244b7808126a47fe86f2b61af12"
-      ],
-      "name": "地铁跑酷",
-      "packageName": "com.kiloo.subwaysurf",
-      "publisher": "深圳市创梦天地科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.kiloo.subwaysurf",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 70800,
-      "versionName": "7.08.0"
-    },
-    {
       "category": "education",
       "certificates": [
         "fa05dd2b2891b10c09f4fb748e189957e7d3c00098f8689e1a796109b1b04788"
@@ -4238,36 +4168,6 @@
       "verifiedAt": "2026-12-04T00:00:00Z",
       "versionCode": 11630,
       "versionName": "5.3.3"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "74486ce88ac221427d8842ec94264153f25e0e0ca42cb1d4ff12cd96bd484ed5"
-      ],
-      "name": "库街区",
-      "packageName": "com.kurogame.kjq",
-      "publisher": "广州库洛科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.kurogame.kjq",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 40000,
-      "versionName": "4.0.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "b8ef6c7946afd218271616aa73d54b04b68cc2de56047e914038674aeba56a46"
-      ],
-      "name": "鸣潮",
-      "packageName": "com.kurogame.mingchao",
-      "publisher": "广州库洛数界科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.kurogame.mingchao",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 183728903,
-      "versionName": "3.8.0"
     },
     {
       "category": "music",
@@ -4634,21 +4534,6 @@
       "versionName": "5.6.15"
     },
     {
-      "category": "games",
-      "certificates": [
-        "ef42d004ab18b04e0789a9c2a246156589423f9186a345a5b0c52fcb6612d82c"
-      ],
-      "name": "小黑盒",
-      "packageName": "com.max.xiaoheihe",
-      "publisher": "清枫（北京）科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.max.xiaoheihe",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1159,
-      "versionName": "1.3.404"
-    },
-    {
       "category": "lifestyle",
       "certificates": [
         "e0dd06e49a39e3103a439525e7a119b02cbd7bcaae66955f52349d9e3f9501ec"
@@ -4789,36 +4674,6 @@
       "versionName": "3.59.2"
     },
     {
-      "category": "games",
-      "certificates": [
-        "5aacc92bfca5dea7a8dddedf0dde1ec833bfbdcc5089d35036ab02892631018d"
-      ],
-      "name": "绝区零",
-      "packageName": "com.miHoYo.Nap",
-      "publisher": "上海米哈游影铁科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.miHoYo.Nap",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 451,
-      "versionName": "3.4.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "5100736054e8cb15f053fff63ca5c1bad96b0d71e0436c43dfa43b88536a6ba3"
-      ],
-      "name": "崩坏：星穹铁道",
-      "packageName": "com.miHoYo.hkrpg",
-      "publisher": "上海米哈游影铁科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.miHoYo.hkrpg",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 122,
-      "versionName": "4.7.0"
-    },
-    {
       "category": "tools",
       "certificates": [
         "01e1999710a82c2749b4d50c445dc85d670b6136089d0a766a73827c82a1eac9"
@@ -4907,21 +4762,6 @@
       "verifiedAt": "2026-12-05T00:00:00Z",
       "versionCode": 20421,
       "versionName": "2.4.21"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "5eb0477b50136d6e5c353c9fe2ed87718a1fbcb9b17af2c3395cb0dfbefdd2c0"
-      ],
-      "name": "米游社",
-      "packageName": "com.mihoyo.hyperion",
-      "publisher": "上海米哈游姬米花科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.mihoyo.hyperion",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 2119002,
-      "versionName": "2.119.2"
     },
     {
       "category": "system",
@@ -5184,21 +5024,6 @@
       "versionName": "5.6.5"
     },
     {
-      "category": "games",
-      "certificates": [
-        "1fdb6388c6719d0712d17f07243d9079efcd3bb00cdef51d59e20f7d0013ef9a"
-      ],
-      "name": "网易大神",
-      "packageName": "com.netease.gl",
-      "publisher": "广州博冠信息科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.netease.gl",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 112951,
-      "versionName": "4.28.0"
-    },
-    {
       "category": "social",
       "certificates": [
         "f11162530685794fe708d0f974633edcfcc2816b1286d91ffba4b599c9b3236a"
@@ -5234,21 +5059,6 @@
       "versionName": "118.1"
     },
     {
-      "category": "games",
-      "certificates": [
-        "d0197ed1bc24bacbf282b23148969145f528ca02e06e63f42481fdcdb52cd56f"
-      ],
-      "name": "UU加速器",
-      "packageName": "com.netease.uu",
-      "publisher": "杭州播播科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.netease.uu",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1635,
-      "versionName": "11.3.13"
-    },
-    {
       "category": "education",
       "certificates": [
         "d73e08603b388e82f62fae806b9a3315d1f544142ec9a89b251632d5ecae0943"
@@ -5262,21 +5072,6 @@
       "verifiedAt": "2026-12-04T00:00:00Z",
       "versionCode": 20260624,
       "versionName": "9.11.5"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "bead7ee9658b97cadd418eeb16e60e962ead2ffaadba95bfd169686abcd595fe"
-      ],
-      "name": "我的世界",
-      "packageName": "com.netease.wdsjsq",
-      "publisher": "上海网之易吾世界网络科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.netease.wdsjsq",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 10001,
-      "versionName": "1.0.1"
     },
     {
       "category": "shopping",
@@ -5367,36 +5162,6 @@
       "verifiedAt": "2026-12-05T00:00:00Z",
       "versionCode": 280703,
       "versionName": "2.8.7"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "6712b190bf922b302b3e2b90d0027dcfb031f400e1466d45e8e3b3d22e018f35"
-      ],
-      "name": "biubiu加速器",
-      "packageName": "com.njh.biubiu",
-      "publisher": "广州宁静海信息科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.njh.biubiu",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 51200,
-      "versionName": "5.12.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "68f4e0aea12b4c6a9af10beb989dc73617b3d89632338c74d3e7dcecdfa58daf"
-      ],
-      "name": "雷神加速器",
-      "packageName": "com.nn.accelerator.box",
-      "publisher": "武汉奥拉夫网络科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.nn.accelerator.box",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 710,
-      "versionName": "3.1.0"
     },
     {
       "category": "lifestyle",
@@ -5832,21 +5597,6 @@
       "verifiedAt": "2026-12-04T00:00:00Z",
       "versionCode": 427,
       "versionName": "8.5.8.888"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "0cd28e88bd47c7f9dce8d5148b46afd15c460b2194b604ca89ed21ff0a7fa4de"
-      ],
-      "name": "欢乐斗地主",
-      "packageName": "com.qqgame.hlddz",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.qqgame.hlddz",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1581,
-      "versionName": "8.058.018"
     },
     {
       "category": "lifestyle",
@@ -6927,21 +6677,6 @@
       "versionName": "6.7.74"
     },
     {
-      "category": "games",
-      "certificates": [
-        "d8bc2874ad7dfbd0a719a726c29a4f3005afccf91b61c51f1dcd6e8770c11990"
-      ],
-      "name": "火影忍者",
-      "packageName": "com.tencent.KiHan",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.KiHan",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1080080008,
-      "versionName": "1.80.80.8"
-    },
-    {
       "category": "system",
       "certificates": [
         "9c286b8beb45a6bc2642e2e52255c7f892573a7d5da7cb4598c419a46e898d36"
@@ -6987,36 +6722,6 @@
       "versionName": "3.13.1"
     },
     {
-      "category": "games",
-      "certificates": [
-        "abeb88fccb4ff07ffbc571aa5381c07cefaed068a14441d9e44b0ad5596ab6bb"
-      ],
-      "name": "和平营地",
-      "packageName": "com.tencent.gamehelper.pg",
-      "publisher": "腾讯科技（深圳）有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.gamehelper.pg",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 2102091558,
-      "versionName": "3.39.2.1680"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "abeb88fccb4ff07ffbc571aa5381c07cefaed068a14441d9e44b0ad5596ab6bb"
-      ],
-      "name": "王者营地",
-      "packageName": "com.tencent.gamehelper.smoba",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.gamehelper.smoba",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 2057982506,
-      "versionName": "10.121.1125"
-    },
-    {
       "category": "productivity",
       "certificates": [
         "d8648a1a72ae97f5cc3421174c9125f3e087b55570a74b3afd04ed40027b50a6"
@@ -7032,21 +6737,6 @@
       "versionName": "2.95.0"
     },
     {
-      "category": "games",
-      "certificates": [
-        "1c44331e1e5d0015ecf7a7a3dad1217dcda955f8ce05f40e55f4f16eae664138"
-      ],
-      "name": "金铲铲之战",
-      "packageName": "com.tencent.jkchess",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.jkchess",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1198,
-      "versionName": "1.15.36"
-    },
-    {
       "category": "music",
       "certificates": [
         "1eca870138801e6f094655c630cb4cbc270d63ff7678e719f0e8bef0be490a2e"
@@ -7060,36 +6750,6 @@
       "verifiedAt": "2026-12-04T00:00:00Z",
       "versionCode": 6151,
       "versionName": "11.5.39.278"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "6b8dff796d51c9dcdca9bb6cab24a46748ed0e6bbd81c09932fd57834fdb1aa7"
-      ],
-      "name": "元梦之星",
-      "packageName": "com.tencent.letsgo",
-      "publisher": "深圳市腾讯天游科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.letsgo",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1000092,
-      "versionName": "1.6.28.1"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "88f18a44650e4954eba03ccd244ccceba7f01979dad6e96e304d635bb30c49b8"
-      ],
-      "name": "英雄联盟手游",
-      "packageName": "com.tencent.lolm",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.lolm",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 7281364,
-      "versionName": "7.3.0.2813"
     },
     {
       "artifact": {
@@ -7197,21 +6857,6 @@
       "versionName": "11.45.0"
     },
     {
-      "category": "games",
-      "certificates": [
-        "e90191dc5d8003de2d9ac023231c5953950ea654eedffa9b38de7ca23fffbb70"
-      ],
-      "name": "天天象棋",
-      "packageName": "com.tencent.qqgame.xq",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qqgame.xq",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 404060022,
-      "versionName": "4.4.6.2"
-    },
-    {
       "artifact": {
         "sha256": "d64249909cb6a9a1071d1bbe14e73d5c4cbf874c2d00e57c4025098807ceefd0",
         "sizeBytes": 164829802,
@@ -7297,36 +6942,6 @@
       "versionName": "8.7.12"
     },
     {
-      "category": "games",
-      "certificates": [
-        "90eec83fcadc14edefe83d33d6578ad6111957a3975b7a2a2eddfbd262a96a5d"
-      ],
-      "name": "掌上英雄联盟",
-      "packageName": "com.tencent.qt.qtl",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qt.qtl",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 11920,
-      "versionName": "12.10.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "90eec83fcadc14edefe83d33d6578ad6111957a3975b7a2a2eddfbd262a96a5d"
-      ],
-      "name": "掌上穿越火线",
-      "packageName": "com.tencent.qt.sns",
-      "publisher": "腾讯科技（深圳）有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.qt.sns",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 2104080003,
-      "versionName": "4.8.0"
-    },
-    {
       "artifact": {
         "sha256": "a6943ae77e1edd2567d7e153e9539f861b30d7ea67913b5ef5dfeaefc456737f",
         "sizeBytes": 154332912,
@@ -7345,126 +6960,6 @@
       "verifiedAt": "2026-12-04T07:53:14Z",
       "versionCode": 4050,
       "versionName": "4.1.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "41d2b6fe34efa22b17f32a35e5eb8d7703c06d08ee5034238e71f85336662a04"
-      ],
-      "name": "穿越火线-枪战王者",
-      "packageName": "com.tencent.tmgp.cf",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.cf",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 890,
-      "versionName": "1.0.590.890"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "b93ba2961916974c05b24ff897b1fa3ab05c2d15decb54993e8f048f4d600ea6"
-      ],
-      "name": "无畏契约：源能行动",
-      "packageName": "com.tencent.tmgp.codev",
-      "publisher": "深圳市腾讯天游科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.codev",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 3668,
-      "versionName": "1.26.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "1985a9bd670ad5d1251ee34d1fa1eb3a5f393dd91a8968048b46d4a0241de49b"
-      ],
-      "name": "三角洲行动",
-      "packageName": "com.tencent.tmgp.dfm",
-      "publisher": "深圳市腾讯天游科技有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.dfm",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 2362,
-      "versionName": "1.201.37119.49"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "862b4ea6a29765dfd6fbe70c0d4e84619f6dad278d743a35d1d0528f5c2a2ff0"
-      ],
-      "name": "地下城与勇士：起源",
-      "packageName": "com.tencent.tmgp.dnf",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.dnf",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 13106030,
-      "versionName": "131.6.3.0"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "8262b3c501f5ce5c17273ad1e61c4290c51952d8ffb19f86665d6f4535bcd91b"
-      ],
-      "name": "和平精英",
-      "packageName": "com.tencent.tmgp.pubgmhd",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.pubgmhd",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 16220,
-      "versionName": "1.39.13"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "e868527499b1d79131bcf722b318c4f3dda9dac6c36ce57bdef44ebae9609544"
-      ],
-      "name": "王者荣耀",
-      "packageName": "com.tencent.tmgp.sgame",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.sgame",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1201010103,
-      "versionName": "12.1.1.1"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "82e558f0f14828153b7b0dc3689eb2070add65eff37163e2048940d5a8fa396b"
-      ],
-      "name": "QQ飞车",
-      "packageName": "com.tencent.tmgp.speedmobile",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.speedmobile",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 1590056365,
-      "versionName": "1.59.0.56365"
-    },
-    {
-      "category": "games",
-      "certificates": [
-        "7bf0a927972a3442b96d13dbc5250edf2807718758030836a273abaaf616bed2"
-      ],
-      "name": "腾讯围棋",
-      "packageName": "com.tencent.tmgp.ttwq",
-      "publisher": "深圳市腾讯计算机系统有限公司",
-      "sourceType": "tencent",
-      "sourceUrl": "https://sj.qq.com/appdetail/com.tencent.tmgp.ttwq",
-      "validUntil": "2027-01-03T00:00:00Z",
-      "verifiedAt": "2026-12-04T00:00:00Z",
-      "versionCode": 870364,
-      "versionName": "6.8.007"
     },
     {
       "category": "video",
@@ -9405,7 +8900,7 @@
       "versionName": "5.4.1.0"
     }
   ],
-  "generatedAt": "2026-12-05T00:00:00Z",
+  "generatedAt": "2026-12-06T05:02:56Z",
   "schemaVersion": 1,
   "sourceId": "china-apps"
 }

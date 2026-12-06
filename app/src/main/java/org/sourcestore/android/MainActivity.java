@@ -115,6 +115,8 @@ public final class MainActivity extends AppCompatActivity {
     private InstalledFilter installedFilter = InstalledFilter.USER;
     private final ArrayList<Page> trail = new ArrayList<>();
     private final Map<String, Integer> shelfOffsets = new HashMap<>();
+    private final Map<String, BrowsePosition> parentPositions = new HashMap<>();
+    private View navigationOrigin;
     private int categoryOrigin = R.id.nav_categories;
     private boolean selectingCategory;
 
@@ -194,12 +196,13 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void navigateBackNow(int direction) {
+        BrowsePosition position = parentPositions.remove(backDestinationKey());
         if (!trail.isEmpty()) {
-            setPage(trail.remove(trail.size() - 1), direction);
+            setPage(trail.remove(trail.size() - 1), direction, position);
         } else if (!category.isEmpty()) {
             category = "";
             if (categoryOrigin != tab) selectCategoryTab(categoryOrigin);
-            showPage(direction);
+            showPage(direction, position);
         } else if (!search.isEmpty()) {
             input.setText("");
         }
@@ -294,9 +297,9 @@ public final class MainActivity extends AppCompatActivity {
         downloadWrap = findViewById(R.id.toolbar_download_wrap);
         downloadButton = findViewById(R.id.toolbar_download);
         downloadBadge = findViewById(R.id.toolbar_download_badge);
-        downloadButton.setOnClickListener(view -> openDownloads());
+        downloadButton.setOnClickListener(view -> navigateFrom(view, this::openDownloads));
         backButton.setOnClickListener(view -> insideStore.handleOnBackPressed());
-        settingsButton.setOnClickListener(view -> changePage(Page.SETTINGS));
+        settingsButton.setOnClickListener(view -> navigateFrom(view, () -> changePage(Page.SETTINGS)));
         getOnBackPressedDispatcher().addCallback(this, insideStore);
 
         searchBox = findViewById(R.id.search_box);
@@ -355,6 +358,7 @@ public final class MainActivity extends AppCompatActivity {
             }
             backPreview.flushPending();
             if (details.showing()) details.dismiss(false);
+            parentPositions.clear();
             tab = item.getItemId();
             category = "";
             closeKeyboard();
@@ -364,8 +368,7 @@ public final class MainActivity extends AppCompatActivity {
         nav.setOnItemReselectedListener(item -> {
             backPreview.flushPending();
             if (!category.isEmpty()) {
-                category = "";
-                showPage(-1);
+                insideStore.handleOnBackPressed();
             } else showPage(0);
         });
 
@@ -518,7 +521,7 @@ public final class MainActivity extends AppCompatActivity {
 
     private void showSystemConfirmation() {
         if (!resumed) return;
-        Intent next = InstallReceiver.next(this);
+        Intent next = InstallReceiver.next();
         if (next != null) {
             try {
                 startActivity(next);
@@ -549,23 +552,39 @@ public final class MainActivity extends AppCompatActivity {
         list.setTranslationY(0f);
     }
 
+    private record BrowsePosition(android.os.Parcelable listPosition, Map<String, Integer> shelves) {}
+
+    private void navigateFrom(View view, Runnable action) {
+        View previous = navigationOrigin;
+        navigationOrigin = view;
+        try {
+            action.run();
+        } finally {
+            navigationOrigin = previous;
+        }
+    }
+
+    private void rememberParent(String key) {
+        prepareSnapshot();
+        list.stopScroll();
+        parentPositions.put(key, new BrowsePosition(gridLayout.onSaveInstanceState(), Map.copyOf(shelfOffsets)));
+        if (animated()) backPreview.remember(key, navigationOrigin);
+    }
+
     private void changePage(Page next) {
         if (page == next) return;
         String prevKey = scrollKey();
-        if (animated()) {
-            prepareSnapshot();
-            backPreview.remember(prevKey);
-        }
+        rememberParent(prevKey);
         trail.add(page);
-        setPage(next, NO_ANIMATION);
+        setPage(next, NO_ANIMATION, null);
         if (animated()) backPreview.animatePush(prevKey);
     }
 
-    private void setPage(Page next, int direction) {
+    private void setPage(Page next, int direction, BrowsePosition position) {
         closeKeyboard();
         if (page == Page.SCAN && next != page) management.clearScanSelection();
         page = next;
-        showPage(direction);
+        showPage(direction, position);
     }
 
     void openSources() { changePage(Page.SOURCES); }
@@ -598,8 +617,18 @@ public final class MainActivity extends AppCompatActivity {
     private static String scrollKey(Page page, int tab, String category) { return page + "|" + tab + "|" + category; }
 
     private void showPage(int direction) {
+        showPage(direction, null);
+    }
+
+    private void showPage(int direction, BrowsePosition position) {
         if (page == Page.BROWSE && tab == R.id.nav_home && !search.isEmpty()) input.setText("");
-        resetPosition();
+        if (position == null) {
+            resetPosition();
+        } else {
+            shelfOffsets.clear();
+            shelfOffsets.putAll(position.shelves());
+            gridLayout.onRestoreInstanceState(position.listPosition());
+        }
         render();
         animatePage(direction);
     }
@@ -607,7 +636,12 @@ public final class MainActivity extends AppCompatActivity {
     private void resetPosition() {
         shelfOffsets.clear();
         for (int i = 0; i < list.getChildCount(); i++) {
-            if (list.getChildAt(i) instanceof HorizontalScrollView scroll) scroll.scrollTo(0, 0);
+            if (list.getChildAt(i) instanceof HorizontalScrollView scroll) {
+                scroll.setOnScrollChangeListener(null);
+                scroll.scrollTo(0, 0);
+                Object binding = scroll.getTag(R.id.shelf_items);
+                if (binding instanceof ShelfBinding shelf) scroll.setOnScrollChangeListener(shelf.listener());
+            }
         }
         if (rows.getItemCount() > 0) list.scrollToPosition(0);
     }
@@ -829,10 +863,7 @@ public final class MainActivity extends AppCompatActivity {
 
     private void openCategory(String value) {
         String prevKey = scrollKey();
-        if (animated()) {
-            prepareSnapshot();
-            backPreview.remember(prevKey);
-        }
+        rememberParent(prevKey);
         categoryOrigin = tab;
         if (tab != R.id.nav_categories) selectCategoryTab(R.id.nav_categories);
         category = value;
@@ -1293,12 +1324,12 @@ public final class MainActivity extends AppCompatActivity {
                     if (isDestroyed() || token.cancelled() || openDetailApp == null
                             || !openDetailApp.packageName().equals(app.packageName())
                             || details.currentView() != view) return;
-                    applyDetailPreview(view, loaded);
+                    details.updateContent(view, () -> applyDetailPreview(view, loaded));
                 });
             } catch (IOException | RuntimeException ignored) {
                 runOnUiThread(() -> {
                     if (!isDestroyed() && !token.cancelled() && details.currentView() == view) {
-                        fillScreenshotStrip(view, List.of(), List.of());
+                        details.updateContent(view, () -> fillScreenshotStrip(view, List.of(), List.of()));
                     }
                 });
             }
@@ -1800,7 +1831,7 @@ public final class MainActivity extends AppCompatActivity {
                             : android.content.res.ColorStateList.valueOf(MaterialColors.getColor(icon,
                                     com.google.android.material.R.attr.colorPrimary)));
                     item.findViewById(R.id.row_arrow).setVisibility(row.action() == null ? View.GONE : View.VISIBLE);
-                    item.setOnClickListener(row.action() == null ? null : view -> row.action().run());
+                    item.setOnClickListener(row.action() == null ? null : view -> navigateFrom(view, row.action()));
                 }
                 case R.layout.row_app -> {
                     if (row.device() == null) bindApp(row, item, false);
@@ -1877,14 +1908,13 @@ public final class MainActivity extends AppCompatActivity {
         private void bindGroup(Row group, View view) {
             LinearLayout strip = view.findViewById(R.id.shelf_items);
             boolean featured = !group.children().isEmpty() && group.children().get(0).app() != null;
+            if (view instanceof HorizontalScrollView scroll) scroll.setOnScrollChangeListener(null);
             if (featured && strip.getChildCount() == group.children().size()
                     && strip.getChildAt(0) instanceof MaterialCardView) {
                 for (int index = 0; index < group.children().size(); index++) {
                     bindApp(group.children().get(index), strip.getChildAt(index), true);
                 }
-                if (view instanceof HorizontalScrollView scroll) {
-                    scroll.scrollTo(shelfOffsets.getOrDefault(scrollKey() + "|featured", 0), 0);
-                }
+                if (view instanceof HorizontalScrollView scroll) bindShelf(scroll, scrollKey() + "|featured");
                 return;
             }
             strip.removeAllViews();
@@ -1909,7 +1939,7 @@ public final class MainActivity extends AppCompatActivity {
                             MaterialColors.getColor(chip, com.google.android.material.R.attr.colorSurfaceContainerHigh)));
                     chip.setText(child.title());
                     chip.setEnsureMinTouchTargetSize(true);
-                    chip.setOnClickListener(button -> child.action().run());
+                    chip.setOnClickListener(button -> navigateFrom(button, child.action()));
                     var params = new LinearLayout.LayoutParams(-2, -2);
                     params.setMarginEnd(dp(8));
                     strip.addView(chip, params);
@@ -1920,7 +1950,7 @@ public final class MainActivity extends AppCompatActivity {
                     ((ImageView) tile.findViewById(R.id.row_icon)).setImageResource(child.icon());
                     ((TextView) tile.findViewById(R.id.name)).setText(child.title());
                     setSummary(tile.findViewById(R.id.summary), child.text());
-                    tile.setOnClickListener(button -> child.action().run());
+                    tile.setOnClickListener(button -> navigateFrom(button, child.action()));
                     strip.addView(tile);
                 }
             }
@@ -1932,9 +1962,7 @@ public final class MainActivity extends AppCompatActivity {
             }
             if (view instanceof HorizontalScrollView scroll && !group.children().isEmpty()) {
                 String key = scrollKey() + (group.children().get(0).app() == null ? "|categories" : "|featured");
-                scroll.setOnScrollChangeListener((v, x, y, previousX, previousY) -> shelfOffsets.put(key, x));
-                int position = shelfOffsets.getOrDefault(key, 0);
-                androidx.core.view.OneShotPreDrawListener.add(scroll, () -> scroll.scrollTo(position, 0));
+                bindShelf(scroll, key);
             }
         }
 
@@ -2077,14 +2105,14 @@ public final class MainActivity extends AppCompatActivity {
                 check.setContentDescription(row.title());
                 check.setChecked(row.toggle().value());
                 check.setOnCheckedChangeListener((button, selected) -> row.toggle().change().accept(selected));
-                item.setOnClickListener(view -> row.action().run());
+                item.setOnClickListener(view -> navigateFrom(view, row.action()));
             } else if (hasToggle) {
                 toggle.setContentDescription(row.title());
                 toggle.setChecked(row.toggle().value());
                 toggle.setOnCheckedChangeListener((button, value) -> row.toggle().change().accept(value));
                 item.setOnClickListener(view -> toggle.toggle());
             } else {
-                item.setOnClickListener(view -> row.action().run());
+                item.setOnClickListener(view -> navigateFrom(view, row.action()));
             }
         }
 
@@ -2092,6 +2120,18 @@ public final class MainActivity extends AppCompatActivity {
             view.setText(value);
             view.setVisibility(value.isEmpty() ? View.GONE : View.VISIBLE);
         }
+    }
+
+    private record ShelfBinding(View.OnScrollChangeListener listener) {}
+
+    private void bindShelf(HorizontalScrollView scroll, String key) {
+        var binding = new ShelfBinding((view, x, y, previousX, previousY) -> shelfOffsets.put(key, x));
+        scroll.setTag(R.id.shelf_items, binding);
+        androidx.core.view.OneShotPreDrawListener.add(scroll, () -> {
+            if (scroll.getTag(R.id.shelf_items) != binding) return;
+            scroll.scrollTo(shelfOffsets.getOrDefault(key, 0), 0);
+            scroll.setOnScrollChangeListener(binding.listener());
+        });
     }
 
     private static final class RowHolder extends RecyclerView.ViewHolder {

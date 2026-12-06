@@ -153,6 +153,7 @@ final class Obtainium {
             if (first.isJsonPrimitive() && first.getAsJsonPrimitive().isString()) {
                 String category = first.getAsString().trim();
                 if (!category.isEmpty() && category.length() <= 80 && category.chars().noneMatch(Character::isISOControl)) {
+                    if ("游戏与社区".equals(category) || "Games & Community".equals(category)) return "games";
                     return CATEGORY_IDS.getOrDefault(category, category);
                 }
             }

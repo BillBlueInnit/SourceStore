@@ -1,4 +1,13 @@
 <resources>
+    <string name="official_game_apk_limit">官服游戏安装包上限</string>
+    <string name="official_game_apk_limit_value">%1$d GiB</string>
+    <string name="official_game_apk_over_limit">此游戏安装包超过 %1$d GiB，可在设置中调整上限。</string>
+    <string name="install_session_ended">上次安装会话已结束，未收到系统安装结果。</string>
+    <string name="self_update_pending">SourceStore 更新待确认</string>
+    <string name="self_update_pending_continue">可以返回系统安装器继续，也可以取消旧会话后重新更新。</string>
+    <string name="self_update_pending_restart">上次的系统确认页面已无法恢复。取消旧会话后可以重新更新。</string>
+    <string name="self_update_restart">取消旧会话并重试</string>
+    <string name="self_update_continue">继续安装</string>
     <string name="source_version_unavailable">该来源未公开 Android 版本号，目录中暂无更高的已验证版本。</string>
     <string name="source_version_current">你已安装该来源的最新版本。</string>
     <string name="source_update_available">发现可用更新</string>

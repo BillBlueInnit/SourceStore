@@ -27,6 +27,8 @@ import okhttp3.Response;
 
 final class Network {
     static final long MAX_APK = 1024L * 1024 * 1024;
+    static final int DEFAULT_GAME_APK_GIB = 3;
+    static final int MAX_GAME_APK_GIB = 4;
     static final Set<Integer> REDIRECT = Set.of(301, 302, 303, 307, 308);
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private static final OkHttpClient HTTP = createClient();
@@ -119,6 +121,10 @@ final class Network {
     }
 
     private static Response once(HttpUrl url, Transfer transfer, String userAgent) throws IOException {
+        return once(url, transfer, userAgent, false);
+    }
+
+    private static Response once(HttpUrl url, Transfer transfer, String userAgent, boolean largeGame) throws IOException {
         // Reject IP literals because OkHttp may skip a DNS callback for them.
         if (url.host().matches("[0-9.]+") || url.host().contains(":")) {
             throw new IOException(UiText.get(R.string.copy_source_must_use_a_public_domain_430, "来源需使用公开域名"));
@@ -126,6 +132,7 @@ final class Network {
         var request = new Request.Builder().url(url)
                 .header("User-Agent", userAgent).header("Accept-Encoding", "identity").build();
         var call = HTTP.newCall(request);
+        if (largeGame) call.timeout().timeout(25, java.util.concurrent.TimeUnit.MINUTES);
         transfer.start(call);
         return call.execute();
     }
@@ -144,10 +151,15 @@ final class Network {
     }
 
     static Response open(String value, Predicate<String> allowed, Transfer transfer, String userAgent) throws IOException {
+        return open(value, allowed, transfer, userAgent, false);
+    }
+
+    static Response open(String value, Predicate<String> allowed, Transfer transfer, String userAgent,
+                         boolean largeGame) throws IOException {
         HttpUrl url = https(value);
         for (int i = 0; i <= 6; i++) {
             if (!allowed.test(url.host())) throw new IOException(UiText.get(R.string.copy_redirect_exceeds_allowed_source_scope_585, "跳转超出来源允许范围"));
-            Response response = once(url, transfer, userAgent);
+            Response response = once(url, transfer, userAgent, largeGame);
             if (response.code() == 200) return response;
             try (response) {
                 String location = response.header("Location");

@@ -4,6 +4,7 @@ import android.net.Uri;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -11,8 +12,55 @@ import java.util.concurrent.Executors;
 final class InstallEngine {
     static final ExecutorService CALLBACKS = Executors.newSingleThreadExecutor();
     private static final long DAY = 24 * 60 * 60 * 1000L;
+    private static final Object SELF_UPDATE_LOCK = new Object();
+
+    static final class PendingSelfUpdate extends IOException {
+        final List<Integer> sessions;
+        final List<String> records;
+
+        PendingSelfUpdate(List<Integer> sessions, List<String> records) {
+            this.sessions = sessions;
+            this.records = records;
+        }
+    }
+
+    static void checkSelfUpdate(StoreRepository store, PendingSelfUpdate replace) throws PendingSelfUpdate {
+        synchronized (SELF_UPDATE_LOCK) {
+            String pkg = store.context.getPackageName();
+            var installer = store.context.getPackageManager().getPackageInstaller();
+            var sessions = installer.getMySessions().stream()
+                    .filter(session -> pkg.equals(session.getAppPackageName()))
+                    .map(android.content.pm.PackageInstaller.SessionInfo::getSessionId).sorted()
+                    .collect(java.util.stream.Collectors.toList());
+            var records = store.dao.pendingInstalls(pkg);
+            if (!sessions.isEmpty()) {
+                if (replace == null || !replace.sessions.containsAll(sessions)) throw new PendingSelfUpdate(sessions, records);
+                for (int id : sessions) {
+                    try {
+                        installer.abandonSession(id);
+                    } catch (RuntimeException error) {
+                        if (installer.getSessionInfo(id) != null) throw new PendingSelfUpdate(sessions, records);
+                    }
+                }
+            }
+            // An old Room row may outlive the system session or a process interrupted before commit.
+            int result = sessions.isEmpty() ? R.string.install_session_ended : R.string.copy_installation_canceled_239;
+            for (String id : records) store.dao.endInstall(id, store.context.getString(result), false);
+        }
+    }
 
     static void submit(StoreRepository store, Apks.Prepared prepared, PrivilegedInstall.Mode mode, Uri obb) throws Exception {
+        if (store.context.getPackageName().equals(prepared.base().packageName())) {
+            synchronized (SELF_UPDATE_LOCK) {
+                checkSelfUpdate(store, null);
+                submitReserved(store, prepared, mode, obb);
+            }
+        } else {
+            submitReserved(store, prepared, mode, obb);
+        }
+    }
+
+    private static void submitReserved(StoreRepository store, Apks.Prepared prepared, PrivilegedInstall.Mode mode, Uri obb) throws Exception {
         String installId = UUID.randomUUID().toString();
         var row = new StoreDb.InstallLog();
         row.id = installId;
